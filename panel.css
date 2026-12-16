@@ -1,0 +1,58 @@
+:root{--bg:#090e0b;--card:#101912;--txt:#e8f0e5;--mut:#abbfaa;--good:#7cff6b;--line:#304332;--acc:#ffb547;color-scheme:dark}
+body{min-height:100vh;background-color:var(--bg);background-image:linear-gradient(#7cff6b09 1px,transparent 1px),linear-gradient(90deg,#7cff6b09 1px,transparent 1px);background-size:26px 26px;font:600 17px/1.45 'Saira Condensed',sans-serif}
+.wrap{max-width:1070px}
+header{margin:12px 0 20px;gap:14px}
+header img{height:60px}
+header .t{display:flex;flex-direction:column;line-height:1}
+header strong,h2{font:400 28px/1.15 'Saira Stencil One',sans-serif;letter-spacing:.015em;text-transform:uppercase}
+header strong{font-size:38px}
+header small,#summary,.shortcuts a,header a{font:700 12px/1.5 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.055em;text-decoration:none}
+header small{color:var(--acc);letter-spacing:.16em}
+header a{color:var(--txt);padding:10px 0 10px 15px}
+#summary{color:var(--good);white-space:pre}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 0 12px}
+nav button,.btn{font:700 17px/1.25 'Saira Condensed',sans-serif;border-radius:6px;min-height:44px;letter-spacing:.02em}
+nav button{display:flex;align-items:center;justify-content:center;gap:9px;text-transform:uppercase;background:#112015;min-width:0!important;padding:14px 0}
+nav button:hover,.btn:hover{filter:brightness(1.15);border-color:var(--good)}
+button:disabled{opacity:.52}
+.btn.sec{background:#1d3022;border:1px solid #3a523e}
+:focus-visible{outline:2px solid var(--good);outline-offset:3px}
+.card{background:linear-gradient(120deg,#142118,#0f1711 45%);border-radius:8px;position:relative;padding:24px;margin:0 0 18px;min-width:0}
+.card:before{content:"";position:absolute;top:-1px;left:-1px;border:solid var(--good);border-width:2px 0 0 2px;width:16px;height:16px;border-radius:8px 0 0}
+.topline,.shortcuts{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.topline{justify-content:space-between}
+.topline .bar,.topline h2{margin:0}
+.shortcuts{padding:9px 0 18px;gap:8px 16px}
+.shortcuts a{margin:0;text-decoration:none;color:var(--mut)}
+.shortcuts a:last-child{margin-left:auto;color:var(--good)}
+.shortcuts a:hover,header a:hover{color:var(--good);text-decoration:underline}
+p{margin:10px 0 14px}
+.grid3{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 16px}
+label,.small{font-size:16px}
+label{color:#d2e0cd}
+input,textarea,select{background:#090f0b!important;border-radius:5px!important;border-color:#374e3a!important;font:600 17px/1.4 'Saira Condensed',sans-serif!important;max-width:100%;min-height:44px}
+textarea{min-height:68px;resize:vertical}
+input::file-selector-button{color:var(--good);background:#1a3221;border:none;padding:6px 12px;margin-right:10px;cursor:pointer}
+#startQr,#frameQr{width:min(100%,480px);max-width:78vh}
+#frameQr{margin:auto}
+#startLink{max-height:120px;overflow:auto}
+#saveMsg,#shareNote{color:var(--good)}
+#saveMsg.bad{color:var(--bad)}
+#kpTable,#factTable{min-width:720px}
+#bank details summary{color:var(--good)}
+[hidden]{display:none!important}
+@media(max-width:740px){
+ header{gap:8px;margin:5px 0 13px}header img{height:44px}header strong{font-size:28px}header small{font-size:10px}
+ #summary{display:none}header a{padding-left:0;font-size:11px}
+ nav button{flex-direction:column;gap:5px;font-size:clamp(11px,3.3vw,15px);padding:9px 0;letter-spacing:0}
+ h2{font-size:23px}
+ .grid3>div{grid-column:auto!important}
+ .grid3{grid-template-columns:1fr!important}
+ .shortcuts a{font-size:11px}
+ .shortcuts{gap:9px 13px}
+ .card{padding:14px}
+ body{padding-left:10px;padding-right:10px}
+ .btn{padding:11px}
+ #events #eventList b{font-size:20px}
+}
+@media print{footer{display:none}body{background:white;color:black}}

@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c100d">
+<title>Misija · vadītājs · CADET.LV</title>
+<link rel="manifest" href="site.webmanifest">
+<link rel="icon" href="favicon-32.png">
+<style>
+:root{--bg:#0c100d;--card:#141b16;--line:#2b382e;--txt:#eef3ee;--mut:#9aab9e;--good:#5fd07a;--warn:#f0c04a;--bad:#ff6b6b;--acc:#c8a96a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{padding:calc(12px + env(safe-area-inset-top)) 14px 30px}
+.wrap{max-width:980px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+header img{height:26px}header .t{font-weight:800;flex:1}
+nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+nav button{flex:1;min-width:120px;padding:12px;border-radius:12px;border:1px solid var(--line);background:#141b16;color:#fff;font:700 15px system-ui;cursor:pointer}
+nav button.on{background:var(--good);color:#07120a;border-color:var(--good)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+h2{margin:0 0 10px;font-size:18px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
+input,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0e140f;color:#fff;font:15px system-ui}
+textarea{min-height:90px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.btn{border:0;border-radius:12px;padding:12px 16px;font:800 15px system-ui;color:#07120a;background:var(--good);cursor:pointer}
+.btn.sec{background:#26332a;color:#fff}.btn.warn{background:var(--acc);color:#1a1307}.btn.bad{background:#6a2a2b;color:#fff}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase}
+td input,td textarea{padding:6px 8px;font-size:14px}
+td textarea{min-height:38px}
+.mut{color:var(--mut)}.small{font-size:13px}
+.ok{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.hidden{display:none!important}
+.qrbox{background:#fff;border-radius:12px;padding:8px;width:240px}
+.qrbox svg{display:block;width:100%;height:auto}
+video{width:100%;max-width:480px;border-radius:14px;background:#000;aspect-ratio:4/3;object-fit:cover}
+.route{background:#0e140f;border:1px solid var(--line);border-radius:12px;padding:10px;margin:2px 0 8px}
+.rt th,.rt td{padding:5px 8px;border-bottom:1px solid #1f2a22;white-space:nowrap}
+.rt tr.slow td{background:#2e2810}
+.splitbar{height:8px;background:#1d2620;border-radius:4px;overflow:hidden;min-width:80px}
+.splitbar i{display:block;height:100%;background:var(--good)}
+.rt tr.slow .splitbar i{background:var(--warn)}
+.tag{display:inline-block;font:800 11px system-ui;padding:2px 6px;border-radius:6px;background:#2b3a2f;color:var(--good)}
+.grp{border:1px solid #6b5418;background:#1f1a0c;border-radius:12px;padding:10px 12px;margin:8px 0}
+.grp.hi{border-color:#a3402f;background:#24110e}
+.grp .who{font-weight:800}.grp .meta{font-size:13px;color:var(--mut)}
+.grp table{margin-top:6px}.grp td,.grp th{padding:4px 8px;font-size:13px;white-space:nowrap}
+.badge{display:inline-block;font:800 11px system-ui;padding:2px 7px;border-radius:999px;background:#5a4612;color:#ffd76a;margin-left:6px;cursor:help}
+.badge.hi{background:#6a2a20;color:#ffb3a6}
+.with{font-size:12px;color:#ffd76a}
+.code{font-family:ui-monospace,monospace;word-break:break-all;font-size:12px;background:#0e140f;padding:8px;border-radius:8px;border:1px solid var(--line)}
+/* Drukas lapa */
+#printArea{display:none}
+@media print{
+  @page{size:A4;margin:10mm}
+  body{background:#fff;color:#000;padding:0}
+  .wrap{display:none}
+  #printArea{display:block}
+  .sheet{display:grid;grid-template-columns:1fr 1fr;gap:6mm;page-break-after:always}
+  .sheet:last-child{page-break-after:auto}
+  .pcard{border:1.5mm solid #000;border-radius:4mm;height:88mm;padding:3mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;font-family:Arial,sans-serif;break-inside:avoid}
+  .pcard .kp{font:900 30pt Arial;line-height:1}
+  .pcard .pts{font:700 12pt Arial}
+  .pcard .pq{width:58mm;height:58mm}
+  .pcard .pq svg{width:100%;height:100%}
+  .pcard .cd{font:700 13pt monospace;letter-spacing:2px}
+  .pcard .ft{font:9pt Arial;color:#333}
+  .pstart{text-align:center;font-family:Arial,sans-serif;padding-top:10mm}
+  .pstart .pq{width:120mm;height:120mm;margin:8mm auto}
+  .pstart .pq svg{width:100%;height:100%}
+}
+</style>
+<link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="panel.css"></head>
+<body>
+<div class="wrap">
+  <header><img src="misija.svg" alt=""><div class="t"><strong>MISIJA</strong><small>VADĪTĀJA PANELIS</small></div><span id="summary"></span><a href="index.html">← Sākums</a></header>
+  <nav><button data-tab="tGame"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16M9 2v6m6 1v6M8 16v6"/></svg>Misija</button><button data-tab="tPrint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6Z"/></svg>KP druka</button><button data-tab="tStart"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 21h2"/></svg>Starts</button><button data-tab="tEvents"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M14 2 4 14h7l-1 8 10-13h-7Z"/></svg>Notikumi</button><button data-tab="tRes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-6h4v6zM10 20V4h4v16zM16 20V9h4v11z"/></svg>Rezultāti</button></nav>
+  <section id="tEvents" class="hidden"><div class="card" id="events">
+   <h2>Notikums spēles laikā</h2>
+   <p>Izveido kodu un paziņo to dalībniekiem. Viņi to ievada savā telefonā sadaļā “Notikuma kods”. Kods darbojas arī bez interneta, vienreiz katrā spēlētāja ierīcē šajā misijā.</p>
+   <div class="workrow"><label>Notikums<select id="evType"><option value="L">Papildlaiks (1–180 min)</option><option value="T">Īpašības lietojumi (1–9)</option><option value="P">Bonusa punkti (1–999)</option><option value="X">Dubulti punkti par nākamo KP</option></select></label>
+   <label>Daudzums<input id="evAmount" type="number" min="1" max="180" value="30"></label>
+   <button id="evCreate" class="btn">Izveidot kodu</button></div>
+   <div id="eventList" aria-live="polite"></div></div></section>
+
+  <!-- REZULTĀTI -->
+  <section id="tRes">
+    <div class="card">
+      <h2>Skenēt dalībnieka rezultātu</h2>
+      <p class="mut small">Finišā dalībnieks parāda QR kodu savā telefonā. Noskenē to šeit. Darbojas bez interneta.</p>
+      <div class="bar"><button class="btn" id="scanBtn">Sākt skenēšanu</button><button class="btn sec hidden" id="scanStop">Apturēt</button></div>
+      <div id="scanBox" class="hidden" style="margin-top:10px"><video id="video" playsinline muted></video></div>
+      <p id="scanMsg" class="small"></p>
+      <details><summary class="mut small">Ielīmēt rezultāta kodu ar roku</summary>
+        <textarea id="pasteBox" placeholder="MR1.…"></textarea>
+        <div class="bar"><button class="btn sec" id="pasteBtn">Pievienot</button></div>
+      </details>
+    </div>
+    <div class="card hidden" id="groupCard">
+      <h2>Iespējamais grupu darbs</h2>
+      <p class="mut small" style="margin-top:-4px">Dalībnieki, kas bijuši vienos un tajos pašos KP ar ne vairāk kā <input id="gwWin" type="number" min="1" max="30" style="width:56px;padding:4px 6px"> min starpību, vismaz <input id="gwMin" type="number" min="2" max="20" style="width:56px;padding:4px 6px"> KP. Tā nav pierādījums: kopā var sanākt arī nejauši, piemēram, uzreiz pēc starta vai pie populāra KP. Apskati detaļas.</p>
+      <div id="groupList"></div>
+    </div>
+    <div class="card">
+      <h2>Rezultātu tabula · <span id="resGame"></span></h2>
+      <div style="overflow:auto"><table id="resTable"></table></div>
+      <div class="bar"><button class="btn sec" id="csvBtn">⬇ Lejupielādēt CSV</button><button class="btn bad" id="clearBtn">Dzēst visus rezultātus</button></div>
+      <p class="mut small">Pārbaude: <span class="ok">✓</span> kods nav mainīts · <span class="bad">✕</span> kods neatbilst šai misijai vai ir labots · <span class="warn">⏱</span> telefona finiša laiks ļoti atšķiras no skenēšanas brīža (iespējams, mainīts pulkstenis vai finišs nospiests vēlāk/agrāk).</p>
+    </div>
+  </section>
+
+  <!-- STARTS -->
+  <section id="tStart" class="hidden">
+    <div class="card">
+      <h2>Dalībnieku starts</h2>
+      <div id="share" hidden>
+      <p>Vienam QR nepieciešams internets abās ierīcēs. PeerJS un Google STUN palīdz izveidot tiešo savienojumu un saņem tīkla datus. Ikviens ar saiti var saņemt spēli, kamēr kopīgošana ir aktīva.</p>
+      <div class="bar"><button class="btn" id="live">Kopīgot ar vienu QR</button><button class="btn sec" id="endLive" hidden>Apturēt</button><button class="btn sec" id="multi">QR secība bez interneta</button></div>
+      <p id="shareNote" role="status"></p><div id="sequence" hidden><div class="qrbox" id="frameQr"></div><div class="bar" style="align-items:center"><button class="btn" id="pauseSeq">Pauze</button><input id="frameNo" type="number" aria-label="Daļas numurs" min="1" style="width:92px"><span id="outOf"></span><button class="btn sec" id="nextFrame">Tālāk</button><button class="btn sec" id="endSeq">Aizvērt</button></div></div></div>
+      <button class="btn sec" id="exportGame">Lejupielādēt spēles failu</button>
+      <p class="small" id="fileNote"></p>
+      <p class="mut small">Pirmo reizi atveriet spēli ar internetu. Pirms starta sagaidiet apstiprinājumu, ka spēle gatava darbam bezsaistē.</p>
+      <div class="bar" style="align-items:flex-start">
+        <div class="qrbox" id="startQr"></div>
+        <div style="flex:1;min-width:min(240px,100%)">
+          <div class="code" id="startLink"></div>
+          <div class="bar"><button class="btn" id="copyStart">Kopēt saiti</button><button class="btn sec" id="printStart">Drukāt starta QR</button></div>
+          <p class="mut small" id="startInfo"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DRUKĀT -->
+  <section id="tPrint" class="hidden">
+    <div class="card">
+      <h2>KP QR kodi drukāšanai</h2>
+      <p class="mut small">6 kartītes uz A4 lapas. Zem katra QR ir 4 simbolu kods, ko var ievadīt ar roku, ja kamera nedarbojas. Ieteicams laminēt vai ielikt failā lietus dēļ. <b>Svarīgi:</b> ja nomaini misijas atslēgu, visi KP jādrukā no jauna.</p>
+      <div class="bar"><button class="btn" id="printKp">Drukāt visus KP</button></div>
+    </div>
+    <div class="card">
+      <h2>KP saraksts</h2>
+      <div style="overflow:auto"><table id="kpCodes"></table></div>
+    </div>
+  </section>
+
+  <!-- IESTATĪJUMI -->
+  <section id="tGame" class="hidden">
+    <div class="card">
+      <div class="topline"><h2>Misijas iestatījumi</h2><div class="bar"><button class="btn sec" id="blank">Tukša misija</button><button class="btn sec" id="sample">Ielādēt paraugu</button></div></div><p class="mut small">Izveido distanci un pievieno kontrolpunktus. Karti un jautājumus vari pievienot vēlāk.</p>
+
+      <label>Nosaukums</label><input id="gTitle">
+      <label>Leģenda / instruktāža</label><textarea id="gBrief"></textarea>
+      <div class="grid3">
+        <div><label>Laika limits (min)</label><input id="gMin" type="number" min="1"></div>
+        <div><label>Sods par nokavēto minūti (p.)</label><input id="gPen" type="number" min="0"></div>
+        <div><label>Diskvalifikācija pēc kavējuma (min, 0 = nav)</label><input id="gDq" type="number" min="0"></div>
+      </div>
+      <div class="grid3"><div><label>Bonuss par pilnu ziņojumu (p.)</label><input id="gBonus" type="number" min="0"></div>
+        <div style="grid-column:span 2"><label for="gPhone">Vadītāja tālrunis (pēc izvēles)</label><input id="gPhone" type="tel" autocomplete="off" placeholder="Var atstāt tukšu"><p class="mut small">Numurs būs redzams visiem starta saites vai QR saņēmējiem. Atstāj tukšu, lai paslēptu zvana pogu.</p></div></div>
+      <div class="grid3">
+        <div><label>KP apstiprināšana</label><select id="gCheck" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0e140f;color:#fff;font:15px system-ui">
+          <option value="both">QR kods vai GPS</option><option value="gps">Tikai GPS (QR nav jāizliek)</option><option value="qr">Tikai QR kods</option></select></div>
+        <div><label>GPS rādiuss ap KP (m)</label><input id="gRadius" type="number" min="10" max="100"></div>
+      </div>
+      <div class="grid3" style="margin-top:8px">
+        <div><label>Operatori ar īpašībām</label><select id="gAbil" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0e140f;color:#fff;font:15px system-ui"><option value="1">Ieslēgti</option><option value="0">Izslēgti</option></select></div>
+        <div><label>Īpašības reizes katram</label><input id="gUses" type="number" min="1" max="9"></div>
+      </div>
+      <p class="mut small" style="margin:4px 0 0">Ar GPS dalībnieks pie KP spiež “Esmu pie KP”. Telefons pārbauda, vai viņš ir rādiusā, un ieskaita KP. Dalībnieks neredz ne savu atrašanās vietu, ne attālumu līdz KP. Ieteicams 25–40 m, jo mežā telefona GPS kļūda bieži ir 10–20 m.</p>
+    </div>
+    <div class="card">
+      <h2 id="story">Spēles stāsts un atklājamās ziņas</h2>
+      <p class="mut small">Katru ziņu var atklāt vienā vai vairākos KP. Finišā dalībnieks redz izlūkošanas ziņojumu ar atrastajām ziņām, un neatrastās ir aizklātas. Īsais ID tiek izmantots KP tabulā kolonnā “Ziņas”.</p>
+      <div style="overflow:auto"><table id="factTable"></table></div>
+      <div class="bar"><button class="btn sec" id="addFact">+ Pievienot ziņu</button></div>
+      <label>Iznākums: visas ziņas noskaidrotas</label><textarea id="eFull"></textarea>
+      <label>Iznākums: noskaidrota vismaz puse</label><textarea id="ePart"></textarea>
+      <label>Iznākums: mazāk nekā puse</label><textarea id="eFail"></textarea>
+    </div>
+    <div class="card">
+      <h2 id="points">Kontrolpunkti</h2>
+      <p class="mut small">“Kartē X/Y” ir KP vieta izvēlētajā kartē pikseļos. Ja tukšs, KP kartē netiek rādīts.</p>
+      <div style="overflow:auto"><table id="kpTable"></table></div>
+      <div class="bar"><button class="btn sec" id="addKp">+ Pievienot KP</button></div>
+    </div>
+    <div class="card">
+      <div class="bar">
+        <button class="btn" id="saveGame">Saglabāt</button>
+        <button class="btn warn" id="newKey">Atjaunot kodus</button>
+        <button class="btn bad" id="resetGame">Ielādēt Vējiņu kausa paraugu</button>
+      </div>
+      <p class="mut small">“Atjaunot kodus” izveido jaunu atslēgu: vecie izdrukātie KP un vecās starta saites vairs neder. Izmanto, ja gribi, lai dalībnieki nevarētu izmantot iepriekšējās reizes QR bildes.</p>
+      <p class="small" id="saveMsg"></p>
+    </div>
+  </section>
+</div>
+
+<footer style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;font:600 16px 'Saira Condensed',sans-serif;color:#afc3ae;padding:18px 0"><span>Izstrādātājs · <a style="color:inherit" href="https://cadet.lv/">CADET.LV</a></span><a style="color:inherit" href="par.html">Par rīku</a><a style="color:inherit" href="par.html#privatums">Privātuma politika</a><a style="color:inherit" href="mailto:cadet.lv@gmail.com">cadet.lv@gmail.com</a></footer><div id="printArea"></div>
+
+<script src="jsqr.js"></script>
+<script src="qrcode.js"></script>
+<script src="common.js"></script>
+<script src="peer.min.js"></script>
+<script src="transfer.js"></script>
+<script src="ops.js"></script>
+<script src="tasks.js"></script>
+<script src="game.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let game=loadGame(), results=loadResults(), stopScan=null, lastScan='';
+
+function loadGame(){try{const g=JSON.parse(localStorage.getItem('misija_admin_game')||'null');const D=window.MISIJA_DEFAULT;
+  if(g&&(g.v||1)>=D.v)return g;
+  // v4 (stāsts, karte, GPS) → saglabājam vadītāja iestatījumus un pievienojam jaunos laukus
+  if(g&&(g.v||1)>=4){for(const k of Object.keys(D))if(g[k]===undefined)g[k]=structuredClone(D[k]);
+    for(const kp of g.kp||[]){const d=D.kp.find(x=>x.id===kp.id);if(d&&!kp.leg&&d.leg)kp.leg=structuredClone(d.leg)}
+    g.v=D.v;localStorage.setItem('misija_admin_game',JSON.stringify(g));return g}
+}catch(e){}return freshGame()}
+function freshGame(sample=false){
+  const g=structuredClone(window.MISIJA_DEFAULT);
+  if(!sample)Object.assign(g,{title:"Mana distance",brief:"Apmeklē kontrolpunktus un atgriezies finišā laikā.",min:60,bonus:0,phone:"",map:"",sf:null,geo:[],check:"qr",facts:[],end:{full:"",part:"",fail:""},kp:[]});
+  g.tasks=[];
+  g.key=M.newKey();g.id='m-'+M.newKey().slice(0,10);
+  localStorage.setItem('misija_admin_game',JSON.stringify(g));
+  return g;
+}
+function saveGameLS(){try{localStorage.setItem('misija_admin_game',JSON.stringify(game))}catch(e){alert("Krātuve pilna. Eksportē iepriekšējos rezultātus vai izmanto mazāku karti.");throw e}}
+function loadResults(){try{return JSON.parse(localStorage.getItem('misija_admin_results')||'[]')}catch(e){return[]}}
+function saveResults(){localStorage.setItem('misija_admin_results',JSON.stringify(results))}
+const base=()=>new URL('index.html',location.href).toString().split('#')[0];
+const kpUrl=k=>base()+'#k='+k.id+'-'+M.kpCode(game.key,k.id);
+
+// Cilnes
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  if(b.dataset.tab!=="tStart")Transfer.stop();
+  if(!$("tGame").classList.contains("hidden")&&b.dataset.tab!=="tGame"){
+
+    $("saveGame").click();
+    if($("saveMsg").classList.contains("bad")){alert($("saveMsg").textContent);return}
+  }
+  if(!game.kp.length&&["tStart","tPrint"].includes(b.dataset.tab))return alert("Vispirms pievieno kontrolpunktu vai izvēlies paraugu.");
+  if(b.classList.contains("on")&&b.dataset.tab==="tGame"&&$("gTitle").value)return;
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  ['tRes','tStart','tPrint','tGame','tEvents'].forEach(t=>$(t).classList.toggle('hidden',t!==b.dataset.tab));
+  if(b.dataset.tab!=='tRes')stopScanner();
+  if(b.dataset.tab==='tEvents')showEvents();
+  if(b.dataset.tab==='tStart')renderStart();
+  if(b.dataset.tab==='tPrint')renderKpCodes();
+  if(b.dataset.tab==='tGame')renderGameForm();
+});
+
+/* ---------- REZULTĀTI ---------- */
+function addResult(text){
+  let r;
+  try{r=M.decodeResult(text,game)}catch(e){msg('bad','✕ '+e.message);return}
+  if(r.g!==game.id){msg('bad',`✕ Šis rezultāts ir no citas misijas (${r.g}). Atver pareizos misijas iestatījumus.`);return}
+  r.scannedAt=Date.now();
+  const id=r.g+'|'+r.n+'|'+r.s;
+  const i=results.findIndex(x=>x.g+'|'+x.n+'|'+x.s===id);
+  if(i>=0){results[i]={...r,scannedAt:results[i].scannedAt};msg('warn',`↻ ${r.n}: rezultāts jau bija tabulā (atjaunots).`)}
+  else{results.push(r);const sc=M.score(game,r.s,r.f,r.v,r.x||0,r.events);msg(r.valid?'ok':'bad',(r.valid?'✓ ':'✕ PĀRBAUDE NEIZDEVĀS · ')+`${r.n}: ${sc.total} punkti (${sc.count} KP)`)}
+  M.buzz(120);saveResults();renderResults();
+}
+function msg(cls,t){$('scanMsg').className='small '+cls;$('scanMsg').textContent=t}
+
+function renderResults(){
+  $('resGame').textContent=game.title;
+  const rows=results.filter(r=>r.g===game.id).map(r=>({r,sc:M.score(game,r.s,r.f,r.v,r.x||0,r.events)}))
+    .sort((a,b)=>(b.sc.total-a.sc.total)||(a.sc.usedMs-b.sc.usedMs));
+  renderGroups(rows.map(x=>x.r));
+  if(!rows.length){$('resTable').innerHTML='<tr><td class="mut">Vēl nav neviena rezultāta.</td></tr>';return}
+  $('resTable').innerHTML='<tr><th>#</th><th>Dalībnieks</th><th>Punkti</th><th>KP</th><th>Ziņojums</th><th>Laiks</th><th>Sods</th><th>Pakāpe</th><th>Pārb.</th><th>Laiki</th><th></th></tr>'+
+    rows.map(({r,sc},i)=>{
+      const clockOff=Math.abs((r.scannedAt||r.f)-r.f)>15*60000||r.f<r.s;
+      const pts=partnersOf(r), hi=pts.some(x=>x.p.hi);
+      const badge=pts.length?`<span class="badge${hi?' hi':''}" title="Kopā ar: ${M.esc(pts.map(x=>x.o.n+' ('+x.p.shared.length+' KP)').join(', '))}">${pts.length}</span>`:'';
+      const op=r.o&&opById(r.o);
+      return `<tr><td>${i+1}</td><td><div style="display:flex;gap:8px;align-items:flex-start">${op?`<span title="${op.name} · ${op.role}" style="flex:none">${avatarSvg(op.k,34)}</span>`:''}<div><b>${M.esc(r.n)}</b>${badge}${op?`<div class="small" style="color:${op.c}">${op.name} · ${op.role}${r.u&&r.u.length?` · ⚡${r.u.length}×`:''}${r.k?` · ✎${Object.values(r.k).filter(Boolean).length}/${Object.keys(r.k).length}`:''}${r.x?` · +${r.x} min`:''}</div>`:''}${pts.length?`<div class="with">kopā ar: ${pts.map(x=>M.esc(x.o.n)).join(', ')}</div>`:''}<div class="mut small">${M.clock(r.s)}–${M.clock(r.f)}</div></div></div></td>
+      <td><b>${sc.total}</b>${sc.penalty||sc.bonus||sc.doubled?`<div class="mut small">${sc.raw}${sc.bonus?'+'+sc.bonus:''}${sc.penalty?'−'+sc.penalty:''}${sc.doubled?` (×2: +${sc.doubled})`:''}</div>`:''}</td><td>${sc.count}</td>
+      <td>${sc.nFacts?`<span class="${sc.complete?'ok':''}">${sc.facts.size}/${sc.nFacts}</span>`:'—'}</td><td>${M.fmt(sc.usedMs)}</td>
+      <td>${sc.dq?'<span class="bad">DQ</span>':sc.penalty?`−${sc.penalty} (${sc.overMin} min)`:'—'}</td>
+      <td>${sc.dq?'—':M.rank(game,sc.total)}</td>
+      <td>${r.valid?'<span class="ok">✓</span>':'<span class="bad">✕</span>'}${clockOff?' <span class="warn" title="Finiša laiks telefonā ļoti atšķiras no skenēšanas brīža">⏱</span>':''}</td>
+      <td><button class="btn sec route" style="padding:6px 10px;white-space:nowrap" data-k="${M.esc(rk(r))}">${openRoutes.has(rk(r))?'▾':'▸'} Maršruts</button></td>
+      <td><button class="btn sec delres" style="padding:6px 10px" data-id="${M.esc(rk(r))}">✕</button></td></tr>`+
+      (openRoutes.has(rk(r))?`<tr class="routeRow"><td></td><td colspan="10">${routeHtml(r)}</td></tr>`:'')}).join('');
+}
+const rk=r=>r.g+'|'+r.n+'|'+r.s;
+
+/* ---------- GRUPU DARBA PĀRBAUDE ---------- */
+const gw={win:+(localStorage.getItem('misija_gw_win')||3),min:+(localStorage.getItem('misija_gw_min')||3)};
+function together(list){
+  const W=gw.win*60000, pairs=[];
+  const abs=r=>[...r.v].sort((a,b)=>a[1]-b[1]).map(([id,t],i)=>({id,at:r.s+t*1000,i}));
+  const A=list.map(r=>({r,v:abs(r)}));
+  for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){
+    const shared=[];
+    for(const a of A[i].v){const b=A[j].v.find(x=>x.id===a.id&&Math.abs(x.at-a.at)<=W);if(b)shared.push({id:a.id,ta:a.at,tb:b.at,ia:a.i,ib:b.i})}
+    if(shared.length<gw.min)continue;
+    // garākā sērija pēc kārtas abos maršrutos
+    shared.sort((x,y)=>x.ta-y.ta);let run=1,best=1;
+    for(let k=1;k<shared.length;k++){if(shared[k].ia===shared[k-1].ia+1&&shared[k].ib===shared[k-1].ib+1){run++;best=Math.max(best,run)}else run=1}
+    const share=shared.length/Math.max(1,Math.min(A[i].v.length,A[j].v.length));
+    pairs.push({a:A[i].r,b:A[j].r,shared,run:best,share,hi:share>=0.6||best>=4});
+  }
+  return pairs.sort((x,y)=>(y.shared.length-x.shared.length)||(y.run-x.run));
+}
+function groupsOf(pairs){
+  // apvieno pārus grupās (A~B, B~C → A,B,C)
+  const par=new Map(),f=k=>{while(par.get(k)!==k){par.set(k,par.get(par.get(k)));k=par.get(k)}return k};
+  for(const p of pairs){for(const r of [p.a,p.b])if(!par.has(rk(r)))par.set(rk(r),rk(r));par.set(f(rk(p.a)),f(rk(p.b)))}
+  const g=new Map();for(const k of par.keys()){const root=f(k);if(!g.has(root))g.set(root,[]);g.get(root).push(k)}
+  return [...g.values()];
+}
+let gwPairs=[];
+function renderGroups(list){
+  gwPairs=together(list);
+  $('gwWin').value=gw.win;$('gwMin').value=gw.min;
+  $('groupCard').classList.toggle('hidden',!gwPairs.length);
+  if(!gwPairs.length){$('groupList').innerHTML='';return}
+  const name=k=>list.find(r=>rk(r)===k)?.n||k;
+  const groups=groupsOf(gwPairs);
+  $('groupList').innerHTML=groups.filter(g=>g.length>2).map(g=>`<div class="meta" style="margin:4px 0 8px">Iespējama grupa no ${g.length}: <b style="color:#ffd76a">${g.map(k=>M.esc(name(k))).join(', ')}</b></div>`).join('')+
+  gwPairs.map(p=>`<div class="grp${p.hi?' hi':''}">
+    <div class="who">${p.hi?'⚠ ':''}${M.esc(p.a.n)} ↔ ${M.esc(p.b.n)}</div>
+    <div class="meta">Kopā ${p.shared.length} KP (${Math.round(p.share*100)}% no maršruta)${p.run>1?` · ${p.run} pēc kārtas`:''}</div>
+    <details><summary class="meta">Detaļas</summary><table><tr><th>KP</th><th>${M.esc(p.a.n)}</th><th>${M.esc(p.b.n)}</th><th>Starpība</th></tr>
+    ${p.shared.map(x=>`<tr><td><b>${M.esc(x.id)}</b></td><td>${M.clock(x.ta)}</td><td>${M.clock(x.tb)}</td><td>${M.fmt(Math.abs(x.ta-x.tb))}</td></tr>`).join('')}</table></details></div>`).join('');
+}
+function partnersOf(r){return gwPairs.filter(p=>p.a===r||p.b===r).map(p=>({o:p.a===r?p.b:p.a,p}))}
+$('gwWin').onchange=$('gwMin').onchange=()=>{gw.win=Math.max(1,+$('gwWin').value||3);gw.min=Math.max(2,+$('gwMin').value||3);localStorage.setItem('misija_gw_win',gw.win);localStorage.setItem('misija_gw_min',gw.min);renderResults()};
+const openRoutes=new Set();
+function withAt(r,id){
+  const v=r.v.find(x=>x[0]===id);if(!v)return'';const at=r.s+v[1]*1000,W=gw.win*60000;
+  return results.filter(o=>o!==r&&o.g===r.g).map(o=>{const x=o.v.find(y=>y[0]===id);return x&&Math.abs(o.s+x[1]*1000-at)<=W?`${M.esc(o.n)}`:''}).filter(Boolean).join(', ');
+}
+function routeHtml(r){
+  const byId=Object.fromEntries(game.kp.map(k=>[k.id,k]));
+  const fname=id=>((game.facts||[]).find(f=>f.id===id)||{t:id}).t;
+  const pts=[...r.v].sort((a,b)=>a[1]-b[1]);
+  const legs=[];let prev=0;
+  pts.forEach(v=>{const [id,t,mth]=v;legs.push({id,t,mth,fl:M.vflags(v),split:t-prev});prev=t});
+  const finT=Math.round((r.f-r.s)/1000);
+  legs.push({id:'FINIŠS',t:finT,split:finT-prev,fin:true});
+  const maxSplit=Math.max(1,...legs.map(l=>l.split));
+  const longest=legs.reduce((a,l)=>l.split>a.split?l:a,legs[0]);
+  let cum=0;
+  return `<div class="route"><table class="rt">
+    <tr><th>Nr.</th><th>KP</th><th>Punkti</th><th>Ziņa</th><th>Pulkstenis</th><th>No starta</th><th>Posms</th><th>Tajā pašā laikā</th><th style="width:25%"></th></tr>
+    <tr class="mut"><td>—</td><td><b>STARTS</b></td><td></td><td></td><td>${M.clock(r.s)}</td><td>00:00</td><td></td><td></td><td></td></tr>`+
+    legs.map((l,i)=>{const k=byId[l.id];const mul=(l.fl||[]).includes('x2')?2:1;if(!l.fin&&k)cum+=k.p*mul;
+      return `<tr${l===longest?' class="slow"':''}><td>${l.fin?'🏁':i+1}</td><td><b>${M.esc(l.id)}</b>${l.fin?'':l.mth==='g'?' <span title="Atzīmēts ar GPS">📡</span>':' <span title="QR vai kods">▦</span>'}${(l.fl||[]).includes('x2')?' <span class="tag" title="Pavēle">×2</span>':''}${(l.fl||[]).filter(f=>f.startsWith('o:')).map(f=>` <span class="tag" title="Dubulta novērošana">+${M.esc(fname(f.slice(2)))}</span>`).join('')}</td>
+      <td>${l.fin?`<span class="mut">kopā ${cum}</span>`:k?`+${k.p*mul} <span class="mut small">(${cum})</span>`:'?'}</td>
+      <td>${!l.fin&&k?(k.f||[]).map(f=>`<span class="tag">${M.esc(fname(f))}</span>`).join(' '):''}</td>
+      <td>${M.clock(r.s+l.t*1000)}</td><td>${M.fmt(l.t*1000)}</td><td><b>${M.fmt(l.split*1000)}</b></td>
+      <td class="with">${l.fin?'':withAt(r,l.id)}</td>
+      <td><div class="splitbar"><i style="width:${Math.max(2,l.split/maxSplit*100)}%"></i></div></td></tr>`}).join('')+
+    `</table>`+(Array.isArray(r.events)?'<p>Notikumi · '+r.events.map(c=>M.esc(M.eventInfo(game,c)?.label||"Nederīgs kods")).join(", ")+'</p>':"")+(r.k?`<div class="small" style="margin-top:8px"><b style="color:#FFB547">✎ Štāba uzdevumi:</b> `+Object.entries(r.k).map(([id,ok])=>{const t=(game.tasks??window.MISIJA_TASKS??[]).find(x=>x.id===id);return `${M.esc(t?t.q:id)} ${ok?'<span class="ok">✓ pareizi (+1 īpašība)</span>':'<span class="bad">✕ nepareizi</span>'}`}).join(' · ')+`</div>`:'')+(r.u&&r.u.length?`<div style="margin-top:8px"><b class="small" style="color:#7CFF6B">⚡ Īpašības${r.o&&opById(r.o)?' · '+opById(r.o).name:''}${r.x?` · laiks +${r.x} min`:''}</b>`+r.u.map(u=>`<div class="small"><span class="mut">${M.clock(r.s+u[0]*1000)}</span> <b>${M.esc(u[1])}</b>: ${M.esc(u[2])}</div>`).join('')+`</div>`:'')+`<p class="mut small" style="margin:6px 0 0">= atzīmēts ar GPS, ▦ = QR kods. Posms = laiks no iepriekšējā KP. Garākais posms iekrāsots dzeltens. “Tajā pašā laikā” = citi dalībnieki šajā KP ±${gw.win} min robežās.</p></div>`;
+}
+$('resTable').addEventListener('click',e=>{const rb=e.target.closest('.route');if(rb){const k=rb.dataset.k;openRoutes.has(k)?openRoutes.delete(k):openRoutes.add(k);renderResults();return}const b=e.target.closest('.delres');if(!b)return;const id=b.dataset.id;if(!confirm('Dzēst šo rezultātu?'))return;results=results.filter(x=>x.g+'|'+x.n+'|'+x.s!==id);saveResults();renderResults()});
+
+$('scanBtn').onclick=async()=>{
+  $('scanBox').classList.remove('hidden');$('scanStop').classList.remove('hidden');$('scanBtn').classList.add('hidden');
+  msg('','Notēmē kameru uz dalībnieka rezultāta QR kodu…');
+  try{
+    stopScan=await M.startScanner($('video'),text=>{
+      if(text===lastScan)return; lastScan=text; setTimeout(()=>{if(lastScan===text)lastScan=''},4000);
+      if(M.parseKp(text)){msg('warn','Tas ir KP kods, nevis rezultāts.');return}
+      addResult(text);
+    });
+  }catch(e){msg('bad','Kamera nav pieejama: '+(e.message||e.name));stopScanner()}
+};
+function stopScanner(){if(stopScan){stopScan();stopScan=null}$('scanBox').classList.add('hidden');$('scanStop').classList.add('hidden');$('scanBtn').classList.remove('hidden')}
+$('scanStop').onclick=stopScanner;
+$('pasteBtn').onclick=()=>{addResult($('pasteBox').value);$('pasteBox').value=''};
+$('clearBtn').onclick=()=>{if(!confirm('Dzēst VISUS šīs misijas rezultātus? To nevar atsaukt.'))return;results=results.filter(r=>r.g!==game.id);saveResults();renderResults()};
+$('csvBtn').onclick=()=>{
+  const ids=game.kp.map(k=>k.id);
+  const head=['Vieta','Dalībnieks','Operators','Īpašības izmantotas','Papildlaiks min','Kopā ar (grupu darbs?)','Punkti kopā','KP punkti','Bonuss','Ziņojums','Sods','Kavējums min','DQ','KP skaits','Laiks','Starts','Finišs','Pārbaude',...ids.map(i=>'KP'+i)];
+  const rows=results.filter(r=>r.g===game.id).map(r=>({r,sc:M.score(game,r.s,r.f,r.v,r.x||0,r.events)})).sort((a,b)=>(b.sc.total-a.sc.total)||(a.sc.usedMs-b.sc.usedMs))
+    .map(({r,sc},i)=>{const vm=Object.fromEntries(r.v);return [i+1,r.n,r.o&&opById(r.o)?opById(r.o).name:'',(r.u||[]).length,r.x||0,partnersOf(r).map(x=>`${x.o.n} (${x.p.shared.length} KP)`).join(', '),sc.total,sc.raw,sc.bonus,sc.nFacts?sc.facts.size+'/'+sc.nFacts:'',sc.penalty,sc.overMin,sc.dq?'jā':'',sc.count,M.fmt(sc.usedMs),new Date(r.s).toLocaleString('lv-LV'),new Date(r.f).toLocaleString('lv-LV'),r.valid?'OK':'NEDERĪGS',...ids.map(id=>vm[id]!=null?M.fmt(vm[id]*1000):'')]});
+  const csv='﻿'+[head,...rows].map(r=>r.map(c=>`"${(typeof c==="string"?c.replace(/^[\s]*[=+@-]/,"'"+ "$&"):String(c)).replace(/"/g,'""')}"`).join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`${game.title.replace(/[^\p{L}\p{N}]+/gu,'_')}_rezultati.csv`;a.click();
+};
+
+const eventKey=()=>"misija_events_"+game.id;
+function events(){return JSON.parse(localStorage.getItem(eventKey())||"[]")}
+function showEvents(){
+  const target=$("eventList");
+  target.replaceChildren();
+  for(const code of events().reverse()){
+    const item=M.eventInfo(game,code);if(!item)continue;
+    const row=document.createElement("article");
+    row.innerHTML='<b>'+item.code+'</b><span>'+item.label+'</span><button class="btn sec">Kopēt</button>';
+    row.querySelector("button").onclick=async()=>{try{await navigator.clipboard.writeText(code);row.querySelector("button").textContent="Nokopēts"}catch{prompt("Kods",code)}};
+    target.append(row)
+  }
+}
+$("evType").onchange=()=>{const k=$("evType").value,time=k==="L";$("evAmount").disabled=k==="X";$("evAmount").max=M.eventLimits[k];$("evAmount").value=time?30:1};
+$("evCreate").onclick=()=>{
+ const list=events(),kind=$("evType").value,n=+$("evAmount").value;
+ if(!Number.isInteger(n)||n<1||n>M.eventLimits[kind])return alert("Pārbaudi daudzumu.");
+ if(kind==="T"&&!game.abil)return alert("Šajā misijā operatori ir izslēgti.");
+ if(list.length>=99)return alert("Sasniegts 99 notikumu limits.");
+ list.push(M.eventCode(game,kind,n,list.length+1));localStorage.setItem(eventKey(),JSON.stringify(list));showEvents()
+};
+$("exportGame").onclick=()=>{
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(game)],{type:"application/json"}));
+ a.download="misija-"+M.packageKey(game)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+};
+/* ---------- STARTS ---------- */
+let startUrl='';
+async function renderStart(){
+  if(typeof M.gameDiff!=='function'){$('startLink').textContent='Lapa ielādēta no vecas versijas. Pārlādē lapu (vēlreiz, ja vajag).';$('startQr').innerHTML='';return}
+  const packet=await M.pack(M.gameDiff(game,window.MISIJA_DEFAULT));
+  const file=!packet||packet.length>1650;
+  $("share").hidden=!file;
+  if(file)Transfer.reset();else {$("startQr").hidden=false;$("printStart").disabled=false}
+  startUrl=base()+(file?'#file='+M.packageKey(game):'#g='+packet);
+  $('fileNote').textContent=file?"Vispirms izvēlies kopīgošanas veidu. Rezerves variants ir spēles fails.":"Startam pietiek ar QR vai saiti. Spēles failu var izmantot kā rezerves kopiju.";
+  $('startLink').textContent=startUrl;
+  try{$('startQr').innerHTML=M.qrSvg(startUrl,startUrl.length<600?'M':'L')}
+  catch(e){$('startQr').innerHTML='<div style="color:#000;padding:20px;font:14px system-ui;text-align:center">Saite ir par garu QR kodam (daudz izmainītu KP vai tekstu). Sūti dalībniekiem saiti.</div>'}
+  $('startInfo').textContent=`${game.title} · ${game.kp.length} KP · ${M.maxPoints(game)} p. · ${game.min} min · ${(game.facts||[]).length} ziņas · saites garums ${startUrl.length} simboli`;
+}
+$('copyStart').onclick=async()=>{try{await navigator.clipboard.writeText(startUrl);$('copyStart').textContent='✓ Nokopēts'}catch(e){prompt('Nokopē saiti:',startUrl)}setTimeout(()=>$('copyStart').textContent='Kopēt saiti',1500)};
+$('printStart').onclick=()=>{
+  if(!$('startQr').querySelector('svg')){alert('Šai saitei QR kodu izveidot nevar, jo tā ir par garu. Sūti saiti.');return}
+  $('printArea').innerHTML=`<div class="pstart"><div style="font:900 28pt Arial">${M.esc(game.title)}</div><div style="font:14pt Arial">Noskenē pirms starta ${startUrl.includes("#file=")?"un skenē QR secību vai atver spēles failu":""}</div><div class="pq">${M.qrSvg(startUrl,'L')}</div><div style="font:12pt Arial">${game.min} min · ${game.kp.length} kontrolpunkti · CADET.LV</div></div>`;
+  window.print();
+};
+
+/* ---------- DRUKĀT ---------- */
+function renderKpCodes(){
+  $('kpCodes').innerHTML='<tr><th>KP</th><th>Punkti</th><th>Rokas kods</th><th>GPS koordinātas</th><th>QR saite</th></tr>'+game.kp.map(k=>{const ll=M.kpLatLng(game,k);
+    return `<tr><td><b>${M.esc(k.id)}</b></td><td>${k.p}</td><td><b style="font-family:monospace;font-size:16px">${M.kpCode(game.key,k.id)}</b></td>
+    <td class="small">${ll?`<a style="color:#8fd3ff" target="_blank" href="https://www.google.com/maps?q=${ll[0].toFixed(6)},${ll[1].toFixed(6)}">${ll[0].toFixed(5)}, ${ll[1].toFixed(5)}</a>`:'<span class="bad">nav</span>'}</td>
+    <td class="small mut" style="word-break:break-all">${M.esc(kpUrl(k))}</td></tr>`}).join('');
+}
+$('printKp').onclick=()=>{
+  const cards=game.kp.map(k=>`<div class="pcard"><div class="kp">KP ${M.esc(k.id)}</div><div class="pts">${k.p} ${k.p===1?'punkts':'punkti'}</div><div class="pq">${M.qrSvg(kpUrl(k),'M')}</div><div class="cd">Kods: ${M.kpCode(game.key,k.id)}</div><div class="ft">${M.esc(game.title)} · CADET.LV</div></div>`);
+  let html='';for(let i=0;i<cards.length;i+=6)html+=`<div class="sheet">${cards.slice(i,i+6).join('')}</div>`;
+  $('printArea').innerHTML=html; window.print();
+};
+
+/* ---------- IESTATĪJUMI ---------- */
+function renderGameForm(){
+  game.facts=game.facts||[];game.end=game.end||{full:'',part:'',fail:''};
+  $('gTitle').value=game.title;$('gBrief').value=game.brief;$('gMin').value=game.min;$('gPen').value=game.pen;$('gDq').value=game.dq;$('gBonus').value=game.bonus||0;$('gPhone').value=game.phone||'';$('gCheck').value=game.check||'qr';$('gAbil').value=game.abil?'1':'0';$('gUses').value=game.uses||3;$('gRadius').value=game.radius||30;
+  $('eFull').value=game.end.full||'';$('ePart').value=game.end.part||'';$('eFail').value=game.end.fail||'';
+  $('factTable').innerHTML='<tr><th style="width:110px">ID</th><th style="width:130px">Nosaukums</th><th>Ziņas teksts ziņojumā</th><th>Atrodama KP</th><th></th></tr>'+
+    game.facts.map((f,i)=>`<tr><td><input data-fi="${i}" data-f="id" value="${M.esc(f.id)}"></td><td><input data-fi="${i}" data-f="t" value="${M.esc(f.t)}"></td><td><textarea data-fi="${i}" data-f="x">${M.esc(f.x)}</textarea></td><td class="small">${game.kp.filter(k=>(k.f||[]).includes(f.id)).map(k=>k.id).join(', ')||'<span class="bad">nekur!</span>'}</td><td><button class="btn sec" style="padding:6px 10px" onclick="delFact(${i})">✕</button></td></tr>`).join('');
+  $('kpTable').innerHTML='<tr><th style="width:80px">KP</th><th style="width:80px">Punkti</th><th>Izlūkziņa (redz pēc skenēšanas)</th><th style="width:150px">Ziņas (ID, ar komatu)</th><th style="width:80px">Kartē X</th><th style="width:80px">Kartē Y</th><th></th></tr>'+
+    game.kp.map((k,i)=>`<tr><td><input data-i="${i}" data-f="id" value="${M.esc(k.id)}"></td><td><input data-i="${i}" data-f="p" type="number" min="0" value="${k.p}"></td><td><textarea data-i="${i}" data-f="m">${M.esc(k.m)}</textarea></td><td><input data-i="${i}" data-f="f" value="${M.esc((k.f||[]).join(', '))}" placeholder="piem. laiks"></td><td><input data-i="${i}" data-f="x" type="number" value="${k.x??''}"></td><td><input data-i="${i}" data-f="y" type="number" value="${k.y??''}"></td><td><button class="btn sec" style="padding:6px 10px" onclick="delKp(${i})">✕</button></td></tr>`).join('');
+  Editor.render();
+  $("summary").textContent=game.min+" MIN  /  "+game.kp.length+" KP  /  "+M.maxPoints(game)+" P.";
+}
+function readGameForm(){
+  game.title=$('gTitle').value.trim()||'Misija';game.brief=$('gBrief').value.trim();
+  game.min=Math.max(1,+$('gMin').value||60);game.pen=Math.max(0,+$('gPen').value||0);game.dq=Math.max(0,+$('gDq').value||0);
+  game.bonus=Math.max(0,+$('gBonus').value||0);game.phone=M.phone($('gPhone').value);game.check=$('gCheck').value;game.abil=$('gAbil').value==='1';game.uses=Math.min(9,Math.max(1,+$('gUses').value||3));game.radius=Math.min(200,Math.max(5,+$('gRadius').value||30));
+  game.end={full:$('eFull').value.trim(),part:$('ePart').value.trim(),fail:$('eFail').value.trim()};
+  document.querySelectorAll('#factTable [data-fi]').forEach(el=>{game.facts[+el.dataset.fi][el.dataset.f]=el.value.trim()});
+  game.facts=game.facts.filter(f=>f.id);
+  document.querySelectorAll('#kpTable [data-i]').forEach(el=>{const k=game.kp[+el.dataset.i];const f=el.dataset.f;
+    k[f]=f==='p'?Math.max(0,+el.value||0):(f==='x'||f==='y')?(el.value===''?null:+el.value):f==='f'?el.value.split(/[,\s]+/).map(x=>x.trim()).filter(Boolean):el.value.trim()});
+  game.kp=game.kp.filter(k=>k.id);
+}
+window.delKp=i=>{readGameForm();game.kp.splice(i,1);renderGameForm()};
+window.delFact=i=>{readGameForm();game.facts.splice(i,1);renderGameForm()};
+$('addFact').onclick=()=>{readGameForm();game.facts.push({id:'zina'+(game.facts.length+1),t:'',x:''});renderGameForm()};
+$('addKp').onclick=()=>{readGameForm();let n=31;while(game.kp.some(k=>k.id===String(n)))n++;game.kp.push({id:String(n),p:1,m:"",f:[]});renderGameForm()};
+$('saveGame').onclick=()=>{
+  if($("gPhone").value.trim()&&!M.phone($("gPhone").value)){$("saveMsg").className="small bad";$("saveMsg").textContent="Pārbaudi tālruņa numuru vai atstāj lauku tukšu.";return}
+  readGameForm();
+  const err=Editor.validate();if(err){$('saveMsg').className="small bad";$('saveMsg').textContent=err;return}
+  const ids=game.kp.map(k=>k.id);
+  if(new Set(ids).size!==ids.length){$('saveMsg').className='small bad';$('saveMsg').textContent='KP numuri atkārtojas. Izlabo.';return}
+  if(ids.some(id=>!/^[0-9A-Za-z]+$/.test(id))){$('saveMsg').className='small bad';$('saveMsg').textContent='KP numurā drīkst būt tikai cipari un burti.';return}
+  const fids=new Set(game.facts.map(f=>f.id));const badF=game.kp.flatMap(k=>(k.f||[]).filter(f=>!fids.has(f)).map(f=>`KP ${k.id}: “${f}”`));
+  if(badF.length){$('saveMsg').className='small bad';$('saveMsg').textContent='Nezināms ziņas ID: '+badF.join(', ');renderGameForm();return}
+  saveGameLS();renderGameForm();renderResults();$('saveMsg').className='small ok';$('saveMsg').textContent='✓ Saglabāts. Neaizmirsti izsūtīt jaunu starta saiti.';
+};
+$('newKey').onclick=()=>{
+  if($("gPhone").value.trim()&&!M.phone($("gPhone").value)){$("saveMsg").className="small bad";$("saveMsg").textContent="Pārbaudi tālruņa numuru vai atstāj lauku tukšu.";return}
+  if(!confirm('Izveidot jaunu misiju ar jaunu atslēgu? Vecie KP izdrukas un starta saites vairs nederēs. Rezultāti no vecās misijas paliek, bet tabulā netiek rādīti.'))return;
+  readGameForm();const err=Editor.validate();if(err)return alert(err);game.key=M.newKey();game.id='m-'+M.newKey().slice(0,8);saveGameLS();renderGameForm();renderResults();
+  $('saveMsg').className='small ok';$('saveMsg').textContent='✓ Jauna misija izveidota. Izdrukā KP no jauna un izsūti jaunu starta saiti.';
+};
+$("sample").onclick=()=>$("resetGame").click();
+$("blank").onclick=()=>{if(confirm("Aizstāt šo misiju ar tukšu distanci?")){game=freshGame();renderGameForm();renderResults();$("saveMsg").textContent=""}};
+$('resetGame').onclick=()=>{if(!confirm('Aizstāt šo misiju ar Vējiņu kausa paraugu? Mainīsies arī starta un KP kodi.'))return;game=freshGame(true);saveGameLS();renderGameForm();renderResults()};
+
+</script>
+<script src="editor.js"></script>
+<script>
+document.querySelector('button[data-tab="tGame"]').click();
+renderResults();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
