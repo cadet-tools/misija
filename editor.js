@@ -29,8 +29,9 @@ const Editor=(()=>{
  <section class="card" id="terrain"><h2>Karte un kontrolpunkti</h2>
  <div class="bar mapModes"><button id="useOsm" class="btn sec">OpenStreetMap</button><button class="btn sec" id="ownMap">Mana karte</button><button class="btn sec" id="byLink">No saites</button><button class="btn sec" id="noMap">Bez kartes</button></div>
  <div id="linkForm" hidden>
+ <p class="small"><strong>Google Drive</strong> · Augšupielādē kartes attēlu. Atver “Kopīgot” → “Vispārīga piekļuve” → “Ikviens, kam ir saite” → “Skatītājs”. Kopē faila saiti un ielīmē zemāk. Atļauj lejupielādi.</p>
  <div class="workrow"><label>Publiska kartes saite<input type="url" autocomplete="off" id="mapURL" placeholder="https://…"></label><button class="btn" id="loadURL">Ielādēt karti</button></div>
- <p class="mut small">JPG, PNG, GIF vai WebP. Der tieša HTTPS saite, arī publiska Google Drive vai Dropbox attēla saite, ja serviss atļauj lejupielādi. Saite nonāks pie dalībniekiem. Izmanto tikai publiskus attēlus, kurus drīksti izplatīt.</p>
+ <p class="mut small">JPG, PNG, GIF vai WebP. Der arī Dropbox vai tieša HTTPS attēla saite. Ikviens ar QR var iegūt attēlu. Kopīgo tikai karti, kuru drīksti izplatīt.</p>
  <p id="linkStatus" role="status"></p></div>
  <p class="mut small" id="mapHelp"></p>
  <div id="osmTools" hidden>
@@ -307,6 +308,9 @@ const Editor=(()=>{
  };
  el("loadURL").onclick=async()=>{
    const source=game,button=el("loadURL");
+   if(/drive[.]google[.]com\/(?:drive\/)?(?:u\/\d+\/)?folders\//i.test(el("mapURL").value)){
+     el("linkStatus").textContent="Izvēlies konkrēta kartes attēla saiti. Mapes saite neder.";return
+   }
    button.disabled=true;el("linkStatus").textContent="Ielādē karti…";
    try{
      const {src,link}=await LinkedMap.load(el("mapURL").value.trim());
@@ -316,7 +320,7 @@ const Editor=(()=>{
      }
      el("linkStatus").textContent=""
    }catch{
-     el("linkStatus").textContent="Attēlu nevarēja ielādēt. Pārbaudi publisko piekļuvi, formātu un izmēru. Ja vietne bloķē lejupielādi, saglabā attēlu ierīcē un izvēlies “Mana karte”."
+     el("linkStatus").textContent="Attēlu nevarēja ielādēt. Atver saiti privātā pārlūka logā un pārbaudi, vai attēlu var lejupielādēt bez pieslēgšanās. Ja vietne bloķē lejupielādi, saglabā attēlu ierīcē un izvēlies “Mana karte”."
    }finally{button.disabled=false}
  };
  el("uploadMap").onchange=async e=>{

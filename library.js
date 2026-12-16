@@ -37,7 +37,7 @@ const Vault=(()=>{
    const out=$("routeName");
    if(!out)return;
    checkRecovery();out.textContent=game.title;
-   $("routeMeta").textContent=mapName(game)+" · "+game.kp.length+" KP · "+game.id.slice(-5).toUpperCase()+" · v35";
+   $("routeMeta").textContent=mapName(game)+" · "+game.kp.length+" KP · "+game.id.slice(-5).toUpperCase()+" · v36";
    $("repeatRoute").hidden=!game.kp.length;
  }
  function mapName(g){return g.mapLink?"Karte no saites":g.map==="osm"?"OpenStreetMap":g.map==="lof-map.jpg"?"Parauga karte":g.map?"Sava karte":"Bez kartes"}
@@ -84,6 +84,13 @@ const Vault=(()=>{
  async function changeMap(map,source,link){
    if(game!==source)return;
    readGameForm();
+   if(link&&game.map?.startsWith("data:image/")&&link.w===$("baseMap").naturalWidth&&link.h===$("baseMap").naturalHeight){
+     if(confirm("Attēlu izmēri sakrīt. Vai tā ir tieši tā pati karte ar identiskām robežām un orientāciju? Apstiprini, lai saglabātu esošos KP, kalibrējumu un uzdevumus. Pēc piesaistes pārbaudi punktus un izdrukā jaunu starta QR.")){
+       const next=structuredClone(game);
+       next.map=map;next.mapLink=link;
+       await activate(next,1);return game===next
+     }
+   }
    const used=game.kp.length||game.sf||game.finishPoint||game.facts?.length||game.tasks?.length||
      game.geo?.length||(game.map&&game.map!=="osm")||events().length||loadResults().length;
    if(used&&!confirm("Saglabāt šo distanci sadaļā “Manas distances” un sākt jaunu uz izvēlētās kartes? Jaunā distance būs bez punktiem un uzdevumiem."))return;

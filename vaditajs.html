@@ -118,18 +118,12 @@ video{width:100%;max-width:480px;border-radius:14px;background:#000;aspect-ratio
     <div class="card">
       <h2>Dalībnieku starts</h2>
       <div id="share" hidden>
-      <details id="cloudSetup"><summary>Viens QR visai grupai · 48 stundas</summary>
-      <p>Sagatavo distanci mājās. Dalībnieki lejupielādēs šifrēto kopiju ar internetu, arī tad, kad tavs dators būs izslēgts. Ikviens ar QR var atvērt šo kopiju. Ielādētās kopijas paliks ierīcēs.</p>
-      <label>Cloudflare Worker adrese<input type="url" id="cloudHost" placeholder="https://cadet-misija.…workers.dev" autocomplete="off"></label>
-      <label>Vadītāja augšupielādes kods<input type="password" id="cloudCode" autocomplete="off"></label>
-      <p class="small">Izmanto tikai sava organizatora adresi un šim rīkam izveidoto kodu. Nekad neievadi Cloudflare konta paroli. Kods netiks saglabāts.</p>
-      <div class="bar"><button class="btn" id="cloudSend">Augšupielādēt un izveidot QR</button>
-      <button class="btn sec" id="cloudReuse" hidden>Atvērt saglabāto QR</button></div>
-      <p id="cloudInfo" role="status"></p></details>
-      <p>Alternatīva mazām grupām. Nospiežot pogu, tu ieslēgsi šifrētu pārsūtīšanu ar ppng.io. Abām ierīcēm vajag internetu. Atstāj starta cilni atvērtu, līdz visi ar QR vai saiti ir saņēmuši spēli.</p>
-      <div class="bar"><button class="btn" id="live">Tiešā pārsūtīšana</button><button class="btn sec" id="endLive" hidden>Apturēt</button><button class="btn sec" id="multi">QR secība bez interneta</button></div>
+      <p id="largeGame"></p>
+      <details><summary>Tiešā pārsūtīšana mazai grupai vai QR secība</summary>
+      <p>Nospiežot pogu “Tiešā pārsūtīšana”, tu ieslēgsi šifrētu pārsūtīšanu ar ppng.io. Abām ierīcēm vajag internetu. Atstāj starta cilni atvērtu, līdz visi ar QR vai saiti ir saņēmuši spēli.</p>
+      <div class="bar"><button class="btn" id="live">Tiešā pārsūtīšana</button><button class="btn sec" id="endLive" hidden>Apturēt</button><button class="btn sec" id="multi">QR secība bez interneta</button></div></details>
       <details id="hosting"><summary>Pastāvīgs QR ar savu interneta krātuvi</summary>
-      <p>Lejupielādē šifrētu spēles kopiju un ievieto to savā krātuvē. Vajadzīga tieša HTTPS saite, kas atļauj lasīšanu no šīs vietnes (CORS). Saglabā šo pārlūku līdz QR izveidei. Saite strādā, kamēr fails ir pieejams.</p>
+      <p>Lejupielādē šifrētu spēles kopiju un ievieto to savā krātuvē. Google Drive attēla kopīgošanas saiti ievadi solī “Karte un KP”. Šifrētam .bin failam vajadzīga tieša HTTPS saite, kas atļauj lasīšanu no šīs vietnes (CORS). Saglabā šo pārlūku līdz QR izveidei. Saite strādā, kamēr fails ir pieejams.</p>
       <button class="btn sec" id="makeFile">1 · Lejupielādēt šifrētu failu</button>
       <label>Tiešā .bin faila adrese<input type="url" id="webUrl" placeholder="https://…"></label>
       <button class="btn" id="verifyWeb">2 · Pārbaudīt un izveidot QR</button>
@@ -447,10 +441,14 @@ async function renderStart(){
   const file=!packet||packet.length>1650;
   $("share").hidden=!file;
   $("startInfo").textContent=game.title+" · "+game.kp.length+" KP · "+game.min+" min";
-  if(file){Transfer.reset();Hosted.init();$("fileNote").textContent="Rezerves varianti ir QR secība un lejupielādējams fails.";return}
+  if(file){
+    $("largeGame").textContent=game.map?.startsWith("data:image/")&&!game.mapLink
+      ?"Lai dalībnieki varētu startēt arī pēc tava datora izslēgšanas, augšupielādē kartes attēlu savā Google Drive. Solī “Karte un KP” izvēlies “No saites” un ielīmē publisko saiti uz to pašu attēlu."
+      :"Distances dati neietilpst vienā QR pat bez kartes attēla. Saīsini uzdevumu tekstus vai izvēlies kādu no kopīgošanas iespējām zemāk.";
+    Transfer.reset();Hosted.init();$("fileNote").textContent="Rezerves varianti ir QR secība un lejupielādējams fails.";return}
   $("startQr").hidden=false;$("copyStart").disabled=$("printStart").disabled=false;
   startUrl=base()+'#g='+packet;
-  $('fileNote').textContent=game.mapLink?"QR satur publisko kartes saiti. Saglabā attēlu pieejamu un nemainīgu. Pirms starta dalībniekiem vajag internetu.":"Startam pietiek ar QR vai saiti. Spēles failu var izmantot kā rezerves kopiju.";
+  $('fileNote').textContent=game.mapLink?"QR satur kartes saiti un distances datus. MISIJA nenosaka derīguma termiņu. Saglabā attēlu pieejamu un nemainīgu. Pirms drukāšanas pārbaudi QR telefonā bez pieslēgšanās savam kontam.":"Startam pietiek ar QR vai saiti. Spēles failu var izmantot kā rezerves kopiju.";
   $('startLink').textContent=startUrl;
   try{$('startQr').innerHTML=M.qrSvg(startUrl,startUrl.length<600?'M':'L')}
   catch(e){$('startQr').innerHTML='<div style="color:#000;padding:20px;font:14px system-ui;text-align:center">Saite ir par garu QR kodam (daudz izmainītu KP vai tekstu). Sūti dalībniekiem saiti.</div>'}
@@ -459,7 +457,7 @@ async function renderStart(){
 $('copyStart').onclick=async()=>{try{await navigator.clipboard.writeText(startUrl);$('copyStart').textContent='✓ Nokopēts'}catch(e){prompt('Nokopē saiti:',startUrl)}setTimeout(()=>$('copyStart').textContent='Kopēt saiti',1500)};
 $('printStart').onclick=()=>{
   if(!$('startQr').querySelector('svg')){alert('Šai saitei QR kodu izveidot nevar, jo tā ir par garu. Sūti saiti.');return}
-  $('printArea').innerHTML=`<div class="pstart"><div style="font:900 28pt Arial">${M.esc(game.title)}</div><div style="font:14pt Arial">Noskenē pirms starta ${startUrl.includes("#file=")?"un skenē QR secību vai atver spēles failu":""} ${M.esc(Hosted.expiry(startUrl))}</div><div class="pq">${M.qrSvg(startUrl,'L')}</div><div style="font:12pt Arial">${game.min} min · ${game.kp.length} kontrolpunkti · CADET.LV</div></div>`;
+  $('printArea').innerHTML=`<div class="pstart"><div style="font:900 28pt Arial">${M.esc(game.title)}</div><div style="font:14pt Arial">Noskenē pirms starta ${startUrl.includes("#file=")?"un skenē QR secību vai atver spēles failu":""}</div><div class="pq">${M.qrSvg(startUrl,'L')}</div><div style="font:12pt Arial">${game.min} min · ${game.kp.length} kontrolpunkti · CADET.LV</div></div>`;
   window.print();
 };
 
