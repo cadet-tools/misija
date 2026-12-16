@@ -157,7 +157,7 @@ video{width:100%;max-width:480px;border-radius:14px;background:#000;aspect-ratio
   <!-- IESTATĪJUMI -->
   <section id="tGame" class="hidden">
     <div class="card">
-      <div class="topline"><h2>Misijas iestatījumi</h2><div class="bar"><button class="btn sec" id="blank">+ Jauna distance</button></div></div><p class="mut small">Jauna distance sākas ar tukšu OpenStreetMap karti. Nākamajā solī vari izvēlēties arī savu karti vai spēli bez kartes.</p>
+      <div class="topline"><h2>Misijas iestatījumi</h2></div><p class="mut small">Jauna distance sākas ar tukšu OpenStreetMap karti. Nākamajā solī vari izvēlēties arī savu karti vai spēli bez kartes.</p>
       <details class="optional"><summary>Izmēģināt paraugu</summary><p>Atsevišķa distance ar 14 kontrolpunktiem un stāstu. Pašreizējā distance paliks sadaļā “Manas distances”.</p><button class="btn sec" id="sample">Ielādēt paraugu</button></details>
 
       <label>Distances veids<select id="course"><option value="free">Rogainings · brīva izvēle</option><option value="order">Pavēles distance · visi KP pēc kārtas</option></select></label>
@@ -235,12 +235,16 @@ function freshGame(sample=false){
   const g=structuredClone(sample?window.MISIJA_SAMPLE:window.MISIJA_DEFAULT);
   g.tasks=[];
   g.key=M.newKey();g.id='m-'+M.newKey().slice(0,10);
-  localStorage.setItem('misija_admin_game',JSON.stringify(g));
   return g;
 }
-function saveGameLS(){try{localStorage.setItem('misija_admin_game',JSON.stringify(game));Vault.keep(game).catch(()=>alert("Vēstures krātuve pilna. Lejupielādē kopiju."))}catch(e){alert("Krātuve pilna. Eksportē iepriekšējos rezultātus vai izmanto mazāku karti.");throw e}}
-function loadResults(){try{return JSON.parse(localStorage.getItem('misija_admin_results')||'[]')}catch(e){return[]}}
-function saveResults(){localStorage.setItem('misija_admin_results',JSON.stringify(results))}
+function saveGameLS(){try{localStorage.setItem('misija_admin_game',JSON.stringify(game));sessionStorage.setItem("misija_active",game.id);Vault.keep(game).catch(()=>alert("Vēstures krātuve pilna. Lejupielādē kopiju."))}catch(e){alert("Krātuve pilna. Eksportē iepriekšējos rezultātus vai izmanto mazāku karti.");throw e}}
+function loadResults(id=game.id){
+  try{
+    const rows=JSON.parse(localStorage.getItem("misija_results_"+id)??localStorage.getItem("misija_admin_results")??"[]");
+    return rows.filter(r=>r.g===id)
+  }catch{return []}
+}
+function saveResults(){localStorage.setItem("misija_results_"+game.id,JSON.stringify(results.filter(r=>r.g===game.id)))}
 const base=()=>new URL('index.html',location.href).toString().split('#')[0];
 const kpUrl=k=>base()+'#k='+k.id+'-'+M.kpCode(game.key,k.id);
 
@@ -269,7 +273,7 @@ function addResult(text){
   let r;
   try{r=M.decodeResult(text,game)}catch(e){msg('bad','✕ '+e.message);return}
   if(r.g!==game.id){msg('bad',`✕ Šis rezultāts ir no citas misijas (${r.g}). Atver pareizos misijas iestatījumus.`);return}
-  r.scannedAt=Date.now();
+  results=loadResults();r.scannedAt=Date.now();
   const id=r.g+'|'+r.n+'|'+r.s;
   const i=results.findIndex(x=>x.g+'|'+x.n+'|'+x.s===id);
   if(i>=0){results[i]={...r,scannedAt:results[i].scannedAt};msg('warn',`↻ ${r.n}: rezultāts jau bija tabulā (atjaunots).`)}
@@ -429,8 +433,9 @@ async function renderStart(){
   if(typeof M.gameDiff!=='function'){$('startLink').textContent='Lapa ielādēta no vecas versijas. Pārlādē lapu (vēlreiz, ja vajag).';$('startQr').innerHTML='';return}
   $("startQr").replaceChildren();$("startLink").textContent="";$("share").hidden=true;
   $("copyStart").disabled=$("printStart").disabled=true;
+  const sourceId=game.id;
   const packet=await M.pack(game.map==="lof-map.jpg"?M.gameDiff(game,window.MISIJA_SAMPLE):game);
-  if($("tStart").classList.contains("hidden"))return;
+  if(sourceId!==game.id||$("tStart").classList.contains("hidden"))return;
   const file=!packet||packet.length>1650;
   $("share").hidden=!file;
   $("startInfo").textContent=game.title+" · "+game.kp.length+" KP · "+game.min+" min";
@@ -473,7 +478,7 @@ function renderGameForm(){
     game.facts.map((f,i)=>`<tr><td><input data-fi="${i}" data-f="id" value="${M.esc(f.id)}"></td><td><input data-fi="${i}" data-f="t" value="${M.esc(f.t)}"></td><td><textarea data-fi="${i}" data-f="x">${M.esc(f.x)}</textarea></td><td class="small">${game.kp.filter(k=>(k.f||[]).includes(f.id)).map(k=>k.id).join(', ')||'<span class="bad">nekur!</span>'}</td><td><button class="btn sec" style="padding:6px 10px" onclick="delFact(${i})">✕</button></td></tr>`).join('');
   $('kpTable').innerHTML='<tr><th style="width:80px">KP</th><th style="width:80px">Punkti</th><th>Uzdevums vai ziņa pēc atzīmes</th><th style="width:150px">Ziņas (ID, ar komatu)</th><th style="width:80px">Kartē X</th><th style="width:80px">Kartē Y</th><th></th></tr>'+
     game.kp.map((k,i)=>`<tr><td><input data-i="${i}" data-f="id" value="${M.esc(k.id)}"></td><td><input data-i="${i}" data-f="p" type="number" min="0" value="${k.p}"></td><td><textarea data-i="${i}" data-f="m">${M.esc(k.m)}</textarea></td><td><input data-i="${i}" data-f="f" value="${M.esc((k.f||[]).join(', '))}" placeholder="piem. laiks"></td><td><input data-i="${i}" data-f="x" type="number" value="${k.x??''}"></td><td><input data-i="${i}" data-f="y" type="number" value="${k.y??''}"></td><td><button class="btn sec" style="padding:6px 10px" onclick="delKp(${i})">✕</button></td></tr>`).join('');
-  Editor.render();
+  Editor.render();Vault.status();
   $("summary").textContent=game.min+" MIN  /  "+game.kp.length+" KP  /  "+M.maxPoints(game)+" P.";
 }
 function readGameForm(){
@@ -506,27 +511,30 @@ $('saveGame').onclick=()=>{
 $('newKey').onclick=async()=>{
   if($("gPhone").value.trim()&&!M.phone($("gPhone").value)){$("saveMsg").className="small bad";$("saveMsg").textContent="Pārbaudi tālruņa numuru vai atstāj lauku tukšu.";return}
   if(!confirm('Izveidot jaunu misiju ar jaunu atslēgu? Vecie KP izdrukas un starta saites vairs nederēs. Rezultāti no vecās misijas paliek, bet tabulā netiek rādīti.'))return;
-  readGameForm();const err=Editor.validate();if(err)return alert(err);if(!await Vault.archive())return;game.key=M.newKey();game.id='m-'+M.newKey().slice(0,8);saveGameLS();renderGameForm();renderResults();
+  readGameForm();const err=Editor.validate();if(err)return alert(err);if(!await Vault.archive())return;await Vault.activate(Vault.duplicate(game),3);
   $('saveMsg').className='small ok';$('saveMsg').textContent='✓ Jauna misija izveidota. Izdrukā KP no jauna un izsūti jaunu starta saiti.';
 };
 
-$("blank").onclick=async()=>{if(await Vault.archive()){game=freshGame();$("sample").closest("details").open=false;saveGameLS();renderGameForm();renderResults();Wizard.show(0);$("saveMsg").textContent="";$("gTitle").select()}};
-$('sample').onclick=async()=>{if(!await Vault.archive())return;game=freshGame(true);$("sample").closest("details").open=false;saveGameLS();renderGameForm();renderResults();Wizard.show(0)};
+$("sample").onclick=async()=>{if(await Vault.archive())await Vault.activate(freshGame(true))};
 
 </script>
 <script src="library.js"></script><script src="align.js"></script><script src="editor.js"></script>
 <script src="wizard.js"></script>
 <script>
 async function openEditor(){
+  const active=sessionStorage.getItem("misija_active");
+  if(active&&active!==game.id){
+    try{const saved=await Vault.op("routes","get",active);if(saved)game=saved.data}catch{}
+  }
   // Paraugu atkārtoti atver tikai pēc vadītāja izvēles.
-  if(game.map==="lof-map.jpg"){
+  if(game.map==="lof-map.jpg"&&!game.customCourse){
     try{
       await Vault.keep(game);
       game=freshGame()
     }catch{ /* Ja arhīvs nav pieejams, saglabā aktīvo distanci. */ }
   }
   document.querySelector('button[data-tab="tGame"]').click();Vault.init();
-  renderResults()
+  results=loadResults();renderResults()
 }
 openEditor();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

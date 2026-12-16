@@ -24,6 +24,10 @@ Izplāno maršrutu, atzīmējies kontrolpunktos un atgriezies finišā laikā. D
 - Progress un rezultāti paliek ierīcēs. Pārlūka datu dzēšana tos izdzēsīs. Saite un spēles fails ietver konfigurāciju. Izmanto segvārdus, augšupielādē tikai kartes, kuras drīksti izplatīt, un atver failus no uzticama vadītāja. Kontrolsummas palīdz atpazīt kļūdas. Publisks klienta kods negarantē aizsardzību pret tīšu rezultātu maiņu.
 
 ## Distances un kartes
+
+- “Jauna distance” sākas tukšā OpenStreetMap kartē. Mainot karti, iepriekšējā distance ar tās punktiem paliek sadaļā “Manas distances”.
+- “Tukša distance uz šīs kartes” saglabā karti un piesaisti. Lai sadalītu jau sajauktu sarakstu, atver “Atlasīt KP jaunai distancei”. Izvēlētie punkti saglabā savus numurus un uzdevumus. Oriģināls paliek neskarts.
+- “Atkārtot spēli” saglabā trasi un uzdevumus kopijā ar jaunu identifikatoru un atslēgu. Izmanto jauno starta QR un izdrukā jaunus KP kodus. Iepriekšējie rezultāti un notikumi paliek pie vecās spēles.
 - Pavēles distancē jāapmeklē visi KP secībā, rogainingā secību izvēlas dalībnieks. S un F rāda starta un finiša vietu. Laiku sāk un aptur ar pogu. Mainot KP secību vai numerāciju, atjauno kodus un izdrukas.
 - Savas kartes režīmā izvēlies “Savietot ar OpenStreetMap”. Atrodi apvidu, ar caurspīdīgumu un A, B, C stūriem savieto orientierus. Saglabā piesaisti un pārbaudi vēl citu vietu dabā. Karte ir velkama ar peli, tuvināma ar ritenīti.
 - “Manas distances” glabā katru distanci lokālajā IndexedDB. Pirms kartes nomaiņas, jaunas misijas un parauga iepriekšējā distance tiek saglabāta. Izveido kopiju, ja vēlies vēl vienu variantu uz tās pašas kartes. Lejupielādē JSON drošai saglabāšanai.

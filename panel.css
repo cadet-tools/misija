@@ -123,3 +123,18 @@ input::file-selector-button{color:var(--good);background:#1a3221;border:none;pad
  #terrain .verification{gap:4px}
  #terrain #clearPoint{padding:8px;font-size:15px}
 }
+#routeBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:12px 0}
+#routeBar>div{flex:1;min-width:160px;overflow-wrap:anywhere}
+#routeName{display:block;font-size:23px;line-height:1.15}
+#routeMeta{color:var(--mut);font:600 15px "Saira Condensed",sans-serif}
+#historyBox{margin:0 0 14px;padding:10px 14px}
+#savedRoutes article{padding-bottom:8px}
+#savedRoutes strong{font-size:21px}
+.kpSubset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr));gap:5px;margin:12px 0}
+.kpSubset label{display:flex;align-items:center;gap:8px;background:#17291c;padding:7px;margin:0;cursor:pointer;overflow-wrap:anywhere}
+.kpSubset input{width:20px;min-height:20px;flex:none;accent-color:var(--good);margin:0}
+@media(max-width:600px){
+ #routeBar>div{flex-basis:100%}
+ #routeBar .btn{flex:1;padding:8px 4px;font-size:16px}
+ #savedRoutes .btn{flex:1 1 124px;padding:8px;font-size:16px}
+}

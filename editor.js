@@ -289,7 +289,7 @@ const Editor=(()=>{
  el("minus").onclick=()=>scale(zoom/1.5);el("plus").onclick=()=>scale(zoom*1.5);
  el("uploadMap").onchange=async e=>{
    const file=e.target.files[0];e.target.value="";if(!file)return;
-   if((game.kp.length||game.sf||game.finishPoint||game.geo?.length||game.map&&game.map!=="osm")&&!confirm("Jaunā karte aizstās veco karti, koordinātas un leģendas. Turpināt? Nākamajā solī varēsi izvēlēties tukšu distanci."))return;
+   const source=game;
    try{
      if(!/^image\/(png|jpeg|webp)$/.test(file.type))throw Error();
      const img=await createImageBitmap(file),c=document.createElement("canvas");
@@ -298,15 +298,7 @@ const Editor=(()=>{
      const ctx=c.getContext("2d");ctx.fillStyle="white";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);img.close();
      let src;for(let q=.92;q>.3;q-=.08){src=c.toDataURL("image/jpeg",q);if(src.length<1450000)break}
      if(src.length>=1450000)throw Error();
-     if(!await Vault.archive())return;
-     if((game.kp.length||game.facts.length)&&confirm("Sākt ar tukšu distanci bez KP un stāsta? Izvēlies “Atcelt”, lai saglabātu esošos numurus un ziņas.")){
-       game.autoNumbers=true;game.kp=[];game.facts=[];game.end={full:"",part:"",fail:""};game.bonus=0;
-       game.title="Mana distance";game.brief="Izvēlies maršrutu, apmeklē kontrolpunktus un atgriezies finišā noteiktajā laikā.";
-     }
-     adding=false;game.map=src;game.geo=[];game.sf=null;game.finishPoint=null;game.check="qr";
-     for(const k of game.kp)for(const f of ["x","y","lat","lng","leg"])delete k[f];
-     game.id="m-"+M.newKey().slice(0,10);game.key=M.newKey();scale(1);renderGameForm();options("sf");
-     alert("Jaunajai kartei izveidota jauna misijas atslēga. Atzīmē punktus, saglabā un izdrukā jaunus kodus.");
+     await Vault.changeMap(src,source);
    }catch{alert("Karti nevarēja apstrādāt. Izvēlies mazāku JPG vai PNG attēlu.")}
  };
  el("kpTable").addEventListener("change",e=>{
@@ -435,7 +427,12 @@ const Editor=(()=>{
      })
    }
    osm.invalidateSize();
-   if(fitPending){fitPending=false;TerrainMap.bounds(osm,game)}
+   if(fitPending){
+     fitPending=false;
+     const v=game.mapView;
+     if(!game.sf&&!game.kp.length&&Array.isArray(v)&&M.validCoord(v[1],v[0])&&Number.isFinite(v[2]))osm.setView([v[0],v[1]],v[2],{animate:false});
+     else TerrainMap.bounds(osm,game)
+   }
    drawOsm()
  }
  function controls(){
@@ -448,7 +445,10 @@ const Editor=(()=>{
    el("gCheck").closest(".grid3").hidden=!game.map;
    el("gRadius").parentElement.hidden=el("gCheck").value==="qr";
    el("gpsHelp").hidden=!game.map||el("gCheck").value==="qr";
-   if(lastId!==game.id){lastId=game.id;fitPending=true;adding=false;modeChosen=false;scale(1);el("surface").scrollLeft=el("surface").scrollTop=0;el("pick").value="sf"}
+   if(lastId!==game.id){
+     marks?.clearLayers();el("dots").replaceChildren();el("jump").value="";el("calSearch").value="";
+     el("calibration").open=false;drag=pan=null;
+     lastId=game.id;fitPending=true;adding=false;scale(1);el("surface").scrollLeft=el("surface").scrollTop=0;el("pick").value="sf"}
    el("osmTools").hidden=el("osmMap").hidden=!on;
    el("calibration").hidden=el("quality").hidden=el("quality").nextElementSibling.hidden=!image;
    el("plus").hidden=el("minus").hidden=!image;
@@ -464,19 +464,10 @@ const Editor=(()=>{
    el("kpTable").querySelectorAll('[data-f="x"],[data-f="y"]').forEach(a=>{a.readOnly=on;a.step="any"});
    if(on)requestAnimationFrame(refreshOsm)
  }
- async function choose(map){
-   if(game.map===map){controls();return}
-   if(game.map&&(game.kp.length||game.sf||game.map!=="osm")&&!confirm("Nomainīt karti un noņemt iepriekšējās koordinātas? KP numuri un leģendas paliks."))return;
-   if(!await Vault.archive())return;game.finishPoint=null;game.map=map;game.geo=[];game.sf=null;
-   for(const k of game.kp)for(const f of ["lat","lng","x","y"])delete k[f];
-   game.id="m-"+M.newKey().slice(0,10);game.key=M.newKey();
-   if(!map)game.check="qr";
-   else if(!modeChosen&&game.check==="qr")game.check="gps";
-   renderGameForm();
-   if(map&&game.kp.length){adding=false;options("k0")}
+ function choose(map){
+   if(game.map!==map)return Vault.changeMap(map,game)
  }
- let modeChosen=false;
- el("gCheck").addEventListener("change",()=>{modeChosen=true;controls()});
+ el("gCheck").addEventListener("change",controls);
  el("useOsm").onclick=()=>choose("osm");
  el("noMap").onclick=()=>choose("");
  el("ownMap").onclick=()=>{el("uploadMap").click()};
@@ -498,5 +489,12 @@ const Editor=(()=>{
    else if(img.getAttribute("src")!==game.map)img.src=game.map;
    options();refs();questions()
  }
- return {render,validate,taskStep}
+ function view(g){
+   if(g.id===game.id&&osm&&!fitPending){
+     const c=osm.getCenter();return [c.lat,c.lng,osm.getZoom()]
+   }
+   const k=g.kp.find(p=>M.validCoord(p.x,p.y));
+   return g.sf?[g.sf[1],g.sf[0],16]:k?[k.y,k.x,16]:g.mapView
+ }
+ return {render,validate,taskStep,view}
 })();
