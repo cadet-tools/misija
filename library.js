@@ -6,8 +6,11 @@ const Vault=(()=>{
    req.onsuccess=()=>resolve(req.result);
    req.onerror=()=>reject(req.error)
  });
+ const removedKey=id=>"misija_removed_"+id;
+ const removed=id=>!!localStorage.getItem(removedKey(id));
  async function op(store,method,...args){
    const d=await db;
+   if(store==="routes"&&method==="put"&&removed(args[1]))return;
    return new Promise((resolve,reject)=>{
      const tx=d.transaction(store,method.startsWith("get")?"readonly":"readwrite");
      const r=tx.objectStore(store)[method](...args);
@@ -34,7 +37,7 @@ const Vault=(()=>{
    const out=$("routeName");
    if(!out)return;
    checkRecovery();out.textContent=game.title;
-   $("routeMeta").textContent=mapName(game)+" · "+game.kp.length+" KP · "+game.id.slice(-5).toUpperCase()+" · v29";
+   $("routeMeta").textContent=mapName(game)+" · "+game.kp.length+" KP · "+game.id.slice(-5).toUpperCase()+" · v30";
    $("repeatRoute").hidden=!game.kp.length;
  }
  function mapName(g){return g.map==="osm"?"OpenStreetMap":g.map==="lof-map.jpg"?"Parauga karte":g.map?"Sava karte":"Bez kartes"}
@@ -48,12 +51,13 @@ const Vault=(()=>{
    const copy=structuredClone(g);copy.key=M.newKey();copy.id="m-"+M.newKey().slice(0,12);copy.title+=" · kopija";return copy
  }
  async function activate(g,step=0){
-   clearTimeout(timer);
+   if(removed(g.id))return;
+   clearTimeout(timer);timer=null;
    const old=game;
    try{game=g;saveGameLS()}catch{game=old;return}
    Transfer.stop();stopScanner();openRoutes.clear();lastScan="";
    results=loadResults();
-   $("sample").closest("details").open=false;
+   $("routeNotice").textContent="";$("sample").closest("details").open=false;
    $("pointReview").replaceChildren();$("historyBox").open=false;$("savedRoutes").replaceChildren();
    $("saveMsg").textContent="";$("saveMsg").className="small";
    $("startQr").replaceChildren();$("kpCodes").replaceChildren();$("eventList").replaceChildren();
@@ -126,12 +130,49 @@ const Vault=(()=>{
    };
    box.append(grid,count,b);item.append(box);return box
  }
+ async function afterRemoval(id){
+   if(game.id===id){
+     clearTimeout(timer);timer=null;
+     const all=await op("routes","getAll");
+     if(game.id!==id)return;
+     const next=all.filter(r=>!removed(r.data.id)).sort((a,b)=>b.date-a.date)[0];
+     await activate(next?.data||freshGame())
+   }else if($("historyBox").open)await listing()
+ }
+ async function deleteRoute(g){
+   const id=g.id;
+   if(removed(id))return;
+   if(id===game.id&&!$("tGame").classList.contains("hidden"))readGameForm();
+   const target=id===game.id?game:g;
+   const label="“"+target.title+"” · "+id.slice(-5).toUpperCase();
+   if(!confirm("Dzēst distanci "+label+" no šī pārlūka?\n\n"+mapName(target)+" · "+target.kp.length+" KP\nTiks dzēsti visi šīs distances KP, uzdevumi, notikumu kodi un rezultāti ("+loadResults(id).length+"). Darbību nevar atsaukt."))return;
+   const key=removedKey(id);
+   try{
+     localStorage.setItem(key,"pending");
+     await op("routes","delete",id)
+   }catch{
+     localStorage.removeItem(key);
+     alert("Distanci neizdevās dzēst. Mēģini vēlreiz.");return
+   }
+   localStorage.removeItem("misija_results_"+id);
+   localStorage.removeItem("misija_events_"+id);
+   try{
+     const legacy=JSON.parse(localStorage.getItem("misija_admin_results")||"[]");
+     if(legacy.some(r=>r.g===id))localStorage.setItem("misija_admin_results",JSON.stringify(legacy.filter(r=>r.g!==id)))
+   }catch{}
+   try{
+     if(JSON.parse(localStorage.getItem("misija_admin_game"))?.id===id)localStorage.removeItem("misija_admin_game")
+   }catch{}
+   try{await afterRemoval(id)}finally{localStorage.setItem(key,"deleted")}
+   $("routeNotice").textContent="Distance "+label+" dzēsta."
+ }
  async function listing(){
    const list=$("savedRoutes");list.replaceChildren();
    const all=(await op("routes","getAll")).sort((a,b)=>b.date-a.date);
    if(!$("historyBox").open)return;
    list.replaceChildren();
    for(const {data:g,date} of all){
+     if(removed(g.id))continue;
      const item=document.createElement("article");
      const title=document.createElement("strong");
      title.textContent=g.title+(g.id===game.id?" · aktīva":"");
@@ -154,6 +195,8 @@ const Vault=(()=>{
        const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(content)],{type:"application/json"}));
        a.download="misija-"+content.id+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
      });
+     button("Dzēst distanci",()=>deleteRoute(g));
+     actions.lastElementChild.className="btn bad";
      item.append(title,meta,actions);if(g.kp.length)subset(item,g);list.append(item)
    }
  }
@@ -163,6 +206,7 @@ const Vault=(()=>{
 
    <button id="repeatRoute" class="btn sec">Atkārtot spēli</button>
    <button id="blank" class="btn">+ Jauna distance</button></div>
+   <div id="routeNotice" role="status" class="small"></div>
    <div id="routeCheck" hidden><p id="routeCheckText"></p><button class="btn sec" id="reviewPoints">Pārskatīt KP</button><div id="pointReview"></div></div>
    <details id="historyBox"><summary>Manas distances</summary>
    <p class="mut small">Saglabātas šīs ierīces pārlūkā. Kopija saglabā karti, piesaisti un punktus ar jauniem spēles kodiem. Pirms pārlūka datu dzēšanas lejupielādē rezerves kopiju.</p>
@@ -211,12 +255,18 @@ const Vault=(()=>{
    $("uploadMap").addEventListener("change",schedule);
    status();saveGameLS();
    window.addEventListener("storage",e=>{
+     if(e.key?.startsWith("misija_removed_")&&e.newValue==="deleted"){
+       afterRemoval(e.key.slice("misija_removed_".length))
+     }
      if(e.key==="misija_results_"+game.id){results=loadResults();renderResults()}
      if(e.key===eventKey())showEvents()
+   });
+   window.addEventListener("pageshow",()=>{
+     if(localStorage.getItem(removedKey(game.id))==="deleted")afterRemoval(game.id)
    });
    window.addEventListener("pagehide",()=>{
      if(timer&&!$("tGame").classList.contains("hidden")){clearTimeout(timer);readGameForm();saveGameLS()}
    });
  }
- return {op,keep,archive,init,changeMap,activate,duplicate,status}
+ return {op,keep,archive,init,changeMap,activate,duplicate,status,removed}
 })();

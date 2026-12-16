@@ -237,14 +237,14 @@ function freshGame(sample=false){
   g.key=M.newKey();g.id='m-'+M.newKey().slice(0,10);
   return g;
 }
-function saveGameLS(){try{localStorage.setItem('misija_admin_game',JSON.stringify(game));sessionStorage.setItem("misija_active",game.id);Vault.keep(game).catch(()=>alert("Vēstures krātuve pilna. Lejupielādē kopiju."))}catch(e){alert("Krātuve pilna. Eksportē iepriekšējos rezultātus vai izmanto mazāku karti.");throw e}}
+function saveGameLS(){if(Vault.removed(game.id))return;try{localStorage.setItem('misija_admin_game',JSON.stringify(game));sessionStorage.setItem("misija_active",game.id);Vault.keep(game).catch(()=>alert("Vēstures krātuve pilna. Lejupielādē kopiju."))}catch(e){alert("Krātuve pilna. Eksportē iepriekšējos rezultātus vai izmanto mazāku karti.");throw e}}
 function loadResults(id=game.id){
   try{
     const rows=JSON.parse(localStorage.getItem("misija_results_"+id)??localStorage.getItem("misija_admin_results")??"[]");
     return rows.filter(r=>r.g===id)
   }catch{return []}
 }
-function saveResults(){localStorage.setItem("misija_results_"+game.id,JSON.stringify(results.filter(r=>r.g===game.id)))}
+function saveResults(){if(Vault.removed(game.id))return;localStorage.setItem("misija_results_"+game.id,JSON.stringify(results.filter(r=>r.g===game.id)))}
 const base=()=>new URL('index.html',location.href).toString().split('#')[0];
 const kpUrl=k=>base()+'#k='+k.id+'-'+M.kpCode(game.key,k.id);
 
@@ -526,6 +526,7 @@ async function openEditor(){
   if(active&&active!==game.id){
     try{const saved=await Vault.op("routes","get",active);if(saved)game=saved.data}catch{}
   }
+  if(Vault.removed(game.id))game=freshGame();
   // Paraugu atkārtoti atver tikai pēc vadītāja izvēles.
   if(game.map==="lof-map.jpg"&&!game.customCourse){
     try{
