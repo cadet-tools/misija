@@ -4,10 +4,12 @@ const TerrainMap=(()=>{
  function create(node,edit){
    const map=L.map(node,{zoomControl:edit,worldCopyJump:true,maxZoom:19,minZoom:2,attributionControl:true});
    map.attributionControl.setPrefix(false);
+   if(!edit&&Forest.area){Forest.layer(map,Forest.area);return map}
    const tiles=L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{
      attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
      maxZoom:19,updateWhenIdle:true,keepBuffer:1
    });
+   map.liveTiles=tiles;
    const notice=document.createElement("span");
    notice.className="tileNotice";notice.hidden=true;notice.textContent="Kartes fons nav pieejams. Pārbaudi internetu.";
    node.append(notice);
@@ -21,6 +23,7 @@ const TerrainMap=(()=>{
  function bounds(map,g){
    const a=g.kp.filter(k=>k.x!=null&&k.y!=null).map(k=>[k.y,k.x]);
    if(g.sf)a.push([g.sf[1],g.sf[0]]);
+   if(g.finishPoint)a.push([g.finishPoint[1],g.finishPoint[0]]);
    if(a.length)map.fitBounds(a,{maxZoom:17,paddingTopLeft:[45,45],paddingBottomRight:[53,90],animate:false});
    else map.setView([56.95,24.11],12)
  }
@@ -28,14 +31,19 @@ const TerrainMap=(()=>{
    layer.clearLayers();
    function pin(x,y,id,caption,selected,done){
      if(!Number.isFinite(x)||!Number.isFinite(y))return;
-     const marker=L.marker([y,x],{interactive:!!onPick,keyboard:!!onPick,title:caption,
-       icon:L.divIcon({className:"waypoint"+(selected?" active":"")+(done?" seen":"")+(id===-1?" startPin":""),
+     const marker=L.marker([y,x],{draggable:!!onPick,interactive:!!onPick,keyboard:!!onPick,title:caption,
+       icon:L.divIcon({className:"waypoint"+(selected?" active":"")+(done?" seen":"")+(id<0?" startPin":""),
          html:M.esc(caption),iconSize:[32,32]}),zIndexOffset:selected?500:0}).addTo(layer);
-     if(onPick)marker.on("click",()=>onPick(id));
-     if(id!==-1)marker.bindTooltip(String(g.kp[id].p)+" p.",{permanent:true,direction:"bottom",offset:[0,14],className:"ptValue"})
+     if(onPick)marker.on("click",()=>onPick(id)).on("dragend",()=>onPick(id,marker.getLatLng().wrap()));
+     if(id>=0)marker.bindTooltip(String(g.kp[id].p)+" p.",{permanent:true,direction:"bottom",offset:[0,14],className:"ptValue"})
    }
-   if(g.sf)pin(...g.sf,-1,"S/F",active==="sf",false);
-   g.kp.forEach((k,i)=>pin(k.x,k.y,i,String(k.id),active==="k"+i,visited.has(k.id)))
+   if(g.course==="order"){
+     const route=[g.sf,...g.kp.map(k=>[k.x,k.y]),g.finishPoint].filter(p=>p&&M.validCoord(...p)).map(p=>[p[1],p[0]]);
+     if(route.length>1)L.polyline(route,{interactive:false,color:"#982174",weight:3,dashArray:"7 6"}).addTo(layer)
+   }
+   if(g.finishPoint)pin(...g.finishPoint,-2,"F",active==="finish",false);
+   if(g.sf)pin(...g.sf,-1,g.finishPoint?"S":"S/F",active==="sf",false);
+   g.kp.forEach((k,i)=>pin(k.x,k.y,i,"KP-"+k.id,active==="k"+i,visited.has(k.id)))
  }
  function view(vp,g){
    const node=document.createElement("div");node.className="fieldMap";vp.prepend(node);
@@ -43,6 +51,10 @@ const TerrainMap=(()=>{
    let visited=new Set(),active=null;
    const refresh=()=>markers(layer,g,visited,active,null);
    return {
+     background(a){
+       if(map.liveTiles)map.removeLayer(map.liveTiles);
+       node.querySelector(".tileNotice")?.remove();Forest.layer(map,a)
+     },
      setVisited(s){visited=s;refresh()},
      highlight(id){active=id==null?null:"k"+g.kp.findIndex(k=>k.id===id);refresh()},
      zoom(f){map.setZoom(map.getZoom()+(f>1?1:-1))},

@@ -267,7 +267,7 @@
     return {code,kind:m[1],amount:+m[2],label:m[1]==="X"?"Nākamais KP ×2":"+"+Number(m[2])+({L:" min",T:" reizes",P:" p."})[m[1]]};
   };
   M.validCoord=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x)<=180&&Math.abs(y)<=85.051129;
-  M.validGame=g=>g&&typeof g.title==="string"&&typeof g.id==="string"&&/^[a-z0-9_-]+$/i.test(g.id)&&
+  M.validGame=g=>g&&(!g.finishPoint||Array.isArray(g.finishPoint)&&g.finishPoint.length===2&&g.finishPoint.every(Number.isFinite)&&(g.map!=="osm"||M.validCoord(...g.finishPoint)))&&typeof g.title==="string"&&typeof g.id==="string"&&/^[a-z0-9_-]+$/i.test(g.id)&&
     typeof g.key==="string"&&Number.isFinite(g.min)&&g.min>0&&Number.isFinite(g.pen)&&Number.isFinite(g.dq)&&
     Array.isArray(g.kp)&&g.kp.length>0&&g.kp.every(k=>/^[a-z0-9]+$/i.test(k.id)&&Number.isFinite(k.p)&&(!k.f||Array.isArray(k.f)))&&
     (!g.tasks||Array.isArray(g.tasks)&&g.tasks.every(t=>/^[a-z0-9_-]+$/i.test(t.id)&&typeof t.q==="string"&&[t.tries,t.reward].every(n=>Number.isInteger(n)&&n>=1&&n<=9)))&&

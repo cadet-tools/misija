@@ -20,6 +20,14 @@
     function build() {
       svg.innerHTML = ''; marks = [];
       svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      if(game.course==="order"){
+        const route=[game.sf,...game.kp.map(k=>[k.x,k.y]),game.finishPoint].filter(p=>p&&p.every(Number.isFinite));
+        el('polyline',{points:route.map(p=>p.join(",")).join(" "),stroke:"#ac2388","stroke-width":3,"vector-effect":"non-scaling-stroke","stroke-dasharray":"7 6",fill:"none"})
+      }
+      if(game.finishPoint){
+        const [cx,cy]=game.finishPoint;
+        for(const radius of [12,17])marks.push({type:"end",radius,t:el("circle",{cx,cy,fill:"none",stroke:"#ac2388"})})
+      }
       if (game.sf) {
         const g = el('g', {}); const t = el('polygon', { fill: 'none', stroke: '#c51fc5', 'stroke-linejoin': 'round' }, g);
         marks.push({ type: 'sf', g, t, x: game.sf[0], y: game.sf[1] });
@@ -40,7 +48,8 @@
     function drawMarks() {
       const u = 1 / s;
       for (const m of marks) {
-        if (m.type === 'sf') {
+        if(m.type==="end"){m.t.setAttribute("r",m.radius*u);m.t.setAttribute("stroke-width",2.5*u)}
+        else if (m.type === 'sf') {
           const r = 17 * u;
           m.t.setAttribute('points', `${m.x},${m.y - r} ${m.x + r * 0.87},${m.y + r * 0.5} ${m.x - r * 0.87},${m.y + r * 0.5}`);
           m.t.setAttribute('stroke-width', 3.5 * u);
@@ -53,7 +62,7 @@
           m.t.setAttribute('x', m.x + r * 1.15); m.t.setAttribute('y', m.y - r * 0.85); m.t.setAttribute('font-size', 15 * u);
           m.t.setAttribute('text-anchor', 'start');
           m.t.setAttribute('fill', v ? '#0d6a26' : '#a0129f'); m.t.setAttribute('stroke', '#fff'); m.t.setAttribute('stroke-width', 3.5 * u); m.t.setAttribute('paint-order', 'stroke');
-          m.t.textContent = v ? m.id + ' ✓' : m.id;
+          m.t.textContent = "KP-"+m.id+(v?" ✓":"");
           m.p.setAttribute('x', m.x + r * 1.15); m.p.setAttribute('y', m.y - r * 0.85 + 15 * u); m.p.setAttribute('font-size', 11 * u); m.p.setAttribute('text-anchor', 'start');
           m.p.setAttribute('fill', '#5a0a5a'); m.p.setAttribute('stroke', '#fff'); m.p.setAttribute('stroke-width', 3 * u); m.p.setAttribute('paint-order', 'stroke');
           m.p.style.display = v ? 'none' : '';
@@ -73,7 +82,7 @@
     }
     function fit() {
       const pts = game.kp.filter(k => k.x != null).map(k => [k.x, k.y]);
-      if (game.sf) pts.push(game.sf);
+      if (game.sf) pts.push(game.sf);if(game.finishPoint)pts.push(game.finishPoint);
       let x0 = 0, y0 = 0, x1 = W, y1 = H;
       if (pts.length) { x0 = Math.min(...pts.map(p => p[0])) - 80; x1 = Math.max(...pts.map(p => p[0])) + 80; y0 = Math.min(...pts.map(p => p[1])) - 80; y1 = Math.max(...pts.map(p => p[1])) + 80; }
       const vw = vp.clientWidth || 360, vh = vp.clientHeight || 600;

@@ -193,6 +193,7 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
       <span class="lbl">Segvārds vai komandas nosaukums</span>
       <input id="name" maxlength="40" autocomplete="off" placeholder="piem. Lapsa / Zaļā komanda">
     </label>
+    <div class="panel" id="areaPanel" hidden><div id="areaStatus" role="status"></div><small>Vienkāršota apvidus karte · © OpenStreetMap līdzautori. Zaļš — mežs, zils — ūdens, pārtraukta līnija — taka vai mazs ceļš.</small><button class="btn" id="areaRetry" hidden>Mēģināt vēlreiz</button></div>
     <button class="btn" id="mapBtn1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>KARTE UN MARŠRUTA PLĀNS</button>
     <button class="btn" id="legBtn1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>KP LEĢENDAS UN APZĪMĒJUMI</button>
     <a class="btn ghost" style="text-decoration:none" href="index.html">← Sākums</a>
@@ -329,7 +330,7 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
       <button id="mzOut" aria-label="Attālināt">−</button>
       <button id="mzFit" aria-label="Visa misija" style="font-size:18px">⤢</button>
     </div>
-    <div class="maplegend"><span class="md" style="border:2px solid #c51fc5"></span>jāapmeklē · <span class="md" style="background:#5fd07a;border:2px solid #0d5c22"></span>apmeklēts<br><span style="color:#e07ae0">△</span> starts/finišs · <span id="mapCount"></span></div>
+    <div class="maplegend"><span class="md" style="border:2px solid #c51fc5"></span>jāapmeklē · <span class="md" style="background:#5fd07a;border:2px solid #0d5c22"></span>apmeklēts<br><span style="color:#e07ae0">S / F</span> starts / finišs · <span id="mapCount"></span></div>
   </div>
 </div>
 
@@ -465,9 +466,9 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
 <script src="jsqr.js"></script>
 <script src="qrcode.js"></script>
 <script src="common.js"></script>
-<script src="leaflet.js"></script><script src="osm.js"></script>
+<script src="leaflet.js"></script><script src="osm.js"></script><script src="library.js"></script><script src="forest.js"></script>
 <script src="peer.min.js"></script>
-<script src="transfer.js"></script>
+<script src="transfer.js"></script><script src="hosted.js"></script>
 <script src="ops.js"></script>
 <script src="tasks.js"></script>
 <script src="game.js"></script>
@@ -521,6 +522,8 @@ async function init(){
     if(message)$('joinInfo').textContent=message;
   }
   if(!h){lobby();return}
+  const web=/^#web=([a-zA-Z0-9_-]{50,1250})$/.exec(h);
+  if(web){lobby();Hosted.receive(web[1]);return}
   const send=/^#send=([A-Za-z0-9_-]{43})$/.exec(h);
   if(send){lobby();Transfer.download(send[1]);return}
   const live=/^#live=([A-Za-z0-9-]{1,80})_([a-z0-9]{1,14})$/.exec(h);
@@ -549,7 +552,7 @@ async function init(){
   if(!game&&previous&&(h==='#resume'||M.parseKp(h)))game=previous;
   if(!game){lobby('Vispirms noskenē vadītāja starta QR kodu.');return}
   for(const id of ["mapBtn1","mapBtn2"])$(id).classList.toggle("hidden",!game.map);
-  if(game.map==="osm")$("mapBtn1").insertAdjacentHTML("beforebegin",'<p class="mut" style="margin:0">OpenStreetMap fonam vajadzīgs internets. Punktu koordinātas un GPS pārbaude darbojas arī bezsaistē.</p>');
+  if(game.map==="osm"){$("areaRetry").onclick=()=>Forest.prepare(game);Forest.prepare(game)}
   st=load();
   $('gameTitle').textContent=game.title.toUpperCase();
   const kp=M.parseKp(h);
@@ -581,7 +584,7 @@ function render(){
     $('briefFacts').classList.toggle('hidden',!facts.length);
     $('briefChips').innerHTML=facts.map(f=>`<span class="chip">${M.esc(f.t)}</span>`).join('');
     const mode=M.checkMode(game);
-    $('briefRules').textContent=`Sods: −${game.pen} p. par katru nokavēto minūti`+(game.dq>0?` · kavējot vairāk nekā ${game.dq} min, rezultāts netiek ieskaitīts`:'')+
+    $('briefRules').textContent=(game.course==="order"?"Pavēles distance · apmeklē visus KP norādītajā secībā. ":"Rogainings · apmeklē KP brīvā secībā. ")+`Sods: −${game.pen} p. par katru nokavēto minūti`+(game.dq>0?` · kavējot vairāk nekā ${game.dq} min, rezultāts netiek ieskaitīts`:'')+
       (mode==='gps'?' · KP atzīmē ar GPS: pie KP spied “Esmu pie KP”':mode==='both'?' · KP atzīmē ar GPS (“Esmu pie KP”) vai noskenējot QR kodu':' · KP atzīmē, noskenējot QR kodu')+
       (facts.length&&game.bonus?` · pilns izlūkošanas ziņojums: +${game.bonus} p. bonuss`:'')+(abilOn()?` · katram operatoram ir īpašība, ko var izmantot ${usesMax()} reizes`:'')+'.';
     $('startBtn').textContent=abilOn()?'TĀLĀK: OPERATORS':'SĀKT MISIJU';
@@ -631,7 +634,8 @@ function startMission(op){
 }
 $('startBtn').onclick=()=>{
   SFX.play('click');
-  if(!offlineReady&&!confirm('Dati darbam bez interneta vēl nav pilnībā ielādēti. Bez interneta rīks var nedarboties. Vai tomēr turpināt?'))return;
+  if(game.map==="osm"&&!Forest.ready&&!confirm("Bezsaistes karte vai spēles faili vēl nav gatavi. Vai turpināt ar internetu?"))return;
+  if(!offlineReady&&!(game.map==='osm'&&!Forest.ready)&&!confirm('Dati darbam bez interneta vēl nav pilnībā ielādēti. Bez interneta rīks var nedarboties. Vai tomēr turpināt?'))return;
   const name=$('name').value.trim();
   if(!name){$('name').focus();alert('Ieraksti savu vārdu vai komandas nosaukumu.');return}
   if(abilOn()){show('vOps');renderOps();SFX.play('op_'+pickOp);window.scrollTo(0,0)}else startMission(null);
@@ -667,6 +671,7 @@ function usesLog(){
 }
 function renderArmed(){
   const a=[];
+  if(game.course==="order")a.push(nextKP()?"Nākamais · KP-"+M.esc(nextKP().id):"Visi KP atrasti · dodies uz finišu");
   if(st.x2)a.push('PAVĒLE AKTĪVA: nākamais KP dos ×2 punktus');
   if(st.obs)a.push('NOVĒROŠANA AKTĪVA: nākamais KP atklās vēl vienu ziņu');
   $('armedBox').classList.toggle('hidden',!a.length);
@@ -701,7 +706,9 @@ function handleKp(id,code){
   registerKp(k,'q');
 }
 
+function nextKP(){return game.kp.find(k=>!st.visits.some(v=>v[0]===k.id))}
 function registerKp(k,method){
+  if(game.course==="order"&&nextKP()&&nextKP().id!==k.id){showErr("!","NEPAREIZA SECĪBA","Nākamais ir KP-"+nextKP().id+".");return}
   if(st.visits.some(v=>v[0]===k.id)){M.buzz(120);showErr('✓',`KP ${k.id} JAU IESKAITĪTS`,'Šo punktu tu jau esi apmeklējis.','dup');return}
   const before=M.foundFacts(game,st.visits);
   const flags=[];
@@ -778,7 +785,7 @@ function setSig(acc){
 $('gpsBtn').onclick=()=>{
   if(!navigator.geolocation){alert('Šis telefons neatbalsta GPS pārlūkā.');return}
   const R=game.radius||30, MAXACC=Math.max(35,R*1.5);
-  const pts=game.kp.map(k=>({k,ll:M.kpLatLng(game,k)})).filter(o=>o.ll);
+  const pts=game.kp.filter(k=>game.course!=="order"||k===nextKP()).map(k=>({k,ll:M.kpLatLng(game,k)})).filter(o=>o.ll);
   let best=null,started=Date.now(),done=false,soon=null;
   setSig(null); $('gpsProg').style.width='0%';
   $('gpsOv').classList.remove('hidden');
@@ -810,7 +817,7 @@ $('gpsBtn').onclick=()=>{
 let abStep=null;
 function kpOptions(filterUnvisited){
   const vis=new Set(st.visits.map(v=>v[0]));
-  return game.kp.filter(k=>!filterUnvisited||!vis.has(k.id)).map(k=>`<option value="${M.esc(k.id)}">KP ${M.esc(k.id)} · ${k.p} p.${vis.has(k.id)?' · apmeklēts':''}</option>`).join('');
+  return game.kp.filter(k=>!filterUnvisited||!vis.has(k.id)).map(k=>`<option value="${M.esc(k.id)}">KP-${M.esc(k.id)} · ${k.p} p.${vis.has(k.id)?' · apmeklēts':''}</option>`).join('');
 }
 function openAb(){
   const o=opById(st.op); if(!o)return;
@@ -976,7 +983,7 @@ $("radar").onclick=()=>{
    if(radarWatch===null||st.finish)return;
    const near=c.accuracy<=40&&game.kp.find(k=>{
      const p=M.kpLatLng(game,k);
-     return p&&!st.visits.some(v=>v[0]===k.id)&&M.dist(c.latitude,c.longitude,...p)<=game.radius+20
+     return p&&(game.course!=="order"||nextKP()===k)&&!st.visits.some(v=>v[0]===k.id)&&M.dist(c.latitude,c.longitude,...p)<=game.radius+20
    });
    if(near&&last!==near.id){M.buzz([120,80,120]);SFX.play("ping")}
    last=near?.id||"";
@@ -1037,7 +1044,8 @@ function renderDone(){
 
 $('finishBtn').onclick=()=>{
   SFX.play('click');
-  if(!confirm('Vai tiešām esi štābā? Pēc finiša vairs nevarēsi atzīmēt KP.'))return;
+  if(game.course==="order"&&nextKP())return alert("Vispirms jāapmeklē visi KP secībā. Nākamais ir KP-"+nextKP().id+".");
+  if(!confirm('Vai tiešām esi finišā? Pēc finiša vairs nevarēsi atzīmēt KP.'))return;
   st.finish=Date.now(); save(); M.buzz([200,100,200]); SFX.play('finish'); setTimeout(()=>SFX.play('stamp'),1400); render(); window.scrollTo(0,0);
 };
 $('newBtn').onclick=()=>{
@@ -1087,7 +1095,7 @@ function legHtml(){
     return `<div class="legc${vis.has(k.id)?' vis':''}">
       <div class="ic">${pictFor(L.o)}</div>
       <div style="flex:1;min-width:0">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="kp">KP ${M.esc(k.id)}</span><span class="mono small" style="color:var(--acc)">${k.p} P.${vis.has(k.id)?' · ✓ APMEKLĒTS':''}</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span class="kp">KP-${M.esc(k.id)}</span><span class="mono small" style="color:var(--acc)">${k.p} P.${vis.has(k.id)?' · ✓ APMEKLĒTS':''}</span></div>
         <div class="ob">${M.esc(L.o||'Apraksts nav pievienots')}</div>
         ${L.v?`<div class="pl">KP VIETA: ${M.esc(L.v.toUpperCase())}</div>`:''}
         ${L.l?`<div class="lk">${M.esc(L.l)}</div>`:''}
@@ -1164,7 +1172,7 @@ $('join').onclick=async()=>{
       try{
         if(raw.startsWith("MQ1.")){Transfer.scan(raw);return}
         const u=new URL(raw);
-        if(u.origin===location.origin&&u.pathname===new URL('index.html',location.href).pathname&&/^#(?:g|file|live|send)=[A-Za-z0-9_-]+$/.test(u.hash)){
+        if(u.origin===location.origin&&u.pathname===new URL('index.html',location.href).pathname&&/^#(?:g|file|live|send|web)=[A-Za-z0-9_-]+$/.test(u.hash)){
           closeJoin();
           if(location.hash===u.hash)location.reload();else location.hash=u.hash;
           return;
@@ -1198,8 +1206,10 @@ async function offlineCheck(){
     try{const c=await caches.open(MISIJA_CACHE);for(const f of MISIJA_ASSETS)if(await c.match(f))n++}catch(e){}
     const ctl=!!navigator.serviceWorker.controller;
     if(n>=total&&ctl){
+      if(!game){setTimeout(poll,350);return}
+      if(game.map==="osm"&&!Forest.ready){setLoad(.98,"GAIDA BEZSAISTES KARTI","Spēles faili saglabāti. Pārbaudi kartes statusu zemāk.","run");setTimeout(poll,1200);return}
       offlineReady=true;
-      setLoad(1,'✓ GATAVS DARBAM BEZ INTERNETA',game?.map==="osm"?"Spēle saglabāta. OpenStreetMap fonam vajag internetu.":"Spēle saglabāta telefonā. Vari spēlēt bez interneta.",'ok');
+      setLoad(1,'✓ GATAVS DARBAM BEZ INTERNETA',game?.map==="osm"?"Spēle un distances apvidus karte saglabāta telefonā.":"Spēle saglabāta telefonā. Vari spēlēt bez interneta.",'ok');
       return;
     }
     if(n===lastN)stuck++;else{stuck=0;lastN=n}

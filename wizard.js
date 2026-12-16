@@ -28,9 +28,9 @@ const Wizard=(()=>{
    $("nextStep").textContent=["Izvēlēties karti →","Tālāk uz uzdevumiem →","Pārskatīt misiju →","Saglabāt un rādīt QR →"][n];
    if(n===1)Editor.render();
    if(n===3){
-     $("review").textContent=game.title+" · "+game.min+" min · "+game.kp.length+" KP · "+M.maxPoints(game)+" p. · "+$("gCheck").selectedOptions[0].textContent;
+     $("review").textContent=game.title+" · "+(game.course==="order"?"Pavēles distance":"Rogainings")+" · "+game.min+" min · "+game.kp.length+" KP · "+M.maxPoints(game)+" p. · "+$("gCheck").selectedOptions[0].textContent;
      $("stepPrint").hidden=game.check==="gps";
-     $("checklist").textContent=(game.map==="osm"?"OpenStreetMap fonam vajadzīgs internets. ":game.map?"Karte tiks kopīgota ar dalībniekiem. ":"Distance bez kartes. ")+(game.check!=="qr"?"Pārbaudi GPS atzīmi dabā. ":"")+(game.check!=="gps"?"Izdrukā un izvieto KP kodus. ":"")+"Pēc starta nemaini iestatījumus.";
+     $("checklist").textContent=(game.map==="osm"?"Dalībniekiem startā jāsagaida bezsaistes kartes ielāde. ":game.map?"Karte tiks kopīgota ar dalībniekiem. ":"Distance bez kartes. ")+(game.check!=="qr"?"Pārbaudi GPS atzīmi dabā. ":"")+(game.check!=="gps"?"Izdrukā un izvieto KP kodus. ":"")+"Pēc starta nemaini iestatījumus.";
    }
    if(scroll)tabs.scrollIntoView({block:"start"})
  }

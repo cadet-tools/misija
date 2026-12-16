@@ -69,3 +69,27 @@ input::file-selector-button{color:var(--good);background:#1a3221;border:none;pad
 #position{color:var(--acc)}
 #legendForm input{box-sizing:border-box}
 @media(max-width:600px){.steps button{flex-direction:column;gap:4px;line-height:1.2;font-size:14px}.steps{gap:3px}.stepNav button{font-size:16px}}
+#historyBox,#alignment{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:8px;background:#0b130e}
+#historyBox summary{color:var(--good);cursor:pointer;font-size:19px}
+#savedRoutes article{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;overflow-wrap:anywhere}
+#course{display:block;width:100%;margin-top:5px;padding:8px}
+#calMap{height:clamp(355px,60vh,700px);background:#dce7dc;isolation:isolate;margin:12px 0}
+#calMove{width:auto;vertical-align:middle}
+#calAlpha{accent-color:var(--good)}
+#calMap .sheetImage{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none!important;touch-action:none;user-select:none;cursor:move}
+.calPin{display:grid;place-items:center;background:#ffb547;color:#121c13;font:bold 16px system-ui;border-radius:50%;border:2px solid #101510;box-shadow:0 1px 5px #0006}
+#surface #plane{touch-action:none}
+#surface #baseMap{cursor:grab}
+#surface #baseMap:active{cursor:grabbing}
+#terrain #courseList{display:grid;gap:4px;margin:12px 0}
+#courseList>div{display:flex;align-items:center;gap:7px;border-top:1px solid var(--line);padding:4px 0}
+#courseList>div button:first-child{flex:1;text-align:left;color:var(--good)}
+#courseList small{font:12px monospace;display:block;color:var(--mut)}
+#courseList .btn{padding:7px 10px}
+#pinTools{margin-bottom:10px}
+#hosting{margin:18px 0}
+#hosting summary{cursor:pointer;color:var(--good)}
+#hosting input{margin-bottom:10px}
+#courseList .btn:first-child{min-width:0;overflow-wrap:anywhere}
+#terrain #pinTools{display:flex;flex-wrap:wrap}
+#calMap .leaflet-marker-icon.calPin{cursor:grab}

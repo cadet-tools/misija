@@ -1,9 +1,9 @@
 // Bezsaistes failu saraksts: to izmanto gan service worker (sw.js), gan ielādes josla lapā.
 // Mainot jebkuru failu, palielini versiju, lai telefoni ielādētu jauno.
-self.MISIJA_CACHE = 'misija-v25';
+self.MISIJA_CACHE = 'misija-v26';
 self.MISIJA_ASSETS = [
   './', './index.html', './vaditajs.html', './assets.js',
-  './wizard.js', './leaflet.css', './leaflet.js', './osm.css', './osm.js', './editor.js', './misija.svg', './panel.css', './par.html', './peer.min.js', './transfer.js', './common.js', './ops.js', './tasks.js', './game.js', './map.js', './sfx.js', './jsqr.js', './qrcode.js',
+  './hosted.js', './wizard.js', './forest.js', './library.js', './align.js', './leaflet.css', './leaflet.js', './osm.css', './osm.js', './editor.js', './misija.svg', './panel.css', './par.html', './peer.min.js', './transfer.js', './common.js', './ops.js', './tasks.js', './game.js', './map.js', './sfx.js', './jsqr.js', './qrcode.js',
   './site.webmanifest', './lof-map.jpg', './CADET_LV_LOGO.png',
   './favicon-32.png', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './fonts/fonts.css',
