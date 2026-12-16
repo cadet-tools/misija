@@ -1,0 +1,114 @@
+"use strict";
+// Move the actual editor controls into the viewport. Keep one map and one set of event handlers.
+const FullMap=(()=>{
+ const desk=document.createElement("section");
+ desk.id="mapDesk";desk.hidden=true;desk.tabIndex=-1;
+ desk.setAttribute("aria-label","Kartes redaktors pilnekrānā");
+ desk.innerHTML=`
+ <div id="deskHead">
+   <button class="btn sec" id="deskPoints">Punkti</button>
+   <button class="btn sec" id="deskAlign">Kalibrēšana</button>
+   <button class="btn sec" id="deskTools" aria-controls="deskPanel">Rīki</button>
+   <button class="btn sec" id="deskExit" aria-label="Iziet no pilnekrāna">Iziet</button>
+ </div>
+ <div id="deskBar"></div><div id="deskView"></div>
+ <div id="deskPanel"></div>`;
+ $("terrain").append(desk);
+ const bar=$("deskBar"),view=$("deskView"),panel=$("deskPanel");
+ const slots=new Map();
+ let origin,previousFocus,pageY,localCenter,native=false;
+ function move(to,...nodes){
+   for(const node of nodes){
+     const placeholder=document.createComment("map control");
+     node.before(placeholder);slots.set(node,placeholder);to.append(node)
+   }
+ }
+ function restore(){
+   for(const [node,placeholder] of slots)placeholder.replaceWith(node);
+   slots.clear()
+ }
+ function remember(){
+   const s=$("surface"),img=$("baseMap");
+   if(s.offsetWidth&&img.offsetWidth)localCenter=[(s.scrollLeft+s.clientWidth/2)/img.offsetWidth,(s.scrollTop+s.clientHeight/2)/img.offsetHeight]
+ }
+ function resize(){
+   Editor.resizeMap();Alignment.resizeMap();
+   const s=$("surface"),img=$("baseMap");
+   if(localCenter&&s.offsetWidth&&img.offsetWidth){
+     s.scrollLeft=localCenter[0]*img.offsetWidth-s.clientWidth/2;
+     s.scrollTop=localCenter[1]*img.offsetHeight-s.clientHeight/2;
+     localCenter=null
+   }
+ }
+ function tools(open){
+   remember();panel.hidden=!open;$("deskTools").setAttribute("aria-expanded",open);
+   desk.classList.toggle("withPanel",open);resize()
+ }
+ function mode(cal){
+   if(cal&&$("alignment").hidden){
+     Alignment.mount();if($("alignment").hidden)return
+   }
+   remember();restore();
+   desk.classList.toggle("aligning",cal);
+   $("deskPoints").setAttribute("aria-pressed",!cal);
+   $("deskAlign").setAttribute("aria-pressed",cal);
+   $("deskAlign").hidden=game.map==="osm";
+   if(cal){
+     move(view,$("calMap"));
+     move(bar,$("dragModes"),$("calAlpha").parentElement,$("calSave"));
+     move(panel,$("calSearch").closest(".workrow"),$("calOverview"),$("calFit"));
+     move(view,$("calMsg"))
+   }else{
+     move(view,game.map==="osm"?$("osmMap"):$("surface"));
+     move(bar,$("pinTools"),$("toggleRefs"));
+     move(panel,$("osmTools"),$("pick").closest(".workrow"),$("position"),$("legendForm"),$("calibration"),$("quality"),$("quality").nextElementSibling,$("courseList"))
+   }
+   for(const el of origin)el.inert=!desk.contains(el);
+   panel.scrollTop=0;resize()
+ }
+ function close(){
+   if(desk.hidden)return;
+   remember();restore();
+   if(document.fullscreenElement===desk)document.exitFullscreen().catch(()=>{});
+   native=false;desk.hidden=true;
+   document.documentElement.classList.remove("mapExpanded");
+   for(const el of origin)el.inert=false;
+   resize();window.scrollTo(0,pageY);previousFocus?.focus({preventScroll:true})
+ }
+ function open(cal){
+   if(!game.map||!desk.hidden)return;
+   pageY=window.scrollY;previousFocus=document.activeElement;
+   origin=[];
+   for(let n=desk;n!==document.body;n=n.parentElement){
+     for(const sibling of n.parentElement.children){
+       if(sibling!==n&&!sibling.inert&&sibling.tagName!=="SCRIPT"){sibling.inert=true;origin.push(sibling)}
+     }
+   }
+   document.documentElement.classList.add("mapExpanded");
+   desk.hidden=false;mode(cal);
+   tools(false);desk.focus({preventScroll:true});
+   if(document.fullscreenEnabled&&desk.requestFullscreen){
+     desk.requestFullscreen().catch(()=>{/* Fixed viewport remains available on mobile. */})
+   }
+ }
+ $("expandMap").onclick=()=>open(false);
+ $("expandCal").onclick=()=>open(true);
+ $("deskPoints").onclick=()=>mode(false);
+ $("deskAlign").onclick=()=>mode(true);
+ $("deskTools").onclick=()=>tools(panel.hidden);
+ $("deskExit").onclick=close;
+ for(const id of ["calOverview","calFit","calGo","calMe","goCoord","locate","fitPoints","addRef"]){
+   $(id).addEventListener("click",()=>{
+     if(!desk.hidden&&matchMedia("(max-width:850px)").matches)tools(false)
+   })
+ }
+ document.addEventListener("fullscreenchange",()=>{
+   if(document.fullscreenElement===desk){native=true;resize()}
+   else if(native)close()
+ });
+ document.addEventListener("keydown",e=>{
+   if(!desk.hidden&&e.key==="Escape"){e.preventDefault();close()}
+ });
+ new ResizeObserver(()=>{if(!desk.hidden)resize()}).observe(view);
+ return {close}
+})();

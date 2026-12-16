@@ -39,13 +39,14 @@ const Editor=(()=>{
  </div>
  <button class="btn sec" id="alignBtn">Savietot ar OpenStreetMap</button>
  <div id="alignment" hidden>
- <h2>Kartes savietošana</h2>
+ <div class="topline"><h2>Kartes savietošana</h2><button class="btn sec expandMap" id="expandCal">Pilnekrāns</button></div>
  <p>Atrodi apvidu. Pārvieto attēlu un velc tā stūrus A, B un C, līdz ceļi un citi orientieri sakrīt. Lai apskatītu citu vietu, izvēlies “Vilkt abas kartes”. Piesaiste paliks nemainīga.</p>
  <div class="workrow"><label>Vieta vai koordinātas<input id="calSearch"></label><button class="btn sec" id="calGo">Meklēt</button><button class="btn sec" id="calMe">Mana vieta</button></div>
  <label>Attēla redzamība<input id="calAlpha" type="range" min="0" max="100" value="55"></label>
  <div class="bar" id="dragModes"><button id="calBoth" class="btn sec">Vilkt abas kartes</button><button id="calMove" class="btn sec">Vilkt tikai manu karti</button><button id="calPins" class="btn sec">Paslēpt A, B, C</button></div>
- <div id="calMap"></div><div class="bar"><button class="btn sec" id="calFit">Ievietot pašreizējā skatā</button><button class="btn" id="calSave">Saglabāt piesaisti</button></div><p id="calMsg" role="status"></p></div>
+ <div id="calMap"></div><div class="bar"><button class="btn sec" id="calOverview">Rādīt visu attēlu</button><button class="btn sec" id="calFit">Ievietot pašreizējā skatā</button><button class="btn" id="calSave">Saglabāt piesaisti</button></div><p id="calMsg" role="status"></p></div>
  <button class="btn sec" id="toggleRefs" hidden>Rādīt A punktus</button>
+ <button class="btn sec expandMap" id="expandMap">Pilnekrāns</button>
  <div class="bar" id="pinTools"><button id="setSf" class="btn sec">Starts</button><button id="addByTap" class="btn sec">+ KP</button><button id="setFinish" class="btn sec">Finišs</button></div>
  <input hidden id="uploadMap" aria-label="Izvēlēties karti" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
  <div class="workrow"><label>Izvēlētais punkts<select id="pick"></select></label>
@@ -462,7 +463,7 @@ const Editor=(()=>{
    drawOsm()
  }
  function controls(){
-   Alignment.sync();el("pinTools").hidden=!game.map;
+   Alignment.sync();el("expandMap").hidden=el("pinTools").hidden=!game.map;
    const on=isOsm(),image=game.map&&!on;
 
    el("clearPoint").hidden=!game.map;el("clearPoint").disabled=false;
@@ -530,5 +531,8 @@ const Editor=(()=>{
    const k=g.kp.find(p=>M.validCoord(p.x,p.y));
    return g.sf?[g.sf[1],g.sf[0],16]:k?[k.y,k.x,16]:g.mapView
  }
- return {render,validate,taskStep,view,toggleRefs}
+ function resizeMap(){
+   if(isOsm()&&osm&&el("osmMap").offsetWidth)osm.invalidateSize({animate:false})
+ }
+ return {render,validate,taskStep,view,toggleRefs,resizeMap}
 })();

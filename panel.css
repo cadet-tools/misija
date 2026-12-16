@@ -153,3 +153,63 @@ input::file-selector-button{color:var(--good);background:#1a3221;border:none;pad
  #calPins{grid-column:span 2}
  #linkForm .workrow>label{flex-basis:100%}
 }
+.expandMap:before{content:"";display:inline-block;width:15px;height:15px;vertical-align:-1px;margin-right:8px;background:linear-gradient(currentColor,currentColor) left top,linear-gradient(currentColor,currentColor) right top,linear-gradient(currentColor,currentColor) left bottom,linear-gradient(currentColor,currentColor) right bottom;background-repeat:no-repeat;background-size:6px 2px;border-inline:2px solid;mask:linear-gradient(black 38%, transparent 38% 62%,black 62%)}
+#terrain .expandMap{color:var(--good);margin:4px 0 6px}
+html.mapExpanded,html.mapExpanded body{overflow:hidden;overscroll-behavior:none}
+#mapDesk{display:grid;position:fixed;inset:0;z-index:10000;width:100%;height:100vh;height:100dvh;background:#0d170f;color:var(--txt);padding:max(7px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:6px;outline:0;box-sizing:border-box}
+#deskHead,#deskBar,#mapDesk #dragModes,#mapDesk #pinTools{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin:0}
+#deskHead{grid-column:1/-1}
+#mapDesk #deskTools{margin-left:auto}
+#deskExit{border-color:#819886}
+#mapDesk button.btn{padding:7px 13px;font-size:16px;min-height:40px;margin:0;white-space:nowrap}
+#mapDesk #deskTools[aria-expanded=true]{border-color:var(--good);color:var(--good)}
+#deskView{grid-column:1;grid-row:3;min-height:0;min-width:0;position:relative;isolation:isolate;overflow:hidden;border-radius:6px;background:#070a08}
+#deskView :is(#surface,#osmMap,#calMap){margin:0;width:100%;height:100%;max-height:none;border-radius:0}
+#deskView #calMsg:not(:empty){position:absolute;bottom:25px;left:50%;transform:translateX(-50%);padding:6px 12px;color:#c0ffab;background:#102014ee;pointer-events:none;z-index:500;margin:0;width:max-content;max-width:90%;font-size:15px}
+#deskBar>label{display:flex;align-items:center;gap:10px;flex:1;margin:0;white-space:nowrap}
+#deskBar #calAlpha{min-height:35px;height:35px;min-width:50px;flex:1;padding:0;margin:0}
+#deskPanel{overflow:auto;overscroll-behavior:contain;grid-column:2;grid-row:3;padding:10px;background:#122117;border-radius:7px}
+#mapDesk.withPanel{grid-template-columns:minmax(0,1fr) 325px}
+#deskBar{grid-column:1/-1}
+#deskPanel #osmTools,#deskPanel .workrow{display:flex;flex-direction:column;align-items:stretch}
+#deskPanel .workrow label{flex:auto!important}
+#deskPanel button.btn{white-space:normal;padding:6px 10px}
+#deskPanel #osmTools .bar{display:flex;flex-wrap:wrap}
+#deskPanel #osmTools button{flex:1}
+@media(min-width:1160px){
+ #mapDesk{grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr) auto}
+ #mapDesk.withPanel{grid-template-columns:minmax(0,1fr) auto 325px}
+ #deskHead{grid-row:1;grid-column:1/-1}
+ #deskBar{grid-column:1/-1;grid-row:1;justify-self:center}
+ #deskBar>label{flex:0 1 190px;font-size:0;gap:0}
+ #deskBar #calAlpha{width:145px}
+ #deskView{grid-column:1/-1;grid-row:2}
+ .withPanel #deskView{grid-column:1/3}
+ #deskPanel{grid-column:3;grid-row:2}
+}
+@media(max-width:850px){
+ #mapDesk.withPanel{grid-template-columns:minmax(0,1fr)}
+ #deskPanel{position:absolute;right:0;top:0;width:min(330px,90%);max-height:100%;z-index:1000;border:1px solid #536e54;box-shadow:-5px 0 18px #0007;grid-row:3;grid-column:1}
+ #mapDesk button.btn{font-size:15px;padding:5px 8px;min-height:38px}
+ #mapDesk #dragModes button{flex:auto}
+ #deskBar>label{font-size:0;gap:0}
+}
+@media(max-width:650px){
+ #mapDesk{gap:4px;padding-inline:5px}
+ #deskHead,#deskBar,#mapDesk #dragModes,#mapDesk #pinTools{gap:4px}
+ #mapDesk button.btn{font-size:14px;padding:4px 6px}
+ #mapDesk #deskBar{flex-wrap:wrap}
+ #mapDesk #dragModes{flex-basis:100%}
+ #mapDesk #pinTools{flex:1}
+ #mapDesk #pinTools .btn{flex:1}
+ #mapDesk #pinTools :is(#minus,#plus){flex:0 0 32px}
+ #mapDesk #toggleRefs{font-size:13px;padding:4px}
+ #deskBar>label{font-size:14px;gap:5px}
+ #deskBar #calAlpha{width:65px}
+}
+#deskPanel #calOverview,#deskPanel #calFit{width:100%;margin-bottom:8px}
+#deskPanel #calibration{margin-top:10px}
+@media(max-width:350px){
+ #mapDesk #dragModes .btn{font-size:13px;padding:4px 2px;white-space:normal;line-height:1.1}
+ #deskBar>label{font-size:0;gap:0}
+}

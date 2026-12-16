@@ -11,7 +11,7 @@ const Alignment=(()=>{
  }
  let local=false,visible=true;
  function dragMode(onlyImage){
-   local=onlyImage;drag=null;
+   local=onlyImage;drag=null;if(local)el("calMsg").textContent="";
    overlay.style.pointerEvents=local?"auto":"none";
    el("calBoth").setAttribute("aria-pressed",!local);
    el("calMove").setAttribute("aria-pressed",local);
@@ -29,6 +29,7 @@ const Alignment=(()=>{
    dragMode(local);paint()
  }
  function fit(){
+   el("calMsg").textContent="";
    const size=map.getSize(),k=Math.min(size.x*.72/source.naturalWidth,size.y*.7/source.naturalHeight);
    const w=source.naturalWidth*k/2,h=source.naturalHeight*k/2;
    setCorners([[-w,-h],[w,-h],[-w,h]].map(p=>map.containerPointToLatLng(size.divideBy(2).add(p))))
@@ -59,6 +60,11 @@ const Alignment=(()=>{
      el("calBoth").onclick=()=>dragMode(false);
      el("calMove").onclick=()=>dragMode(true);
      el("calPins").onclick=()=>{visible=!visible;dragMode(local)};
+     el("calOverview").onclick=()=>{
+       const [a,b,c]=pins.map(p=>map.project(p.getLatLng()));
+       const fourth=map.unproject(b.add(c).subtract(a));
+       map.fitBounds([...pins.map(p=>p.getLatLng()),fourth],{padding:[30,30],animate:false})
+     };
      el("calFit").onclick=fit;
      el("calMe").onclick=()=>navigator.geolocation?.getCurrentPosition(p=>{map.setView([p.coords.latitude,p.coords.longitude],16);fit()},()=>alert("Neizdevās atrast pozīciju."));
      el("calGo").onclick=async()=>{if(await findPlace(map,el("calSearch")))fit()};
@@ -104,5 +110,8 @@ const Alignment=(()=>{
    el("alignBtn").hidden=!game.map||game.map==="osm";
    if(map&&!el("alignment").hidden)requestAnimationFrame(()=>{map.invalidateSize();paint()})
  }
- return {mount,sync,findPlace}
+ function resizeMap(){
+   if(map&&el("calMap").offsetWidth){map.invalidateSize({animate:false});paint()}
+ }
+ return {mount,sync,findPlace,resizeMap}
 })();
