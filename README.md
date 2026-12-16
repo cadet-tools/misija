@@ -6,13 +6,15 @@ Izplāno maršrutu, atzīmējies kontrolpunktos un atgriezies finišā laikā. D
 
 ## Sagatavošana vadītājam
 
-1. Atver iestatījumus. Pirmajā apmeklējumā pārlūks izveido savu misijas atslēgu. Norādi nosaukumu, ilgumu, soda punktus un atzīmēšanās veidu. Tālruņa numurs nav obligāts. To redzēs ikviens, kam pieejama starta saite vai fails.
-2. Vari izmēģināt paraugu “Operācija VĒJŠ” ar 14 kontrolpunktiem Vējiņu kausa kartē. Citai vietai izvēlies savu JPG, PNG vai WebP karti. Tiek izveidota jauna misijas atslēga. Pirms kartes nomaiņas eksportē vecos rezultātus.
-3. Izvēlnē virs kartes izvēlies startu un finišu vai KP. Noklikšķini kartē. Izvēlies “+ Jauns KP”, lai pievienotu nākamo. Rediģē objekta nosaukumu, vietu un meklēšanas norādi. Punktu vērtības un ziņas ir tabulā zem kartes.
-4. GPS režīmam kartē atzīmē vismaz trīs plaši izvietotas, uz vienas taisnes neesošas vietas ar zināmām WGS84 koordinātām. Ievadi platumu un garumu decimālgrādos. Pievieno vismaz ceturto punktu novirzes novērtēšanai. Piesaiste ir lineāra un paredzēta lokālām kartēm. Pirms spēles pārbaudi punktus dabā. Tikai QR režīmā piesaiste nav obligāta.
-5. Jaunā distancē jautājumu nav. Izvēlies skaitu līdz 100 un aizpildi jautājumus vai ielādē paraugus. Katram var noteikt atbildes veidu, mēģinājumu skaitu un atlīdzību.
-6. Saglabā. Izdrukā kontrolpunktus un izvieto tos distancē. Ja nomaini atslēgu, izdrukā jaunus kodus.
-7. Cilnē “Starts” parādi starta QR. Maza spēle ietilpst vienā kodā. Lielākai kartei izvēlies “Kopīgot ar vienu QR” un atstāj vadītāja cilni atvērtu, kamēr dalībnieki pievienojas. Nepieciešams internets un savstarpēji sasniedzamas ierīces. Savienojumu palīdz izveidot PeerJS Cloud un Google STUN. Ja tīkls bloķē WebRTC, atver spēles skeneri un izvēlies QR secību. Lielai kartei secība var ilgt vairākas minūtes. Rezerves variants ir JSON fails.
+1. **Iestatījumi.** Izvēlies jaunu misiju vai paraugu un norādi ilgumu, punktu sodus un operatoru iespējas. Tālrunis nav obligāts. To redz visi, kam ir spēles kopija.
+2. **Karte un KP.** Izvēlies OpenStreetMap, savu JPG, PNG vai WebP attēlu vai tikai QR bez kartes. Izvēlies GPS, QR vai abus režīmus. Kartes maiņa atjauno misijas kodus.
+   - OpenStreetMap karti tuvini, pārvieto vai centrē ar “Mana atrašanās vieta”. Klikšķini kartē katram jaunam KP. Izvēlies marķieri un tad jaunu vietu, lai pārvietotu punktu. Atsāc pievienošanu ar “+ KP ar katru klikšķi”. Koordinātas aprēķina karte. Pamatkartes ielādei vajag internetu.
+   - Savam attēlam izvēlies “+ Jauns KP” un klikšķini kartē. GPS režīmam atzīmē vismaz trīs savstarpēji attālus atskaites punktus, kuri nav uz vienas taisnes. Ievadi WGS84 platumu un garumu decimālgrādos. Pievieno ceturto punktu novirzes pārbaudei. Piesaiste ir lineāra un paredzēta lokālām kartēm.
+   - Izvēlies KP, lai aizpildītu leģendu. Punktu vērtības un ziņas ir tabulā. Pirms pasākuma pārbaudi trasi dabā.
+3. **Uzdevumi.** Vari izlaist šo soli. Pievieno līdz 100 jautājumiem un atlīdzības vai izvēlies paraugus. Vari pievienot stāstu un atklājamās ziņas.
+4. **Starts.** Pārskati misiju. Izdrukā un izvieto KP, ja izmanto QR. Spied “Saglabāt un rādīt QR →”.
+   - Maza konfigurācija glabājas pašā QR saitē un darbojas arī pēc vadītāja paneļa aizvēršanas.
+   - Lielai kartei vai apjomīgai konfigurācijai spied “Kopīgot ar vienu QR”. Turi starta cilni atvērtu un ekrānu nomodā, kamēr dalībnieki skenē vienu un to pašu kodu. Abām pusēm vajag internetu. Dati šifrēti ar AES-GCM, un tos pārsūta ppng.io. Ikviens ar saiti var saņemt spēli kopīgošanas laikā. Kopīgošanu aptur, aizverot cilni vai spiežot “Apturēt”. Publiskā pakalpojuma pieejamība nav garantēta. Rezerves iespējas ir QR secība un JSON fails.
 
 ## Spēle un rezultāti
 
@@ -28,3 +30,5 @@ Kamerai un GPS vajadzīgs HTTPS vai localhost. Lokāli lieto `python3 -m http.se
 Izstrādātājs · CADET.LV · cadet.lv@gmail.com · [Par rīku un privātuma politika](par.html)
 
 PeerJS 1.5.5 · [MIT licence](peer-license.txt)
+
+Karte © [OpenStreetMap līdzautori](https://www.openstreetmap.org/copyright). [Leaflet 1.9.4 licence](leaflet-license.txt)

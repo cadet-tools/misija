@@ -1,0 +1,14 @@
+#osmMap,.fieldMap{isolation:isolate;position:relative;background:#dbe4d9;z-index:0;color:#142116}
+#osmMap{height:clamp(330px,55vh,620px);border-radius:8px;cursor:crosshair;margin-top:12px}
+.fieldMap{height:100%;width:100%}
+.waypoint{display:grid;place-items:center;background:#fffcff;border:3px solid #aa207f;color:#3e092b;box-shadow:0 2px 6px #0006;font:800 13px system-ui;border-radius:50%}
+.waypoint.seen{background:#75f7a5;border-color:#14703c;color:#073a22}
+.waypoint.startPin{background:#152c1c;color:white;border:2px solid #b5ff92;border-radius:5px}
+.waypoint.active{outline:4px solid #ffb547;box-shadow:0 0 0 6px #381c08}
+.leaflet-tooltip.ptValue{color:white;background:#202021;border:none;box-shadow:none;padding:1px 5px;font:bold 11px system-ui}
+.ptValue:before{display:none}
+.tileNotice{position:absolute;top:10px;right:10px;max-width:60%;font:600 13px system-ui;padding:7px;background:#341d05;color:#fff4d2;z-index:800}
+#mapVp:has(.fieldMap) .maplegend,#mapVp:has(.fieldMap) .maptools{bottom:calc(26px + env(safe-area-inset-bottom))}
+#mapVp:has(.fieldMap) .maplegend{max-width:calc(100% - 92px)}
+.leaflet-container .leaflet-control-attribution{font-size:11px;background:#fffffff5}
+.leaflet-container .leaflet-control-attribution a{color:#064b75}

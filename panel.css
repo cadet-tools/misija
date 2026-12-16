@@ -56,3 +56,16 @@ input::file-selector-button{color:var(--good);background:#1a3221;border:none;pad
  #events #eventList b{font-size:20px}
 }
 @media print{footer{display:none}body{background:white;color:black}}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:18px 0;scroll-margin-top:12px}
+.steps button{display:flex;align-items:center;gap:8px;border:0;border-bottom:2px solid var(--line);background:transparent;color:var(--mut);padding:10px 4px;cursor:pointer;font:700 18px 'Saira Condensed',sans-serif}
+.steps b{font:700 13px 'JetBrains Mono',monospace;background:#203924;border-radius:50%;width:28px;line-height:28px}
+.steps button[aria-current=step]{color:var(--good);border-color:currentColor}
+.steps button[aria-current=step] b{color:#09180c;background:var(--good)}
+.stepNav{display:flex;gap:10px;justify-content:space-between;margin-bottom:20px}
+#nextStep{margin-left:auto}
+#terrain .btn[aria-pressed=true]{color:#102015;background:var(--good)}
+#terrain .mapModes{margin:18px 0 12px}
+#terrain #osmTools input{width:min(270px,100%)}
+#position{color:var(--acc)}
+#legendForm input{box-sizing:border-box}
+@media(max-width:600px){.steps button{flex-direction:column;gap:4px;line-height:1.2;font-size:14px}.steps{gap:3px}.stepNav button{font-size:16px}}

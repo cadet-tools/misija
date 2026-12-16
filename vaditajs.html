@@ -74,7 +74,7 @@ video{width:100%;max-width:480px;border-radius:14px;background:#000;aspect-ratio
   .pstart .pq svg{width:100%;height:100%}
 }
 </style>
-<link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="panel.css"></head>
+<link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="panel.css"><link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="osm.css"></head>
 <body>
 <div class="wrap">
   <header><img src="misija.svg" alt=""><div class="t"><strong>MISIJA</strong><small>VADĪTĀJA PANELIS</small></div><span id="summary"></span><a href="index.html">← Sākums</a></header>
@@ -118,12 +118,12 @@ video{width:100%;max-width:480px;border-radius:14px;background:#000;aspect-ratio
     <div class="card">
       <h2>Dalībnieku starts</h2>
       <div id="share" hidden>
-      <p>Vienam QR nepieciešams internets abās ierīcēs. PeerJS un Google STUN palīdz izveidot tiešo savienojumu un saņem tīkla datus. Ikviens ar saiti var saņemt spēli, kamēr kopīgošana ir aktīva.</p>
+      <p>Karte vai uzdevumi ir par lielu vienam statiskam kodam. Nospiežot pogu, tu ieslēgsi šifrētu pārsūtīšanu ar ppng.io. Abām ierīcēm vajag internetu. Atstāj starta cilni atvērtu, līdz visi ar QR vai saiti ir saņēmuši spēli.</p>
       <div class="bar"><button class="btn" id="live">Kopīgot ar vienu QR</button><button class="btn sec" id="endLive" hidden>Apturēt</button><button class="btn sec" id="multi">QR secība bez interneta</button></div>
       <p id="shareNote" role="status"></p><div id="sequence" hidden><div class="qrbox" id="frameQr"></div><div class="bar" style="align-items:center"><button class="btn" id="pauseSeq">Pauze</button><input id="frameNo" type="number" aria-label="Daļas numurs" min="1" style="width:92px"><span id="outOf"></span><button class="btn sec" id="nextFrame">Tālāk</button><button class="btn sec" id="endSeq">Aizvērt</button></div></div></div>
       <button class="btn sec" id="exportGame">Lejupielādēt spēles failu</button>
       <p class="small" id="fileNote"></p>
-      <p class="mut small">Pirmo reizi atveriet spēli ar internetu. Pirms starta sagaidiet apstiprinājumu, ka spēle gatava darbam bezsaistē.</p>
+      <p class="mut small">Pirmo reizi atveriet spēli ar internetu. Sagaidiet ielādes beigas. OpenStreetMap fonam arī spēles laikā vajag internetu.</p>
       <div class="bar" style="align-items:flex-start">
         <div class="qrbox" id="startQr"></div>
         <div style="flex:1;min-width:min(240px,100%)">
@@ -205,6 +205,7 @@ video{width:100%;max-width:480px;border-radius:14px;background:#000;aspect-ratio
 <script src="jsqr.js"></script>
 <script src="qrcode.js"></script>
 <script src="common.js"></script>
+<script src="leaflet.js"></script><script src="osm.js"></script>
 <script src="peer.min.js"></script>
 <script src="transfer.js"></script>
 <script src="ops.js"></script>
@@ -237,7 +238,8 @@ const kpUrl=k=>base()+'#k='+k.id+'-'+M.kpCode(game.key,k.id);
 
 // Cilnes
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
-  if(b.dataset.tab!=="tStart")Transfer.stop();
+  if(b.dataset.tab==="tStart"&&b.classList.contains("on"))return;
+  Transfer.stop();
   if(!$("tGame").classList.contains("hidden")&&b.dataset.tab!=="tGame"){
 
     $("saveGame").click();
@@ -417,12 +419,17 @@ $("exportGame").onclick=()=>{
 let startUrl='';
 async function renderStart(){
   if(typeof M.gameDiff!=='function'){$('startLink').textContent='Lapa ielādēta no vecas versijas. Pārlādē lapu (vēlreiz, ja vajag).';$('startQr').innerHTML='';return}
+  $("startQr").replaceChildren();$("startLink").textContent="";$("share").hidden=true;
+  $("copyStart").disabled=$("printStart").disabled=true;
   const packet=await M.pack(M.gameDiff(game,window.MISIJA_DEFAULT));
+  if($("tStart").classList.contains("hidden"))return;
   const file=!packet||packet.length>1650;
   $("share").hidden=!file;
-  if(file)Transfer.reset();else {$("startQr").hidden=false;$("printStart").disabled=false}
-  startUrl=base()+(file?'#file='+M.packageKey(game):'#g='+packet);
-  $('fileNote').textContent=file?"Vispirms izvēlies kopīgošanas veidu. Rezerves variants ir spēles fails.":"Startam pietiek ar QR vai saiti. Spēles failu var izmantot kā rezerves kopiju.";
+  $("startInfo").textContent=game.title+" · "+game.kp.length+" KP · "+game.min+" min";
+  if(file){Transfer.reset();$("fileNote").textContent="Rezerves varianti ir QR secība un lejupielādējams fails.";return}
+  $("startQr").hidden=false;$("copyStart").disabled=$("printStart").disabled=false;
+  startUrl=base()+'#g='+packet;
+  $('fileNote').textContent="Startam pietiek ar QR vai saiti. Spēles failu var izmantot kā rezerves kopiju.";
   $('startLink').textContent=startUrl;
   try{$('startQr').innerHTML=M.qrSvg(startUrl,startUrl.length<600?'M':'L')}
   catch(e){$('startQr').innerHTML='<div style="color:#000;padding:20px;font:14px system-ui;text-align:center">Saite ir par garu QR kodam (daudz izmainītu KP vai tekstu). Sūti dalībniekiem saiti.</div>'}
@@ -494,10 +501,11 @@ $('newKey').onclick=()=>{
 };
 $("sample").onclick=()=>$("resetGame").click();
 $("blank").onclick=()=>{if(confirm("Aizstāt šo misiju ar tukšu distanci?")){game=freshGame();renderGameForm();renderResults();$("saveMsg").textContent=""}};
-$('resetGame').onclick=()=>{if(!confirm('Aizstāt šo misiju ar Vējiņu kausa paraugu? Mainīsies arī starta un KP kodi.'))return;game=freshGame(true);saveGameLS();renderGameForm();renderResults()};
+$('resetGame').onclick=()=>{if(!confirm('Aizstāt šo misiju ar Vējiņu kausa paraugu? Mainīsies arī starta un KP kodi.'))return;game=freshGame(true);saveGameLS();renderGameForm();renderResults();Wizard.show(0)};
 
 </script>
 <script src="editor.js"></script>
+<script src="wizard.js"></script>
 <script>
 document.querySelector('button[data-tab="tGame"]').click();
 renderResults();

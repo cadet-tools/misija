@@ -146,7 +146,7 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
  @media(max-width:490px){.wrap>.bar{letter-spacing:.3px}.wrap>.bar .by{display:none}.wrap>.bar>span:last-child{gap:6px!important}}
  @media(max-width:360px){.wrap>.bar,#muteBtn{font-size:10px!important;letter-spacing:0!important}}
 </style>
-</head>
+<link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="osm.css"></head>
 <body>
 <div class="wrap">
   <div class="bar"><span><span class="dot"></span><span class="by">CADET.LV // </span><span id="gameTitle">MISIJA</span></span><span style="display:flex;align-items:center;gap:10px"><span id="net"></span><button id="muteBtn" data-sfx="none" aria-label="Skaņa" style="background:none;border:1px solid var(--line2);color:var(--mut);font:400 11px 'JetBrains Mono',monospace;letter-spacing:1px;padding:5px 8px;cursor:pointer"></button></span></div>
@@ -465,6 +465,7 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
 <script src="jsqr.js"></script>
 <script src="qrcode.js"></script>
 <script src="common.js"></script>
+<script src="leaflet.js"></script><script src="osm.js"></script>
 <script src="peer.min.js"></script>
 <script src="transfer.js"></script>
 <script src="ops.js"></script>
@@ -520,6 +521,8 @@ async function init(){
     if(message)$('joinInfo').textContent=message;
   }
   if(!h){lobby();return}
+  const send=/^#send=([A-Za-z0-9_-]{43})$/.exec(h);
+  if(send){lobby();Transfer.download(send[1]);return}
   const live=/^#live=([A-Za-z0-9-]{1,80})_([a-z0-9]{1,14})$/.exec(h);
   if(live){lobby();Transfer.receive(live[1],live[2]);return}
   if(h.startsWith("#file=")){
@@ -546,6 +549,7 @@ async function init(){
   if(!game&&previous&&(h==='#resume'||M.parseKp(h)))game=previous;
   if(!game){lobby('Vispirms noskenē vadītāja starta QR kodu.');return}
   for(const id of ["mapBtn1","mapBtn2"])$(id).classList.toggle("hidden",!game.map);
+  if(game.map==="osm")$("mapBtn1").insertAdjacentHTML("beforebegin",'<p class="mut" style="margin:0">OpenStreetMap fonam vajadzīgs internets. Punktu koordinātas un GPS pārbaude darbojas arī bezsaistē.</p>');
   st=load();
   $('gameTitle').textContent=game.title.toUpperCase();
   const kp=M.parseKp(h);
@@ -1120,7 +1124,7 @@ function openMap(focusKp){
   $('mapTitle').textContent='KARTE';
   if(!mapView||mapGameId!==game.id){
     const tools=$('mapVp').querySelector('.maptools'),leg=$('mapVp').querySelector('.maplegend');
-    mapView=MisijaMap($('mapVp'),game);mapGameId=game.id;
+    mapView=game.map==="osm"?TerrainMap.view($("mapVp"),game):MisijaMap($("mapVp"),game);mapGameId=game.id;
     $('mapVp').append(tools,leg);}
   const vis=new Set((st&&st.visits||[]).map(v=>v[0]));
   mapView.setVisited(vis);
@@ -1150,7 +1154,7 @@ function closeJoin(){
 }
 $('join').onclick=async()=>{
   if(!$('joinView').classList.contains('hidden')){closeJoin();return}
-  const sid=++joinSession;
+  Transfer.stop();const sid=++joinSession;
   $('joinView').classList.remove('hidden');
   $('join').textContent='APTURĒT KAMERU';
   $('joinInfo').textContent='Pavērs kameru pret vadītāja starta kodu.';
@@ -1160,7 +1164,7 @@ $('join').onclick=async()=>{
       try{
         if(raw.startsWith("MQ1.")){Transfer.scan(raw);return}
         const u=new URL(raw);
-        if(u.origin===location.origin&&u.pathname===new URL('index.html',location.href).pathname&&/^#(?:g|file|live)=[A-Za-z0-9_-]+$/.test(u.hash)){
+        if(u.origin===location.origin&&u.pathname===new URL('index.html',location.href).pathname&&/^#(?:g|file|live|send)=[A-Za-z0-9_-]+$/.test(u.hash)){
           closeJoin();
           if(location.hash===u.hash)location.reload();else location.hash=u.hash;
           return;
@@ -1195,7 +1199,7 @@ async function offlineCheck(){
     const ctl=!!navigator.serviceWorker.controller;
     if(n>=total&&ctl){
       offlineReady=true;
-      setLoad(1,'✓ GATAVS DARBAM BEZ INTERNETA','Visi '+total+' faili saglabāti telefonā, arī karte. Tagad internets vairs nav vajadzīgs.','ok');
+      setLoad(1,'✓ GATAVS DARBAM BEZ INTERNETA',game?.map==="osm"?"Spēle saglabāta. OpenStreetMap fonam vajag internetu.":"Spēle saglabāta telefonā. Vari spēlēt bez interneta.",'ok');
       return;
     }
     if(n===lastN)stuck++;else{stuck=0;lastN=n}
