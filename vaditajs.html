@@ -77,7 +77,7 @@ video{width:100%;max-width:480px;border-radius:14px;background:#000;aspect-ratio
 <link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="panel.css"><link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="osm.css"></head>
 <body>
 <div class="wrap">
-  <header><img src="misija.svg" alt=""><div class="t"><strong>MISIJA</strong><small>VADĪTĀJA PANELIS</small></div><span id="summary"></span><a href="index.html">← Sākums</a></header>
+  <header><img src="misija.svg" alt=""><div class="t"><strong>MISIJA</strong><small>VADĪTĀJA PANELIS</small></div><span id="summary"></span><a class="brandLink" href="https://cadet.lv/" target="_blank" rel="noopener"><img src="cadet-lv-w.png" alt="CADET.LV" style="height:20px;width:auto;vertical-align:middle"></a><a href="index.html">← Sākums</a></header>
   <nav><button data-tab="tGame"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16M9 2v6m6 1v6M8 16v6"/></svg>Misija</button><button data-tab="tPrint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6Z"/></svg>KP druka</button><button data-tab="tStart"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 21h2"/></svg>Starts</button><button data-tab="tEvents"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M14 2 4 14h7l-1 8 10-13h-7Z"/></svg>Notikumi</button><button data-tab="tRes"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-6h4v6zM10 20V4h4v16zM16 20V9h4v11z"/></svg>Rezultāti</button></nav>
   <section id="tEvents" class="hidden"><div class="card" id="events">
    <h2>Notikums spēles laikā</h2>
@@ -190,8 +190,8 @@ video{width:100%;max-width:480px;border-radius:14px;background:#000;aspect-ratio
       </div>
       <div id="storyStatus" class="small ok" role="status"></div>
       <p class="mut small">Paraugs aizpilda ievadu, četras ziņas un trīs noslēgumus. Ziņas tiek piesaistītas pirmajiem pieciem KP. Ja KP ir mazāk, spēle sadala ziņas starp tiem. Vari mainīt tekstus un atzīmēt citus KP.</p>
-      <label>Ievads dalībniekiem pirms starta<textarea id="storyBrief" placeholder="Kāds ir komandas uzdevums?"></textarea></label>
-      <p class="mut small">Šis ir tas pats teksts, ko vari rediģēt sadaļā “Iestatījumi” pie norādēm dalībniekiem.</p>
+      <label>Stāsta ievads pirms starta<textarea id="storyBrief" placeholder="Kāds ir komandas uzdevums?"></textarea></label>
+      <p class="mut small">Norādes no sadaļas “Iestatījumi” dalībnieki redz atsevišķi. Tās saglabājas arī pēc stāsta noņemšanas.</p>
       <div id="factTable"></div>
       <div class="bar"><button class="btn sec" id="addFact">+ Pievienot ziņu</button></div>
       <div id="storyEnd" hidden>
@@ -220,7 +220,7 @@ video{width:100%;max-width:480px;border-radius:14px;background:#000;aspect-ratio
   </section>
 </div>
 
-<footer style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;font:600 16px 'Saira Condensed',sans-serif;color:#afc3ae;padding:18px 0"><span>Izstrādātājs · <a style="color:inherit" href="https://cadet.lv/">CADET.LV</a></span><a style="color:inherit" href="par.html">Par rīku</a><a style="color:inherit" href="par.html#privatums">Privātuma politika</a><a style="color:inherit" href="mailto:cadet.lv@gmail.com">cadet.lv@gmail.com</a></footer><div id="printArea"></div>
+<footer style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;font:600 16px 'Saira Condensed',sans-serif;color:#afc3ae;padding:18px 0"><span>Izstrādātājs · <a href="https://cadet.lv/" target="_blank" rel="noopener"><img src="cadet-lv-w.png" alt="CADET.LV" style="height:20px;width:auto;vertical-align:middle"></a></span><a style="color:inherit" href="par.html">Par rīku</a><a style="color:inherit" href="par.html#privatums">Privātuma politika</a><a style="color:inherit" href="mailto:cadet.lv@gmail.com">cadet.lv@gmail.com</a></footer><div id="printArea"></div>
 
 <script src="jsqr.js"></script>
 <script src="qrcode.js"></script>
@@ -466,7 +466,7 @@ async function renderStart(){
 $('copyStart').onclick=async()=>{try{await navigator.clipboard.writeText(startUrl);$('copyStart').textContent='✓ Nokopēts'}catch(e){prompt('Nokopē saiti:',startUrl)}setTimeout(()=>$('copyStart').textContent='Kopēt saiti',1500)};
 $('printStart').onclick=()=>{
   if(!$('startQr').querySelector('svg')){alert('Šai saitei QR kodu izveidot nevar, jo tā ir par garu. Sūti saiti.');return}
-  $('printArea').innerHTML=`<div class="pstart"><div style="font:900 28pt Arial">${M.esc(game.title)}</div><div style="font:14pt Arial">Noskenē pirms starta ${startUrl.includes("#file=")?"un skenē QR secību vai atver spēles failu":""}</div><div class="pq">${M.qrSvg(startUrl,'L')}</div><div style="font:12pt Arial">${game.min} min · ${game.kp.length} kontrolpunkti · CADET.LV</div></div>`;
+  $('printArea').innerHTML=`<div class="pstart"><div style="font:900 28pt Arial">${M.esc(game.title)}</div><div style="font:14pt Arial">Noskenē pirms starta ${startUrl.includes("#file=")?"un skenē QR secību vai atver spēles failu":""}</div><div class="pq">${M.qrSvg(startUrl,'L')}</div><div style="font:12pt Arial">${game.min} min · ${game.kp.length} kontrolpunkti · <img src="cadet-lv-w.png" alt="CADET.LV" style="filter:brightness(0);height:1em;width:auto;vertical-align:middle"></div></div>`;
   window.print();
 };
 
@@ -478,7 +478,7 @@ function renderKpCodes(){
     <td class="small mut" style="word-break:break-all">${M.esc(kpUrl(k))}</td></tr>`}).join('');
 }
 $('printKp').onclick=()=>{
-  const cards=game.kp.map(k=>`<div class="pcard"><div class="kp">KP-${M.esc(k.id)}</div><div class="pts">${k.p} ${k.p===1?'punkts':'punkti'}</div><div class="pq">${M.qrSvg(kpUrl(k),'M')}</div><div class="cd">Kods: ${M.kpCode(game.key,k.id)}</div><div class="ft">${M.esc(game.title)} · CADET.LV</div></div>`);
+  const cards=game.kp.map(k=>`<div class="pcard"><div class="kp">KP-${M.esc(k.id)}</div><div class="pts">${k.p} ${k.p===1?'punkts':'punkti'}</div><div class="pq">${M.qrSvg(kpUrl(k),'M')}</div><div class="cd">Kods: ${M.kpCode(game.key,k.id)}</div><div class="ft">${M.esc(game.title)} · <img src="cadet-lv-w.png" alt="CADET.LV" style="filter:brightness(0);height:1em;width:auto;vertical-align:middle"></div></div>`);
   let html='';for(let i=0;i<cards.length;i+=6)html+=`<div class="sheet">${cards.slice(i,i+6).join('')}</div>`;
   $('printArea').innerHTML=html; window.print();
 };
@@ -493,17 +493,16 @@ function storyLabels(){
     node.textContent=missing?'Noņem nezināmos ziņu ID.':ids.map(id=>game.facts.find(f=>f.id===id)?.t||id).join(', ')||'—'
   })
 }
-$('storyBrief').oninput=()=>$('gBrief').value=$('storyBrief').value;
 $('removeStory').onclick=()=>{
   const status=$('storyStatus');
-  if(!$('gBrief').value.trim()&&!game.facts.length&&!game.kp.some(k=>k.f?.length)&&
+  if(!$('storyBrief').value.trim()&&!game.facts.length&&!game.kp.some(k=>k.f?.length)&&
      !['eFull','ePart','eFail'].some(id=>$(id).value.trim())){
     status.textContent='Šai distancei nav stāsta.';
     return
   }
-  if(!confirm('Noņemt šīs distances stāstu? Tiks dzēsts ievads (arī norādes sadaļā “Iestatījumi”), visas stāsta ziņas, to piesaiste KP un finiša teksti.\n\nKarte, kontrolpunkti, uzdevumi un jautājumi paliks.'))return;
+  if(!confirm('Noņemt šīs distances stāstu? Tiks dzēsts stāsta ievads, visas stāsta ziņas, to piesaiste KP un finiša teksti.\n\nNorādes dalībniekiem, karte, kontrolpunkti, uzdevumi un jautājumi paliks.'))return;
   readGameForm();
-  game.brief='';
+  game.storyIntro='';
   game.facts=[];
   game.end={full:'',part:'',fail:''};
   for(const k of game.kp)if(k.f)k.f=[];
@@ -515,9 +514,9 @@ $('expedition').onclick=()=>{
   readGameForm();
   const count=game.kp.length;
   if(!count)return alert('Vispirms pievieno kontrolpunktu solī “Karte un KP”.');
-  if((game.brief||game.facts.length||Object.values(game.end).some(Boolean)||game.kp.some(k=>k.f?.length))&&
-     !confirm('Aizstāt norādes dalībniekiem, stāsta ziņas, to piesaisti KP un finiša tekstus ar paraugu “Pazudusī ekspedīcija”? Karte, kontrolpunkti un uzdevumi paliks nemainīti.'))return;
-  game.brief='Pazudusī ekspedīcija. Pētnieki devās mežā un vairs neatbild uz zvaniem. Atrodiet četras norādes, lai noskaidrotu, kur un kad viņus satikt, pa kuru ceļu doties un kā pazīt nometni.';
+  if((game.storyIntro||game.facts.length||Object.values(game.end).some(Boolean)||game.kp.some(k=>k.f?.length))&&
+     !confirm('Aizstāt stāsta ievadu, ziņas, to piesaisti KP un finiša tekstus ar paraugu “Pazudusī ekspedīcija”? Karte, kontrolpunkti un uzdevumi paliks nemainīti.'))return;
+  game.storyIntro=window.EXPEDITION_INTRO;
   game.facts=[
     {id:'vieta',t:'Atrašanās vieta',x:'Ekspedīcija apmetusies pie ezera.'},
     {id:'laiks',t:'Laiks',x:'Tikšanās paredzēta plkst. 16.00.'},
@@ -538,7 +537,7 @@ $('expedition').onclick=()=>{
 };
 function renderStory(){
   $('storyStatus').textContent='';
-  $('storyBrief').value=$('gBrief').value;
+  $('storyBrief').value=game.storyIntro||'';
   const n=game.facts.length,half=Math.ceil(n/2);
   $('factTable').innerHTML=game.facts.map((f,i)=>`<section class="storyRow">
     <div class="storyLine"><strong>Ziņa ${i+1}</strong><button type="button" class="btn bad" onclick="delFact(${i})">Dzēst ziņu</button></div>
@@ -565,6 +564,7 @@ $('factTable').onchange=e=>{
   row.querySelector('small').hidden=!!row.querySelector('input:checked')
 };
 function renderGameForm(){
+  splitBrief(game);
   game.facts=game.facts||[];game.end=game.end||{full:'',part:'',fail:''};
   $("course").value=game.course||"free";
   $('gTitle').value=game.title;$('gBrief').value=game.brief;$('gMin').value=game.min;$('gPen').value=game.pen;$('gDq').value=game.dq;$('gBonus').value=game.bonus||0;$('gPhone').value=game.phone||'';$('gCheck').value=game.check||'qr';$('gAbil').value=game.abil?'1':'0';$('gUses').value=game.uses||3;$('gRadius').value=game.radius||30;
@@ -577,7 +577,7 @@ function renderGameForm(){
 }
 function readGameForm(){
   game.course=$("course").value;
-  game.title=$('gTitle').value.trim()||'Misija';game.brief=$('gBrief').value.trim();
+  game.title=$('gTitle').value.trim()||'Misija';game.brief=$('gBrief').value.trim();game.storyIntro=$('storyBrief').value.trim();
   game.min=Math.max(1,+$('gMin').value||60);game.pen=Math.max(0,+$('gPen').value||0);game.dq=Math.max(0,+$('gDq').value||0);
   game.bonus=Math.max(0,+$('gBonus').value||0);game.phone=M.phone($('gPhone').value);game.check=$('gCheck').value;game.abil=$('gAbil').value==='1';game.uses=Math.min(9,Math.max(1,+$('gUses').value||3));game.radius=Math.min(200,Math.max(5,+$('gRadius').value||30));
   game.end={full:$('eFull').value.trim(),part:$('ePart').value.trim(),fail:$('eFail').value.trim()};

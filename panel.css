@@ -337,3 +337,5 @@ html.mapExpanded,html.mapExpanded body{overflow:hidden;overscroll-behavior:none}
 #storyEnd b{color:var(--good)}
 #storyEnd textarea,.storyRow textarea{width:100%;display:block}
 #storyEnd textarea::placeholder,.storyRow :is(input,textarea)::placeholder{color:#a1b0a4;opacity:1}
+
+@media(max-width:850px){header .brandLink{display:none}}

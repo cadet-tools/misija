@@ -145,11 +145,13 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
  .wrap>.bar>span:last-child{flex:none}
  @media(max-width:490px){.wrap>.bar{letter-spacing:.3px}.wrap>.bar .by{display:none}.wrap>.bar>span:last-child{gap:6px!important}}
  @media(max-width:360px){.wrap>.bar,#muteBtn{font-size:10px!important;letter-spacing:0!important}}
+#storyBlock,#notesBlock{margin-top:16px}
+#storyText,#briefText{margin:5px 0 0;font-size:16px;color:#d6dfd2;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="osm.css"></head>
 <body>
 <div class="wrap">
-  <div class="bar"><span><span class="dot"></span><span class="by">CADET.LV // </span><span id="gameTitle">MISIJA</span></span><span style="display:flex;align-items:center;gap:10px"><span id="net"></span><button id="muteBtn" data-sfx="none" aria-label="Skaņa" style="background:none;border:1px solid var(--line2);color:var(--mut);font:400 11px 'JetBrains Mono',monospace;letter-spacing:1px;padding:5px 8px;cursor:pointer"></button></span></div>
+  <div class="bar"><span><span class="dot"></span><span class="by"><img src="cadet-lv-w.png" alt="CADET.LV" style="height:16px;width:auto;vertical-align:middle"> // </span><span id="gameTitle">MISIJA</span></span><span style="display:flex;align-items:center;gap:10px"><span id="net"></span><button id="muteBtn" data-sfx="none" aria-label="Skaņa" style="background:none;border:1px solid var(--line2);color:var(--mut);font:400 11px 'JetBrains Mono',monospace;letter-spacing:1px;padding:5px 8px;cursor:pointer"></button></span></div>
 
   <section id="home" class="hidden" style="display:grid;gap:14px;padding-top:5vh">
     <div class="panel corner">
@@ -169,7 +171,7 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
       <p>Distancē atzīmējies kontrolpunktos ar QR vai GPS atbilstoši spēles noteikumiem. Finišā parādi savu rezultāta QR vadītājam.</p>
       <p>Jaunu distanci vadītājs veido OpenStreetMap kartē. Vadītājs var arī pievienot karti no publiskas saites vai izveidot distanci ar QR kodiem bez kartes. Ja spēlē ar karti, pirms došanās trasē atver to telefonā un pārbaudi, vai tā pieejama bezsaistē.</p>
       <a href="#demo" style="color:var(--g)">Apskatīt paraugspēli →</a>
-    </details><footer style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;font:600 16px 'Saira Condensed',sans-serif;color:#afc3ae;padding:18px 0"><span>Izstrādātājs · <a style="color:inherit" href="https://cadet.lv/">CADET.LV</a></span><a style="color:inherit" href="par.html">Par rīku</a><a style="color:inherit" href="par.html#privatums">Privātuma politika</a><a style="color:inherit" href="mailto:cadet.lv@gmail.com">cadet.lv@gmail.com</a></footer>
+    </details><footer style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;font:600 16px 'Saira Condensed',sans-serif;color:#afc3ae;padding:18px 0"><span>Izstrādātājs · <a href="https://cadet.lv/" target="_blank" rel="noopener"><img src="cadet-lv-w.png" alt="CADET.LV" style="height:20px;width:auto;vertical-align:middle"></a></span><a style="color:inherit" href="par.html">Par rīku</a><a style="color:inherit" href="par.html#privatums">Privātuma politika</a><a style="color:inherit" href="mailto:cadet.lv@gmail.com">cadet.lv@gmail.com</a></footer>
   </section>
   <!-- 1. INSTRUKTĀŽA -->
   <section id="vBrief" class="hidden" style="display:flex;flex-direction:column;gap:12px">
@@ -177,7 +179,8 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
     <div class="panel corner">
       <div class="mono" style="display:flex;justify-content:space-between;font-size:11px;color:var(--amber);letter-spacing:2px"><span>MISIJA</span><span>INSTRUKTĀŽA</span></div>
       <div class="st" id="briefTitle" style="font-size:42px;line-height:1;margin:12px 0 6px;color:#F2F6EF"></div>
-      <p id="briefText" style="margin:8px 0 0;font-size:16px;color:#D6DFD2"></p>
+      <div id="storyBlock" hidden><h3 class="lbl">Stāsta ievads</h3><p id="storyText"></p></div>
+      <div id="notesBlock"><h3 class="lbl">Norādes dalībniekiem</h3><p id="briefText"></p></div>
     </div>
     <div class="tiles">
       <div class="tile"><b id="tLaiks">3:00</b><span>LAIKS</span></div>
@@ -313,7 +316,7 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
       <div class="st" style="font-size:20px">PARĀDI REZULTĀTU VADĪTĀJAM</div>
       <div class="mut small" style="margin:4px 0 10px">Parādi šo kodu vadītājam. Nedzēs pārlūka datus, kamēr tas nav noskenēts.</div>
       <div class="qrbox" id="resultQr"></div><button class="btn" id="copyResult">Kopēt rezultāta kodu</button>
-      <div class="mono small mut" id="dWho" style="margin-top:8px"></div>
+      <div class="mono small mut" id="dWho" style="margin:8px 0 14px"></div><a href="https://cadet.lv/" target="_blank" rel="noopener"><img src="cadet-lv-w.png" alt="CADET.LV" style="height:20px;width:auto;vertical-align:middle"></a>
     </div>
     <details class="panel" style="padding:10px 12px"><summary class="lbl" style="font-size:13px">▸ Tavas ziņas</summary><div id="dIntel"></div></details>
     <a class="call callBtn" href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg><span>ZVANĪT VADĪTĀJAM <b class="callNum"></b></span></a>
@@ -588,6 +591,10 @@ function render(){
   if(!st||!st.start){
     show('vBrief');
     $('briefTitle').textContent=game.title.toUpperCase();
+    splitBrief(game);
+    $('storyText').textContent=game.storyIntro;
+    $('storyBlock').hidden=!game.storyIntro;
+    $('notesBlock').hidden=!!game.storyIntro&&!game.brief;
     $('briefText').textContent=game.brief||'Atrodi kontrolpunktus un sasniedz finišu laikā.';
     $('tLaiks').textContent=game.min>=60?(Math.floor(game.min/60)+':'+String(game.min%60).padStart(2,'0')):game.min+' min';
     $('tKp').textContent=game.kp.length; $('tMax').textContent=M.maxPoints(game);
