@@ -57,27 +57,26 @@ const FullMap=(()=>{
    if(cal&&$("alignment").hidden){
      Alignment.mount();if($("alignment").hidden)return
    }
-   remember();restore();
+   Alignment.cancel();remember();restore();
    desk.classList.toggle("aligning",cal);
    $("deskPoints").setAttribute("aria-pressed",!cal);
    $("deskAlign").setAttribute("aria-pressed",cal);
    $("deskAlign").hidden=game.map==="osm";
    if(cal){
-     move(view,$("calMap"));
-     move(bar,$("dragModes"),$("calAlpha").parentElement,$("calSave"));
-     move(panel,$("calSearch").closest(".workrow"),$("calOverview"),$("calFit"));
-     move(view,$("calMsg"))
+     move(view,$("calMap"),$("calImage"),$("calMsg"));
+     move(bar,$("calActions"));
+     move(panel,$("calTools"))
    }else{
      move(view,game.map==="osm"?$("osmMap"):$("surface"));
      move(bar,$("pinTools"),$("toggleRefs"));
      move(panel,$("osmTools"),$("pick").closest(".workrow"),$("position"),$("legendForm"),$("calibration"),$("quality"),$("quality").nextElementSibling,$("courseList"))
    }
    for(const el of origin)el.inert=!desk.contains(el);
-   panel.scrollTop=0;resize()
+   if(cal)tools(innerWidth>850);panel.scrollTop=0;resize()
  }
  function close(){
    if(desk.hidden)return;
-   remember();restore();
+   Alignment.cancel();remember();restore();
    if(document.fullscreenElement===desk)document.exitFullscreen().catch(()=>{});
    native=false;desk.hidden=true;
    document.documentElement.classList.remove("mapExpanded");
@@ -95,7 +94,7 @@ const FullMap=(()=>{
    }
    document.documentElement.classList.add("mapExpanded");
    desk.hidden=false;mode(cal);
-   tools(false);desk.focus({preventScroll:true});
+   tools(cal&&innerWidth>850);desk.focus({preventScroll:true});
    if(document.fullscreenEnabled&&desk.requestFullscreen){
      desk.requestFullscreen().catch(()=>{/* Fixed viewport remains available on mobile. */})
    }
@@ -106,7 +105,7 @@ const FullMap=(()=>{
  $("deskAlign").onclick=()=>mode(true);
  $("deskTools").onclick=()=>tools(panel.hidden);
  $("deskExit").onclick=close;
- for(const id of ["calOverview","calFit","calGo","calMe","goCoord","locate","fitPoints","addRef"]){
+ for(const id of ["calOverview","addPairBtn","calGo","calMe","goCoord","locate","fitPoints","addRef"]){
    $(id).addEventListener("click",()=>{
      if(!desk.hidden&&matchMedia("(max-width:850px)").matches)tools(false)
    })
@@ -119,5 +118,5 @@ const FullMap=(()=>{
    if(!desk.hidden&&e.key==="Escape"){e.preventDefault();close()}
  });
  new ResizeObserver(()=>{if(!desk.hidden)resize()}).observe(view);
- return {close}
+ return {close,tools}
 })();

@@ -221,14 +221,21 @@
     const geo = game.geo; if (!geo || geo.length < 3) return null;
     if(geo.some(p=>!Array.isArray(p)||p.length!==4||!p.every(Number.isFinite)||Math.abs(p[2])>90||Math.abs(p[3])>180))return null;
     const A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], bl = [0, 0, 0], bg = [0, 0, 0];
-    for (const [px, py, lat, lng] of geo) {
+    // VK2 fits image pixels to the Web Mercator plane. Keep older courses in their original projection.
+    const merc=game.geoProjection==="3857",rad=Math.PI/180;
+    for (const [px, py, latitude, lng] of geo) {
+      if(merc&&Math.abs(latitude)>85.05112878)return null;
+      const lat=merc?Math.asinh(Math.tan(latitude*rad))/rad:latitude;
       const v = [px / 1000, py / 1000, 1];
       for (let i = 0; i < 3; i++) { for (let j = 0; j < 3; j++) A[i][j] += v[i] * v[j]; bl[i] += v[i] * lat; bg[i] += v[i] * lng; }
     }
     const a = solve3(A, bl), b = solve3(A, bg);
     const det=a[0]*b[1]-a[1]*b[0], scale=Math.hypot(a[0],a[1])*Math.hypot(b[0],b[1]);
     if(!Number.isFinite(det)||Math.abs(det)<1e-14||Math.abs(det)<scale*0.02)return null;
-    return (px, py) => [a[0] * px / 1000 + a[1] * py / 1000 + a[2], b[0] * px / 1000 + b[1] * py / 1000 + b[2]];
+    return (px,py)=>{
+      const y=a[0]*px/1000+a[1]*py/1000+a[2];
+      return [merc?Math.atan(Math.sinh(y*rad))/rad:y,b[0]*px/1000+b[1]*py/1000+b[2]]
+    };
   };
   M.kpLatLng = (game, k) => {
     if (k.lat != null && k.lng != null) return [k.lat, k.lng];

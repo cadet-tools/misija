@@ -77,7 +77,6 @@ input::file-selector-button{color:var(--good);background:#1a3221;border:none;pad
 #calMove{width:auto;vertical-align:middle}
 #calAlpha{accent-color:var(--good)}
 #calMap .sheetImage{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none!important;touch-action:none;user-select:none;cursor:move}
-.calPin{display:grid;place-items:center;background:#ffb547;color:#121c13;font:bold 16px system-ui;border-radius:50%;border:2px solid #101510;box-shadow:0 1px 5px #0006}
 #surface #plane{touch-action:none}
 #surface #baseMap{cursor:grab}
 #surface #baseMap:active{cursor:grabbing}
@@ -92,7 +91,6 @@ input::file-selector-button{color:var(--good);background:#1a3221;border:none;pad
 #hosting input{margin-bottom:10px}
 #courseList .btn:first-child{min-width:0;overflow-wrap:anywhere}
 #terrain #pinTools{display:flex;flex-wrap:wrap}
-#calMap .leaflet-marker-icon.calPin{cursor:grab}
 .optional>summary,#questions summary{color:var(--good);cursor:pointer;font-size:18px}
 .optional[open]>summary{margin-bottom:16px}
 #terrain .mapModes,#terrain #pinTools,#osmTools,#osmTools>.bar,#terrain .verification{display:grid;gap:8px;align-items:end;grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -143,8 +141,6 @@ input::file-selector-button{color:var(--good);background:#1a3221;border:none;pad
 #pointReview>details{margin-top:12px}
 #pointReview .btn{max-width:100%}
 #terrain #toggleRefs{margin:0 0 6px}
-#dragModes{margin:10px 0}
-#dragModes button{flex:1;padding:8px 6px}
 #linkStatus{color:var(--acc)}
 #terrain .mapModes{align-items:stretch;grid-template-columns:repeat(4,minmax(0,1fr))}
 #mapGuide{width:min(490px,92vw);max-height:85dvh;padding:20px;margin:auto;color:#f1fff0;background:#101d15;border:1px solid #416545;border-radius:10px}
@@ -159,10 +155,7 @@ input::file-selector-button{color:var(--good);background:#1a3221;border:none;pad
 @media(max-width:760px){
  #terrain .mapModes{grid-template-columns:1fr 1fr;grid-auto-rows:1fr}
 }
-#calMap .calPin[hidden]{display:none!important}
 @media(max-width:640px){
- #terrain #dragModes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
- #calPins{grid-column:span 2}
  #linkForm .workrow>label{flex-basis:100%}
 }
 .mapFrame{position:relative;isolation:isolate}
@@ -186,7 +179,7 @@ input::file-selector-button{color:var(--good);background:#1a3221;border:none;pad
 #deskPanel #courseList small{margin-top:3px;font-size:12px}
 html.mapExpanded,html.mapExpanded body{overflow:hidden;overscroll-behavior:none}
 #mapDesk{display:grid;position:fixed;inset:0;z-index:10000;width:100%;height:100vh;height:100dvh;background:#0d170f;color:var(--txt);padding:max(7px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:6px;outline:0;box-sizing:border-box}
-#deskHead,#deskBar,#mapDesk #dragModes,#mapDesk #pinTools{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin:0}
+#deskHead,#deskBar,#mapDesk #pinTools{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin:0}
 #deskHead{grid-column:1/-1}
 #mapDesk #deskTools{margin-left:auto}
 #mapDesk button.btn{padding:7px 13px;font-size:16px;min-height:40px;margin:0;white-space:nowrap}
@@ -217,15 +210,13 @@ html.mapExpanded,html.mapExpanded body{overflow:hidden;overscroll-behavior:none}
  #mapDesk.withPanel{grid-template-columns:minmax(0,1fr)}
  #deskPanel{position:absolute;right:0;top:58px;width:min(330px,100%);max-height:calc(100% - 58px);z-index:1000;border:1px solid #536e54;box-shadow:-5px 0 18px #0007;grid-row:3;grid-column:1}
  #mapDesk button.btn{font-size:15px;padding:5px 8px;min-height:38px}
- #mapDesk #dragModes button{flex:auto}
  #deskBar>label{font-size:0;gap:0}
 }
 @media(max-width:650px){
  #mapDesk{gap:4px;padding-inline:5px}
- #deskHead,#deskBar,#mapDesk #dragModes,#mapDesk #pinTools{gap:4px}
+ #deskHead,#deskBar,#mapDesk #pinTools{gap:4px}
  #mapDesk button.btn{font-size:14px;padding:4px 6px}
  #mapDesk #deskBar{flex-wrap:wrap}
- #mapDesk #dragModes{flex-basis:100%}
  #mapDesk #pinTools{flex:1}
  #mapDesk #pinTools .btn{flex:1}
  #mapDesk #pinTools :is(#minus,#plus){flex:0 0 32px}
@@ -236,11 +227,51 @@ html.mapExpanded,html.mapExpanded body{overflow:hidden;overscroll-behavior:none}
 #deskPanel #calOverview,#deskPanel #calFit{width:100%;margin-bottom:8px}
 #deskPanel #calibration{margin-top:10px}
 @media(max-width:350px){
- #mapDesk #dragModes .btn{font-size:13px;padding:4px 2px;white-space:normal;line-height:1.1}
  #deskBar>label{font-size:0;gap:0}
 }
 
 @media(max-width:370px){
  #terrain #osmTools :is(#locate,#fitPoints) svg{display:none}
  #terrain #osmTools :is(#locate,#fitPoints){padding-inline:3px}
+}
+
+/* Paired image and basemap calibration */
+#calWorkspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,31%);gap:10px}
+#calStage{height:clamp(400px,65vh,790px);overflow:hidden;border-radius:8px}
+#calStage :is(#calMap,#calImage),#deskView #calImage{height:100%;width:100%;isolation:isolate;position:relative}
+#calImage{background:#242d28}
+#calImage .leaflet-image-layer{max-width:none!important}
+#calImage,#calMap.picking{cursor:crosshair}
+#calMap .sheetImage{height:auto;max-height:none;pointer-events:none}
+#calMap .calPin,#calImage .calPin,.calKP{display:grid;place-items:center;pointer-events:none;border-radius:50%;font:bold 13px Arial;color:#101610;background:#ffbc44;border:2px solid #111;box-shadow:0 0 0 2px #fff}
+.calKP{background:#691f66;color:white}
+#calActions,.calSwitch{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}
+#calActions{margin:0 0 10px}
+#calActions .btn,.calSwitch .btn{flex:auto}
+#calTools{display:grid;min-width:0;gap:10px;align-content:start}
+#calWorkspace #calTools{max-height:clamp(400px,65vh,790px);overflow:auto;padding-right:5px}
+#calTools .workrow{display:grid;grid-template-columns:1fr 1fr;margin:0;gap:6px}
+#calTools .workrow label{grid-column:1/-1}
+#calTools :is(label,.btn,input,select,details,summary){min-width:0;max-width:100%;overflow-wrap:anywhere}
+#calTools input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--good);margin:0}
+#calTools .calSwitch label{display:flex;align-items:center;gap:5px;margin:0}
+#calTools .calSwitch{justify-content:space-between}
+#calTools .btn{font-size:15px;min-height:38px;padding:5px 9px;margin:0}
+#calTools summary{color:var(--good);cursor:pointer;padding:7px 0}
+#calTools #calAlpha{height:30px;min-height:0;margin:0;padding:0;width:100%}
+#calStats{font-size:17px;color:#ffca74;line-height:1.3}
+#calStats[data-level=good]{color:var(--good)}
+#calStats[data-level=bad]{color:#ff998b}
+.pair39{display:grid;grid-template-columns:minmax(0,1fr) auto 38px;gap:5px;margin-bottom:6px}
+.pair39 small{display:block;color:#b8cdbb;font:12px system-ui}
+#calTools .pair39 button:first-child{text-align:left}
+#calStage #calMsg,#deskView #calMsg:not(:empty){position:absolute;bottom:24px;left:50%;transform:translateX(-50%);padding:7px 10px;color:#defede;background:#08170df2;pointer-events:none;z-index:500;margin:0;width:max-content;max-width:90%;font-size:16px;border-radius:6px;text-align:center}
+#deskBar #calActions{margin:0;flex:1}
+#mapDesk #calTools .workrow{display:grid}
+@media(max-width:850px){
+ #calWorkspace{display:block}
+ #calWorkspace #calTools{max-height:none;margin-top:12px}
+ #calStage{height:56dvh;min-height:290px}
+ #calActions .btn,#mapDesk #calActions .btn{padding:5px;font-size:14px;min-height:40px}
+ #calTools .btn{min-height:42px}
 }

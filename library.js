@@ -37,7 +37,7 @@ const Vault=(()=>{
    const out=$("routeName");
    if(!out)return;
    checkRecovery();out.textContent=game.title;
-   $("routeMeta").textContent=mapName(game)+" · "+game.kp.length+" KP · "+game.id.slice(-5).toUpperCase()+" · v38";
+   $("routeMeta").textContent=mapName(game)+" · "+game.kp.length+" KP · "+game.id.slice(-5).toUpperCase()+" · v39";
    $("repeatRoute").hidden=!game.kp.length;
  }
  function mapName(g){return g.mapLink?"Karte no saites":g.map==="osm"?"OpenStreetMap":g.map==="lof-map.jpg"?"Parauga karte":g.map?"Saglabāta karte":"Bez kartes"}
@@ -76,7 +76,7 @@ const Vault=(()=>{
  async function startOnMap(g){
    const next=freshGame();
    next.map=g.map;if(g.mapLink)next.mapLink=structuredClone(g.mapLink);if(g.map==="lof-map.jpg")next.customCourse=true;
-   next.geo=structuredClone(g.geo||[]);next.check=g.check||"qr";next.radius=g.radius||30;
+   next.geo=structuredClone(g.geo||[]);if(g.geoProjection)next.geoProjection=g.geoProjection;next.check=g.check||"qr";next.radius=g.radius||30;
    next.title=g.title+" · jauna distance";
    if(g.map==="osm")next.mapView=Editor.view(g);
    await activate(next);$("gTitle").select()
@@ -97,7 +97,7 @@ const Vault=(()=>{
    if((used&&!await archive())||game!==source)return;
    const next=used?freshGame():structuredClone(game);
    if(link)next.mapLink=link;else delete next.mapLink;
-   next.map=map;next.geo=[];next.sf=null;next.finishPoint=null;delete next.mapView;
+   next.map=map;next.geo=[];delete next.geoProjection;next.sf=null;next.finishPoint=null;delete next.mapView;
    next.check=map==="osm"?"gps":"qr";
    await activate(next,1);return true
  }

@@ -1,90 +1,244 @@
 "use strict";
-// Three draggable image corners define an affine overlay on the Leaflet map.
+// Two-step image / basemap control points, adapted from VK2 admin.
 const Alignment=(()=>{
- let map,pins=[],overlay,source,version,drag;
  const el=id=>document.getElementById(id);
+ let map,paper,photo,overlay,base,points,marks,version,width,height,phase=0,pixel,editing=-1;
+ let history=[],stamp="",imageReady=false,clickTimer,wms,service="";
+ const geo=()=>game.geo||[];
+ const fit=()=>M.pxToLatLng(game);
+ const modelState=()=>JSON.stringify([geo(),game.geoProjection,game.kp.map(k=>[k.x,k.y,k.id]),game.sf,game.finishPoint]);
+ const imageBounds=()=>[[-height,0],[0,width]];
+ function corners(fn){return [[0,0],[width,0],[0,height],[width,height]].map(p=>fn(...p))}
  function paint(){
-   if(!overlay||pins.length!==3)return;
-   const [a,b,c]=pins.map(p=>map.latLngToLayerPoint(p.getLatLng()));
-   const w=source.naturalWidth,h=source.naturalHeight;
-   overlay.style.transform="matrix("+[(b.x-a.x)/w,(b.y-a.y)/w,(c.x-a.x)/h,(c.y-a.y)/h,a.x,a.y].join(",")+")"
+   const fn=fit();
+   overlay.hidden=!fn||phase!==0||!el("overlayToggle").checked;
+   if(overlay.hidden)return;
+   const [a,b,c]=corners(fn).map(p=>map.project(p).subtract(map.getPixelOrigin()));
+   overlay.style.transform="matrix("+[(b.x-a.x)/width,(b.y-a.y)/width,(c.x-a.x)/height,(c.y-a.y)/height,a.x,a.y].join(",")+")"
  }
- let local=false,visible=true;
- function dragMode(onlyImage){
-   local=onlyImage;drag=null;if(local)el("calMsg").textContent="";
-   overlay.style.pointerEvents=local?"auto":"none";
-   el("calBoth").setAttribute("aria-pressed",!local);
-   el("calMove").setAttribute("aria-pressed",local);
-   for(const p of pins){
-     if(local&&visible)p.dragging.enable();else p.dragging.disable();
-     p.getElement().style.pointerEvents=local&&visible?"auto":"none";
-     p.getElement().hidden=!visible;
-     p.getElement().tabIndex=local&&visible?0:-1
+ function icon(label,kp=false){
+   return L.divIcon({className:kp?"calKP":"calPin",iconSize:[28,28],html:M.esc(String(label))})
+ }
+ function render(){
+   const g=geo(),fn=fit(),list=el("pairs"),stats=el("calStats");
+   stamp=modelState();list.replaceChildren();points.clearLayers();marks.clearLayers();
+   const errors=[];
+   g.forEach(([x,y,lat,lng],i)=>{
+     const name="A"+(i+1),ok=M.validCoord(lng,lat);
+     const err=fn?M.dist(...fn(x,y),lat,lng):null;
+     if(fn)errors.push(err);
+     if(el("calPins").checked&&editing!==i){
+       const marker={icon:icon(name),interactive:false,keyboard:false};
+       if(ok)L.marker([lat,lng],marker).addTo(points);
+       L.marker([-y,x],marker).addTo(marks)
+     }
+     const row=document.createElement("div");row.className="pair39";
+     const info=document.createElement("button");info.className="btn sec";
+     info.textContent=name+" · "+Math.round(x)+", "+Math.round(y)+(g.length>3&&fn?" · "+err.toFixed(1)+" m":"");
+     const detail=document.createElement("small");
+     detail.textContent=ok?lat.toFixed(6)+", "+lng.toFixed(6):"Trūkst koordinātu";
+     info.append(detail);info.disabled=!ok||!!phase;
+     info.onclick=()=>map.setView([lat,lng],Math.max(17,map.getZoom()));
+     const edit=document.createElement("button"),del=document.createElement("button");
+     edit.className="btn sec";edit.textContent="Labot";edit.setAttribute("aria-label","Labot "+name);
+     del.className="btn bad";del.textContent="×";del.setAttribute("aria-label","Dzēst "+name);
+     edit.disabled=del.disabled=!!phase;edit.onclick=()=>begin(i);
+     del.onclick=()=>apply(g.filter((_,index)=>index!==i));
+     row.append(info,edit,del);list.append(row)
+   });
+   const rms=fn?Math.sqrt(errors.reduce((n,e)=>n+e*e,0)/errors.length):null;
+   stats.dataset.level=!fn&&g.length>=3||rms>=25?"bad":fn&&g.length>3&&rms<10?"good":"warn";
+   stats.textContent=g.length<3?g.length+" / 3 · Izvēlies vismaz trīs orientierus dažādās kartes malās.":
+     !fn?"Piesaisti nevar aprēķināt. Pārbaudi koordinātas un izvēlies punktus, kas neatrodas uz vienas taisnes.":
+     g.length===3?"3 punkti · Piesaiste aprēķināta. Pārbaudei pievieno vēl 1–3 punktus.":
+     g.length+" punkti · RMS novirze "+rms.toFixed(1)+" m. "+(rms>=10?"Pārbaudi punktus ar lielāko novirzi.":"Pārbaudi arī dabā.");
+   if(fn&&!phase){
+     const add=(p,label)=>{if(p&&p.every(Number.isFinite))L.marker(fn(...p),{icon:icon(label,true),interactive:false,keyboard:false}).addTo(points)};
+     add(game.sf,"S");add(game.finishPoint,"F");
+     for(const k of game.kp) add([k.x,k.y],k.id)
    }
-   el("calPins").textContent=visible?"Paslēpt A, B, C":"Rādīt A, B, C"
+   el("addPairBtn").hidden=phase!==0;el("cancelCal").hidden=!phase;
+   el("calSave").disabled=!!phase||!fn;el("resetPairsBtn").disabled=!!phase||!g.length;
+   el("undoCal").disabled=!!phase||!history.length;
+   el("exportPairs").disabled=!!phase||!g.length;el("importPairs").disabled=!!phase;
+   el("calAlpha").disabled=el("overlayToggle").disabled=!fn||!!phase;
+   el("calMap").classList.toggle("picking",phase===2);
+   el("calMsg").textContent=phase===1?"1/2 · Atzīmē orientieri kartes attēlā":phase===2?"2/2 · Atzīmē to pašu vietu pamatkartē":g.length?stats.textContent:"Spied “+ Piesaistes punkts”";
+   paint()
  }
- function setCorners(ll){
-   pins.forEach(p=>p.remove());
-   pins=ll.map((point,i)=>L.marker(point,{icon:L.divIcon({className:"calPin",iconSize:[32,32],html:"ABC"[i]}),draggable:true,autoPan:true}).addTo(map).on("drag",paint));
-   dragMode(local);paint()
+ function snapshot(){return {geo:structuredClone(geo()),projection:game.geoProjection}}
+ function apply(rows,projection="3857",record=true){
+   const prev=snapshot();
+   readGameForm();game.geo=rows;
+   if(projection)game.geoProjection=projection;else delete game.geoProjection;
+   try{saveGameLS()}catch(e){
+     game.geo=prev.geo;game.geoProjection=prev.projection;render();return false
+   }
+   if(record){history.push(prev);if(history.length>30)history.shift()}
+   Editor.toggleRefs(false);Editor.refreshPairs();render();return true
  }
- function fit(){
-   el("calMsg").textContent="";
-   const size=map.getSize(),k=Math.min(size.x*.72/source.naturalWidth,size.y*.7/source.naturalHeight);
-   const w=source.naturalWidth*k/2,h=source.naturalHeight*k/2;
-   setCorners([[-w,-h],[w,-h],[-w,h]].map(p=>map.containerPointToLatLng(size.divideBy(2).add(p))))
+ function overview(){
+   if(phase===1){
+     paper.fitBounds(imageBounds(),{padding:[12,12],animate:false});imageReady=true;return
+   }
+   const fn=fit(),ll=fn?corners(fn):geo().filter(p=>M.validCoord(p[3],p[2])).map(p=>p.slice(2));
+   if(ll.length)map.fitBounds(ll,{padding:[38,38],maxZoom:18,animate:false})
+ }
+ function stage(n){
+   clearTimeout(clickTimer);phase=n;
+   el("calMap").hidden=n===1;el("calImage").hidden=n!==1;
+   if(!el("mapDesk").hidden&&n&&innerWidth<=850)FullMap.tools(false);
+   resizeMap();render();
+   if(n===1&&!imageReady)overview();
+   if(n&&el("mapDesk").hidden)el("calActions").scrollIntoView({block:"start"})
+ }
+ function cancel(){
+   if(!phase)return;
+   pixel=null;editing=-1;stage(0)
+ }
+ function begin(i=-1){
+   editing=i;stage(1);
+   if(i>=0){const [x,y]=geo()[i];paper.panTo([-y,x],{animate:false})}
+ }
+ function chooseImage(e){
+   if(phase!==1)return;
+   const x=e.latlng.lng,y=-e.latlng.lat;
+   if(x<0||x>width||y<0||y>height)return;
+   clearTimeout(clickTimer);
+   pixel=[+x.toFixed(2),+y.toFixed(2)];
+   L.marker(e.latlng,{icon:icon("+"),interactive:false}).addTo(marks);
+   clickTimer=setTimeout(()=>{
+     if(phase!==1)return;
+     stage(2);
+     const old=geo()[editing],fn=fit();
+     const center=old&&M.validCoord(old[3],old[2])?old.slice(2):fn?.(...pixel);
+     if(center)map.panTo(center,{animate:false})
+   },320)
+ }
+ function chooseWorld(e){
+   if(phase!==2||!pixel)return;
+   const {lat,lng}=e.latlng.wrap();
+   if(!M.validCoord(lng,lat))return;
+   const rows=geo().slice(),index=editing<0?rows.length:editing;
+   if(rows.some(([x,y,a,b],i)=>i!==index&&(Math.hypot(x-pixel[0],y-pixel[1])<.01||(a===lat&&b===lng)))){
+     el("calMsg").textContent="Šī vieta jau izmantota. Atcel un izvēlies citu orientieri.";return
+   }
+   rows[index]=[...pixel,+lat.toFixed(8),+lng.toFixed(8)];
+   cancel();if(apply(rows)&&rows.length===3&&fit())overview()
+ }
+ function init(){
+   map=TerrainMap.create(el("calMap"),true).setView([56.95,24.11],12);
+   base=map.liveTiles;
+   paper=L.map("calImage",{crs:L.CRS.Simple,minZoom:-8,maxZoom:5,zoomSnap:.25,zoomDelta:.5,attributionControl:false});
+   points=L.layerGroup().addTo(map);marks=L.layerGroup().addTo(paper);
+   overlay=new Image();overlay.className="sheetImage";overlay.draggable=false;overlay.alt="";
+   overlay.referrerPolicy="no-referrer";overlay.style.pointerEvents="none";overlay.hidden=true;
+   map.getPanes().overlayPane.append(overlay);
+   map.on("zoom viewreset moveend",paint).on("click",chooseWorld);
+   paper.on("click",chooseImage).on("dblclick zoomstart dragstart",()=>{clearTimeout(clickTimer);marks.eachLayer(m=>{if(m.options.icon.options.html==="+")marks.removeLayer(m)})});
+   el("addPairBtn").onclick=()=>begin();el("cancelCal").onclick=cancel;
+   el("calOverview").onclick=overview;
+   el("calAlpha").oninput=()=>overlay.style.opacity=el("calAlpha").value/100;el("calAlpha").oninput();
+   el("calPins").onchange=render;el("overlayToggle").onchange=paint;
+   el("resetPairsBtn").onclick=()=>{if(confirm("Notīrīt šīs distances piesaistes punktus? Kontrolpunkti paliks."))apply([])};
+   el("undoCal").onclick=()=>{const prev=history.pop();if(prev)apply(prev.geo,prev.projection||null,false)};
+   el("calSave").onclick=()=>{readGameForm();saveGameLS();el("calMsg").textContent="✓ Piesaiste saglabāta. Pārbaudi kontrolpunktus dabā."};
+   el("calGo").onclick=()=>findPlace(map,el("calSearch"));
+   el("calSearch").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();el("calGo").click()}};
+   el("calMe").onclick=()=>navigator.geolocation?.getCurrentPosition(p=>map.setView([p.coords.latitude,p.coords.longitude],16),()=>alert("Neizdevās atrast pozīciju."));
+   const satellite=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Esri World Imagery · Maxar · Earthstar Geographics"});
+   el("calBase").onchange=()=>{
+     base.remove();base=el("calBase").value==="sat"?satellite:map.liveTiles;base.addTo(map).bringToBack();
+     el("calMap").querySelector(".tileNotice").hidden=true
+   };
+   setupFiles();setupWms()
  }
  function mount(){
-   source=el("baseMap");
+   const source=el("baseMap");
    if(!source.naturalWidth)return alert("Sagaidi attēla ielādi.");
    el("alignment").hidden=false;
-   if(!map){
-     map=TerrainMap.create(el("calMap"),true);
-     map.setView([56.95,24.11],14);
-     map.on("zoom viewreset moveend",paint);
-     overlay=new Image();overlay.className="sheetImage";overlay.draggable=false;
-     map.getPanes().overlayPane.append(overlay);
-     overlay.onpointerdown=e=>{
-       if(!local||e.button!==0||!e.isPrimary)return;
-       e.preventDefault();e.stopPropagation();overlay.setPointerCapture(e.pointerId);
-       drag={x:e.clientX,y:e.clientY,points:pins.map(p=>map.latLngToLayerPoint(p.getLatLng()))}
-     };
-     overlay.onpointermove=e=>{
-       if(!local||!drag||!e.isPrimary)return;
-       pins.forEach((p,i)=>p.setLatLng(map.layerPointToLatLng(drag.points[i].add([e.clientX-drag.x,e.clientY-drag.y]))));paint()
-     };
-     overlay.onlostpointercapture=()=>drag=null;
-     L.DomEvent.disableClickPropagation(overlay);
-     el("calAlpha").oninput=()=>overlay.style.opacity=el("calAlpha").value/100;
-     el("calAlpha").oninput();
-     el("calBoth").onclick=()=>dragMode(false);
-     el("calMove").onclick=()=>dragMode(true);
-     el("calPins").onclick=()=>{visible=!visible;dragMode(local)};
-     el("calOverview").onclick=()=>{
-       const [a,b,c]=pins.map(p=>map.project(p.getLatLng()));
-       const fourth=map.unproject(b.add(c).subtract(a));
-       map.fitBounds([...pins.map(p=>p.getLatLng()),fourth],{padding:[30,30],animate:false})
-     };
-     el("calFit").onclick=fit;
-     el("calMe").onclick=()=>navigator.geolocation?.getCurrentPosition(p=>{map.setView([p.coords.latitude,p.coords.longitude],16);fit()},()=>alert("Neizdevās atrast pozīciju."));
-     el("calGo").onclick=async()=>{if(await findPlace(map,el("calSearch")))fit()};
-     el("calSave").onclick=()=>{
-       const w=source.naturalWidth,h=source.naturalHeight;
-       const coords=pins.map((p,i)=>[i===1?w:0,i===2?h:0,p.getLatLng().lat,p.getLatLng().lng]);
-       if(!M.pxToLatLng({geo:coords}))return alert("Izvieto A, B un C trīs dažādos stūros.");
-       game.geo=coords;dragMode(false);Editor.toggleRefs(false);readGameForm();renderGameForm();saveGameLS();
-       el("calMsg").textContent="✓ Kalibrācija saglabāta. Pārbaudi kontrolpunktus dabā.";
-     }
+   width=source.naturalWidth;height=source.naturalHeight;
+   if(!map)init();
+   const url=LinkedMap.src(game);
+   if(version!==game||overlay.getAttribute("src")!==url){
+     version=game;history=[];imageReady=false;
+     photo?.remove();overlay.src=url;overlay.width=width;overlay.height=height;
+     photo=L.imageOverlay(url,imageBounds(),{interactive:false,referrerPolicy:"no-referrer"}).addTo(paper);
+     el("calPins").checked=el("overlayToggle").checked=true;
+     if(wms)el("removeWms").click()
+     if(base!==map.liveTiles){el("calBase").value="osm";el("calBase").onchange()}
+     el("wmsUrl").value="";el("wmsUrl").oninput()
    }
-   local=false;visible=true;map.invalidateSize();overlay.referrerPolicy="no-referrer";overlay.src=LinkedMap.src(game);overlay.width=source.naturalWidth;overlay.height=source.naturalHeight;
-   const f=M.pxToLatLng(game);
-   if(f){
-     const w=source.naturalWidth,h=source.naturalHeight;
-     const ll=[f(0,0),f(w,0),f(0,h)];
-     map.fitBounds(ll,{padding:[40,40],animate:false});setCorners(ll)
-   }else fit();
-   version=game.id;el("calMsg").textContent="";
-   el("alignment").scrollIntoView({block:"start"})
+   stage(0);overview();
+   if(el("mapDesk").hidden)el("alignment").scrollIntoView({block:"start"})
+ }
+ function sync(){
+   if(version!==game||game.map==="osm"||!game.map){
+     el("alignment").hidden=true;phase=0;pixel=null;editing=-1;clearTimeout(clickTimer)
+   }
+   el("alignBtn").hidden=!game.map||game.map==="osm";
+   if(map&&!el("alignment").hidden)requestAnimationFrame(resizeMap)
+ }
+ function syncPoints(){
+   if(map&&version===game&&!el("alignment").hidden&&stamp!==modelState())render()
+ }
+ function resizeMap(){
+   if(!map)return;
+   if(el("calMap").offsetWidth)map.invalidateSize({animate:false});
+   if(paper&&el("calImage").offsetWidth)paper.invalidateSize({animate:false});
+   paint()
+ }
+ function setupFiles(){
+   el("exportPairs").onclick=()=>{
+     const data={v:1,width,height,projection:game.geoProjection||"degrees",pairs:geo().map(([px,py,lat,lng])=>({px,py,lat,lng}))};
+     const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+     a.download="misija-piesaiste.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+   };
+   el("importPairs").onchange=async e=>{
+     const file=e.target.files[0],source=game;e.target.value="";if(!file)return;
+     try{
+       if(file.size>500000)throw Error();
+       const data=JSON.parse(await file.text());
+       if(source!==game||phase)return;
+       if(!Array.isArray(data.pairs)||!data.pairs.length||data.pairs.length>500)throw Error();
+       const w=data.width??2481,h=data.height??1754;
+       if(!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0||Math.abs(width*h/(height*w)-1)>.003)throw Error();
+       const rows=data.pairs.map(({px,py,lat,lng})=>{
+         if(!Number.isFinite(px)||!Number.isFinite(py)||px<0||py<0||px>w||py>h||!M.validCoord(lng,lat))throw Error();
+         return [px*width/w,py*height/h,lat,lng]
+       });
+       if(!confirm("Aizstāt piesaisti ar "+rows.length+" punktiem? Pārbaudi, ka fails ir tieši šai kartei."))return;
+       apply(rows,data.projection==="degrees"?null:"3857");overview()
+     }catch{alert("Nederīgi piesaistes dati vai attēla proporcijas. VK2 failam vajadzīga oriģinālā VK2 karte.")}
+   }
+ }
+ function setupWms(){
+   const status=el("wmsStatus"),select=el("wmsLayer"),load=el("loadWmsBtn"),add=el("addWmsBtn");
+   load.onclick=async()=>{
+     load.disabled=true;select.hidden=add.hidden=true;status.textContent="Ielādē slāņus…";
+     try{
+       const address=el("wmsUrl").value.trim(),u=new URL(address);
+       if(u.protocol!=="https:"||!(u.hostname==="lvmgeo.lv"||u.hostname.endsWith(".lvmgeo.lv"))||u.port||u.username||u.password)throw Error();
+       service=u.href;u.searchParams.set("service","WMS");u.searchParams.set("request","GetCapabilities");
+       const r=await fetch(u,{credentials:"omit",referrerPolicy:"no-referrer",redirect:"error",signal:AbortSignal.timeout(15000)});
+       if(address!==el("wmsUrl").value.trim())return;
+       if(!r.ok)throw Error();
+       const xml=new DOMParser().parseFromString(await r.text(),"application/xml");
+       const names=[...xml.querySelectorAll("Layer > Name")].map(x=>x.textContent.trim()).filter(Boolean);
+       if(!names.length)throw Error();
+       select.replaceChildren(...names.map(n=>new Option(n,n)));
+       select.hidden=add.hidden=false;status.textContent="Pieejamie slāņi · "+names.length
+     }catch{status.textContent="Pārbaudi LVM GEO HTTPS adresi un piekļuvi WMS pakalpojumam."}
+     finally{load.disabled=false}
+   };
+   el("wmsUrl").oninput=()=>{select.hidden=add.hidden=true;status.textContent=""};
+   add.onclick=()=>{
+     wms?.remove();
+     wms=L.tileLayer.wms(service,{layers:select.value,format:"image/png",transparent:true,version:"1.3.0",attribution:"LVM GEO",maxZoom:19}).addTo(map);
+     status.textContent="Slānis pievienots.";el("removeWms").hidden=false;
+     wms.on("tileerror",()=>status.textContent="Slānis nav pieejams šajā skatā.")
+   };
+   el("removeWms").onclick=()=>{wms?.remove();wms=null;el("removeWms").hidden=true;status.textContent=""}
  }
  let lastQuery=0;
  async function findPlace(m,input){
@@ -105,13 +259,5 @@ const Alignment=(()=>{
      m.setView([+a.lat,+a.lon],16,{animate:false});return true
    }catch{alert("Vietu neizdevās atrast. Izmanto karti vai ievadi koordinātas.");return false}
  }
- function sync(){
-   if(version!==game.id||game.map==="osm"||!game.map)el("alignment").hidden=true;
-   el("alignBtn").hidden=!game.map||game.map==="osm";
-   if(map&&!el("alignment").hidden)requestAnimationFrame(()=>{map.invalidateSize();paint()})
- }
- function resizeMap(){
-   if(map&&el("calMap").offsetWidth){map.invalidateSize({animate:false});paint()}
- }
- return {mount,sync,findPlace,resizeMap}
+ return {mount,sync,syncPoints,findPlace,resizeMap,cancel}
 })();

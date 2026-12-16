@@ -49,14 +49,40 @@ const Editor=(()=>{
  <div class="bar"><button id="locate" class="btn sec" title="Mana atrašanās vieta">Mana vieta</button><button class="btn sec" id="fitPoints">Rādīt distanci</button></div>
  <div class="bar"><input id="jump" aria-label="Vieta vai koordinātas" placeholder="Vieta vai koordinātas"><button class="btn sec" id="goCoord" title="Meklēt">Meklēt</button></div>
  </div>
- <button class="btn sec" id="alignBtn">Savietot ar OpenStreetMap</button>
+ <button class="btn sec" id="alignBtn">Kalibrēt karti</button>
  <div id="alignment" hidden>
- <h2>Kartes savietošana</h2>
- <p>Atrodi apvidu. Pārvieto attēlu un velc tā stūrus A, B un C, līdz ceļi un citi orientieri sakrīt. Lai apskatītu citu vietu, izvēlies “Vilkt abas kartes”. Piesaiste paliks nemainīga.</p>
+ <h2>Kartes kalibrēšana</h2>
+ <div id="calActions">
+ <button class="btn" id="addPairBtn">+ Piesaistes punkts</button>
+ <button class="btn sec" id="cancelCal" hidden>Atcelt</button>
+ <button class="btn sec" id="calOverview">Visa karte</button>
+ <button class="btn sec" id="calSave">Saglabāt</button>
+ </div>
+ <div id="calWorkspace">
+ <div class="mapFrame" id="calStage">
+ <div id="calMap"></div><div id="calImage" hidden></div>
+ <button type="button" class="screenIcon" id="expandCal" aria-label="Kalibrēt pilnekrānā" title="Kalibrēt pilnekrānā"></button>
+ <div id="calMsg" role="status"></div>
+ </div>
+ <div id="calTools">
+ <div id="calStats" role="status"></div>
  <div class="workrow"><label>Vieta vai koordinātas<input id="calSearch"></label><button class="btn sec" id="calGo">Meklēt</button><button class="btn sec" id="calMe">Mana vieta</button></div>
+ <label>Pamatkarte<select id="calBase"><option value="osm">OpenStreetMap</option><option value="sat">Satelītkarte · Esri</option></select></label>
+ <div class="calSwitch"><label><input id="overlayToggle" type="checkbox" checked> Kartes attēls</label><label><input id="calPins" type="checkbox" checked> A punkti</label></div>
  <label>Attēla redzamība<input id="calAlpha" type="range" min="0" max="100" value="55"></label>
- <div class="bar" id="dragModes"><button id="calBoth" class="btn sec">Vilkt abas kartes</button><button id="calMove" class="btn sec">Vilkt tikai manu karti</button><button id="calPins" class="btn sec">Paslēpt A, B, C</button></div>
- <div class="mapFrame"><div id="calMap"></div><button type="button" class="screenIcon" id="expandCal" aria-label="Kalibrēt pilnekrānā" title="Kalibrēt pilnekrānā"></button></div><div class="bar"><button class="btn sec" id="calOverview">Rādīt visu attēlu</button><button class="btn sec" id="calFit">Ievietot pašreizējā skatā</button><button class="btn" id="calSave">Saglabāt piesaisti</button></div><p id="calMsg" role="status"></p></div>
+ <div id="pairs"></div>
+ <div class="calSwitch"><button class="btn sec" id="undoCal">Atsaukt</button><button class="btn bad" id="resetPairsBtn">Notīrīt</button></div>
+ <details><summary>Piesaistes dati</summary>
+ <p class="small">Saglabā punktu pārus atsevišķā JSON failā. Importē tikai šī paša attēla datus.</p>
+ <button class="btn sec" id="exportPairs">Eksportēt JSON</button>
+ <label>Importēt JSON<input type="file" id="importPairs" accept=".json,application/json"></label></details>
+ <details><summary>LVM GEO · WMS slānis</summary>
+ <label>Publiska WMS adrese<input type="url" id="wmsUrl" placeholder="https://geoserver.lvmgeo.lv/…"></label>
+ <button class="btn sec" id="loadWmsBtn">Ielādēt slāņus</button>
+ <select id="wmsLayer" aria-label="WMS slānis" hidden></select>
+ <button class="btn sec" id="addWmsBtn" hidden>Pievienot slāni</button>
+ <button class="btn sec" id="removeWms" hidden>Noņemt slāni</button><p class="small" role="status" id="wmsStatus"></p></details>
+ </div></div></div>
  <button class="btn sec" id="toggleRefs" hidden>Rādīt A punktus</button>
  <div class="bar" id="pinTools"><button id="setSf" class="btn sec">Starts</button><button id="addByTap" class="btn sec">+ KP</button><button id="setFinish" class="btn sec">Finišs</button></div>
  <div class="workrow"><label>Izvēlētais punkts<select id="pick"></select></label>
@@ -124,7 +150,7 @@ const Editor=(()=>{
  }
  function quality(){
    const ref=game.geo||[],f=M.pxToLatLng(game);
-   const target=el("quality");
+   const target=el("quality");Alignment.syncPoints();
    if(!f){target.textContent="Nav derīgas GPS piesaistes. Atskaites punkti: "+ref.length;return}
    const error=Math.max(...ref.map(([x,y,a,b])=>M.dist(...f(x,y),a,b)));
    target.textContent="GPS piesaiste · "+ref.length+" punkti. "+(ref.length===3?"Precizitātes pārbaudei pievieno ceturto punktu.":"Lielākā novirze atskaites punktos: "+Math.round(error)+" m.")+(error>game.radius?" Pārbaudi koordinātas!":"");
@@ -508,7 +534,7 @@ const Editor=(()=>{
  el("gCheck").addEventListener("change",controls);
  el("useOsm").onclick=()=>choose("osm");
  el("noMap").onclick=()=>choose("");
- el("alignBtn").onclick=()=>{if(el("alignment").hidden)Alignment.mount();else el("alignment").hidden=true};
+ el("alignBtn").onclick=()=>{if(el("alignment").hidden)Alignment.mount();else {Alignment.cancel();el("alignment").hidden=true}};
  el("setFinish").onclick=()=>{adding=false;options("finish")};
  el("setSf").onclick=()=>{adding=false;options("sf")};
  el("addByTap").onclick=()=>{adding=true;draw()};
@@ -545,5 +571,5 @@ const Editor=(()=>{
  function resizeMap(){
    if(isOsm()&&osm&&el("osmMap").offsetWidth)osm.invalidateSize({animate:false})
  }
- return {render,validate,taskStep,view,toggleRefs,resizeMap}
+ return {render,validate,taskStep,view,toggleRefs,resizeMap,refreshPairs(){refs();options();draw()}}
 })();
