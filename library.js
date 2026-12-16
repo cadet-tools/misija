@@ -37,7 +37,7 @@ const Vault=(()=>{
    const out=$("routeName");
    if(!out)return;
    checkRecovery();out.textContent=game.title;
-   $("routeMeta").textContent=mapName(game)+" · "+game.kp.length+" KP · "+game.id.slice(-5).toUpperCase()+" · v40";
+   $("routeMeta").textContent=mapName(game)+" · "+game.kp.length+" KP · "+game.id.slice(-5).toUpperCase()+" · v41";
    $("repeatRoute").hidden=!game.kp.length;
  }
  function mapName(g){return g.mapLink?"Karte no saites":g.map==="osm"?"OpenStreetMap":g.map==="lof-map.jpg"?"Parauga karte":g.map?"Saglabāta karte":"Bez kartes"}

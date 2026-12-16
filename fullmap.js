@@ -69,7 +69,7 @@ const FullMap=(()=>{
      move(bar,$("calActions"));
      move(panel,$("calTools"))
    }else{
-     move(view,game.map==="osm"?$("osmMap"):$("surface"));
+     move(view,game.map==="osm"?$("osmMap"):$("pointView"));
      move(bar,$("pinTools"),$("toggleRefs"));
      move(panel,$("osmTools"),$("pick").closest(".workrow"),$("position"),$("legendForm"),$("calibration"),$("quality"),$("quality").nextElementSibling,$("courseList"))
    }
@@ -122,5 +122,5 @@ const FullMap=(()=>{
    if(!desk.hidden&&e.key==="Escape"){e.preventDefault();close()}
  });
  new ResizeObserver(()=>{if(!desk.hidden)resize()}).observe(view);
- return {close,tools,open}
+ return {close,tools,open,points:()=>mode(false)}
 })();

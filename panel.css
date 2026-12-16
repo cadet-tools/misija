@@ -302,3 +302,24 @@ html.mapExpanded,html.mapExpanded body{overflow:hidden;overscroll-behavior:none}
  #calActions:has(#cancelCal:not([hidden])) #calSave:disabled{display:none}
  #calMsg,.calCaption{font-size:14px;padding-block:3px}
 }
+
+/* Comparison in image coordinates, below editable control points */
+#deskView #pointView{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+#deskView #pointView #surface{grid-row:2;min-height:0;min-width:0}
+#pointCompare{display:flex;align-items:center;gap:10px;padding:5px 12px;background:#142319;flex-wrap:wrap}
+#pointCompare label{margin:0;font-size:16px;white-space:nowrap}
+#pointPercent{color:var(--good);display:inline-block;width:38px}
+#pointAlpha{flex:1;min-width:75px;width:0;max-width:360px;min-height:30px;height:30px;padding:0;margin:0;accent-color:var(--good);cursor:pointer}
+#pointCredits{font:12px system-ui;color:#dcf6e1}
+#pointNotice{font-size:14px;color:#ffca74}
+#pointNotice:empty{display:none}
+#pointUnder{pointer-events:none;position:absolute;inset:0;overflow:hidden;background:#dce7dc}
+#pointUnder img{position:absolute;left:0;top:0;width:256px;height:256px;max-width:none;transform-origin:0 0}
+#baseMap{position:relative}
+@media(max-width:600px){
+ #pointCompare{gap:3px 6px;padding:3px 6px}
+ #pointCompare label{font-size:14px}
+ #pointCredits{font-size:11px}
+}
+.mapFrame #pointCompare{padding-right:60px;min-height:54px}
+#deskView #pointView{grid-template-columns:minmax(0,1fr)}

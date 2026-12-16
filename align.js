@@ -173,7 +173,7 @@ const Alignment=(()=>{
    el("calPins").onchange=render;el("overlayToggle").onchange=paint;
    el("resetPairsBtn").onclick=()=>{if(confirm("Notīrīt šīs distances piesaistes punktus? Kontrolpunkti paliks."))apply([])};
    el("undoCal").onclick=()=>{const prev=history.pop();if(prev)apply(prev.geo,prev.projection||null,false)};
-   el("calSave").onclick=()=>{readGameForm();saveGameLS();el("calMsg").textContent="✓ Piesaiste saglabāta. Pārbaudi kontrolpunktus dabā."};
+   el("calSave").onclick=()=>{readGameForm();saveGameLS();FullMap.points()};
    el("calGo").onclick=()=>findPlace(map,el("calSearch"));
    el("calSearch").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();el("calGo").click()}};
    el("calMe").onclick=()=>navigator.geolocation?.getCurrentPosition(p=>map.setView([p.coords.latitude,p.coords.longitude],16),()=>alert("Neizdevās atrast pozīciju."));

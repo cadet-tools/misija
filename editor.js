@@ -94,7 +94,14 @@ const Editor=(()=>{
 
  <button class="btn sec" id="minus" aria-label="Attālināt">−</button><button class="btn sec" id="plus" aria-label="Tuvināt">+</button></div>
  <div class="mapFrame"><div id="osmMap" hidden></div>
- <div id="surface"><div id="plane"><img id="baseMap" draggable="false" alt="Misijas karte"><div id="dots"></div></div></div><button type="button" class="screenIcon" id="expandMap" aria-label="Atvērt karti pilnekrānā" title="Atvērt karti pilnekrānā"></button></div>
+ <div id="pointView">
+ <div id="pointCompare" hidden>
+ <label for="pointAlpha">Attēla redzamība <output id="pointPercent">100%</output></label>
+ <input id="pointAlpha" type="range" min="0" max="100" value="100" aria-label="Pievienotās kartes redzamība">
+ <a id="pointCredits" target="_blank" rel="noopener" hidden></a>
+ <span id="pointNotice" role="status"></span>
+ </div>
+ <div id="surface"><div id="plane"><div id="pointUnder" aria-hidden="true" hidden></div><img id="baseMap" draggable="false" alt="Misijas karte"><div id="dots"></div></div></div></div><button type="button" class="screenIcon" id="expandMap" aria-label="Atvērt karti pilnekrānā" title="Atvērt karti pilnekrānā"></button></div>
  <p class="small" id="position" role="status"></p><div id="legendForm" hidden>
  <b id="legendTitle"></b><div class="workrow"><label style="flex:0 0 90px">Punkti<input type="number" id="kpScore" min="0"></label><label>Uzdevums vai ziņa pēc atzīmes<input id="kpMessage" placeholder="Piemēram, saskaiti tilta balstus"></label></div><div class="workrow"><label>Objekts<input id="obj"></label><label>Vieta pie objekta<input id="place"></label></div>
  <label>Ko meklēt<input id="look"></label></div>
@@ -153,6 +160,7 @@ const Editor=(()=>{
    draw()
  }
  function quality(){
+   compare();
    const ref=game.geo||[],f=M.pxToLatLng(game);
    const target=el("quality");Alignment.syncPoints();
    if(!f){target.textContent="Nav derīgas GPS piesaistes. Atskaites punkti: "+ref.length;return}
@@ -167,6 +175,7 @@ const Editor=(()=>{
  }
  el("toggleRefs").onclick=()=>toggleRefs(!showRefs);
  function draw(){
+   compare();
    el("toggleRefs").hidden=!game.map||game.map==="osm"||!game.geo?.length;
    el("toggleRefs").textContent=showRefs?"Paslēpt A punktus":"Rādīt A punktus";
    courseList();
@@ -280,6 +289,74 @@ const Editor=(()=>{
    row("Finišs","finish",game.finishPoint)
  }
  const surface=el("surface"),img=el("baseMap");let pan=null;
+ // Keep the editable image in its native pixel space. Transform only the basemap.
+ const slider=el("pointAlpha"),under=el("pointUnder"),strip=el("pointCompare");
+ let frame,owner,source;
+ function compare(){
+   cancelAnimationFrame(frame);frame=requestAnimationFrame(paintComparison)
+ }
+ function paintComparison(){
+   const fn=game.map&&game.map!=="osm"&&img.naturalWidth&&M.pxToLatLng(game);
+   if(owner!==game||!fn){owner=game;slider.value=100;under.replaceChildren()}
+   strip.hidden=!fn;
+   const alpha=Number(slider.value);
+   el("pointPercent").textContent=alpha+"%";
+   img.style.opacity=alpha/100;
+   under.hidden=alpha===100;
+   const sat=el("calBase").value==="sat";
+   el("pointCredits").hidden=under.hidden;
+   el("pointCredits").href=sat?"https://www.esri.com/en-us/arcgis/products/arcgis-basemap-maps/world-imagery":"https://www.openstreetmap.org/copyright";
+   el("pointCredits").textContent=sat?"Esri · Maxar · Earthstar Geographics":"© OpenStreetMap";
+   if(source!==sat){source=sat;under.replaceChildren()}
+   const {width:w,height:h}=img.getBoundingClientRect();
+   if(under.hidden){el("pointNotice").textContent="";return}
+   if(!w||!h||!surface.clientHeight)return;
+   // Project the same three corners used by the calibration preview.
+   const project=(x,y)=>L.CRS.EPSG3857.latLngToPoint(L.latLng(fn(x,y)),0);
+   const origin=project(0,0),u=project(img.naturalWidth,0).subtract(origin).divideBy(w);
+   const v=project(0,img.naturalHeight).subtract(origin).divideBy(h);
+   const zoom=Math.max(0,Math.min(19,Math.round(-Math.log2(Math.max(Math.hypot(u.x,u.y),Math.hypot(v.x,v.y))))));
+   const scale=2**zoom;
+   const toWorld=new DOMMatrix([u.x,u.y,v.x,v.y,origin.x,origin.y].map(n=>n*scale));
+   const back=toWorld.inverse();
+   const left=surface.scrollLeft,top=surface.scrollTop,right=Math.min(w,left+surface.clientWidth),bottom=Math.min(h,top+surface.clientHeight);
+   const corners=[[left,top],[right,top],[left,bottom],[right,bottom]].map(([x,y])=>toWorld.transformPoint({x,y}));
+   const bounds=L.bounds(corners.map(p=>[p.x/256,p.y/256]));
+   const lo=bounds.min.floor(),hi=bounds.max.floor(),status=el("pointNotice");
+   if(!Number.isFinite(back.a)||(hi.x-lo.x+1)*(hi.y-lo.y+1)>240){
+     status.textContent="Pārbaudi kartes piesaisti.";under.replaceChildren();img.style.opacity=1;return
+   }
+   const old=new Map(Array.from(under.children,t=>[t.dataset.tile,t]));
+   for(let x=lo.x;x<=hi.x;x++)for(let y=Math.max(0,lo.y);y<=Math.min(scale-1,hi.y);y++){
+     const id=[zoom,x,y].join("/");
+     let tile=old.get(id);old.delete(id);
+     if(!tile){
+       tile=new Image();tile.alt="";tile.draggable=false;tile.dataset.tile=id;
+       tile.onload=tile.onerror=()=>{if(tile.isConnected)tileStatus()};
+       const col=((x%scale)+scale)%scale;
+       tile.src=sat?"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/"+zoom+"/"+y+"/"+col:
+         "https://tile.openstreetmap.org/"+zoom+"/"+col+"/"+y+".png";
+       under.append(tile)
+     }
+     tile.style.transform=back.translate(x*256,y*256).toString()
+   }
+   old.forEach(tile=>tile.remove());tileStatus();
+   function tileStatus(){
+     if(under.hidden)return;
+     const tiles=Array.from(under.children);
+     const failed=!tiles.length||tiles.some(t=>t.complete&&!t.naturalWidth);
+     status.textContent=failed?"Pamatkarte nav pilnībā pieejama.":"";
+     img.style.opacity=tiles.some(t=>t.naturalWidth)?slider.value/100:1
+   }
+ }
+ slider.oninput=compare;
+ window.addEventListener("online",()=>{
+   under.querySelectorAll("img").forEach(tile=>{if(tile.complete&&!tile.naturalWidth)tile.remove()});
+   compare()
+ });
+ surface.addEventListener("scroll",compare,{passive:true});
+ const compareSize=new ResizeObserver(compare);
+ compareSize.observe(img);compareSize.observe(surface);
  const dots=el("dots");
  let drag=null;
  dots.onkeydown=e=>{
@@ -556,7 +633,7 @@ const Editor=(()=>{
  function render(){
    const img=el("baseMap");
    controls();
-   el("surface").hidden=!game.map||game.map==="osm";
+   el("pointView").hidden=el("surface").hidden=!game.map||game.map==="osm";
    if(!game.map||game.map==="osm"){img.removeAttribute("src");el("dots").replaceChildren();el("position").textContent=""}
    else{
      const src=LinkedMap.src(game);
@@ -573,6 +650,7 @@ const Editor=(()=>{
    return g.sf?[g.sf[1],g.sf[0],16]:k?[k.y,k.x,16]:g.mapView
  }
  function resizeMap(){
+   compare();
    if(isOsm()&&osm&&el("osmMap").offsetWidth)osm.invalidateSize({animate:false})
  }
  return {render,validate,taskStep,view,toggleRefs,resizeMap,refreshPairs(){refs();options();draw()}}
