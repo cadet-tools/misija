@@ -153,14 +153,30 @@ input::file-selector-button{color:var(--good);background:#1a3221;border:none;pad
  #calPins{grid-column:span 2}
  #linkForm .workrow>label{flex-basis:100%}
 }
-.expandMap:before{content:"";display:inline-block;width:15px;height:15px;vertical-align:-1px;margin-right:8px;background:linear-gradient(currentColor,currentColor) left top,linear-gradient(currentColor,currentColor) right top,linear-gradient(currentColor,currentColor) left bottom,linear-gradient(currentColor,currentColor) right bottom;background-repeat:no-repeat;background-size:6px 2px;border-inline:2px solid;mask:linear-gradient(black 38%, transparent 38% 62%,black 62%)}
-#terrain .expandMap{color:var(--good);margin:4px 0 6px}
+.mapFrame{position:relative;isolation:isolate}
+#terrain .screenIcon{display:grid;place-items:center;position:absolute;top:10px;right:10px;z-index:900;width:42px;height:42px;padding:0;margin:0;color:#ebffeb;background:#102317;border:1px solid #97cba0;border-radius:7px;box-shadow:0 2px 6px #0005;cursor:pointer;touch-action:manipulation}
+#terrain .screenIcon:hover,#terrain .screenIcon:focus-visible{background:var(--good);color:#09200d;border-color:#153b1c}
+.screenIcon svg{width:23px;height:23px;pointer-events:none}
+#terrain .tileNotice{right:62px;max-width:calc(100% - 122px)}
+#terrain #osmTools button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;min-height:44px;margin:0;padding:5px 10px}
+#osmTools button svg{width:17px;height:17px;flex:none}
+#terrain #osmTools{margin-bottom:10px}
+#terrain #osmTools input{min-width:0}
+#terrain #osmTools .bar{align-items:stretch}
+#terrain #calMap{margin:0}
+#alignment .mapFrame{margin:12px 0}
+#terrain #deskPanel #osmTools{display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+#terrain #deskPanel #osmTools button{font-size:15px;padding-inline:5px}
+#terrain #deskPanel #osmTools>.bar:last-child{grid-row:1;grid-template-columns:minmax(0,1fr) 44px}
+#terrain #deskPanel #goCoord svg{width:20px;height:20px}
+#terrain #deskPanel #osmTools #goCoord{font-size:0;gap:0}
+#deskPanel #courseList>div{align-items:stretch}
+#deskPanel #courseList small{margin-top:3px;font-size:12px}
 html.mapExpanded,html.mapExpanded body{overflow:hidden;overscroll-behavior:none}
 #mapDesk{display:grid;position:fixed;inset:0;z-index:10000;width:100%;height:100vh;height:100dvh;background:#0d170f;color:var(--txt);padding:max(7px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:6px;outline:0;box-sizing:border-box}
 #deskHead,#deskBar,#mapDesk #dragModes,#mapDesk #pinTools{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin:0}
 #deskHead{grid-column:1/-1}
 #mapDesk #deskTools{margin-left:auto}
-#deskExit{border-color:#819886}
 #mapDesk button.btn{padding:7px 13px;font-size:16px;min-height:40px;margin:0;white-space:nowrap}
 #mapDesk #deskTools[aria-expanded=true]{border-color:var(--good);color:var(--good)}
 #deskView{grid-column:1;grid-row:3;min-height:0;min-width:0;position:relative;isolation:isolate;overflow:hidden;border-radius:6px;background:#070a08}
@@ -171,11 +187,9 @@ html.mapExpanded,html.mapExpanded body{overflow:hidden;overscroll-behavior:none}
 #deskPanel{overflow:auto;overscroll-behavior:contain;grid-column:2;grid-row:3;padding:10px;background:#122117;border-radius:7px}
 #mapDesk.withPanel{grid-template-columns:minmax(0,1fr) 325px}
 #deskBar{grid-column:1/-1}
-#deskPanel #osmTools,#deskPanel .workrow{display:flex;flex-direction:column;align-items:stretch}
+#deskPanel .workrow{display:flex;flex-direction:column;align-items:stretch}
 #deskPanel .workrow label{flex:auto!important}
 #deskPanel button.btn{white-space:normal;padding:6px 10px}
-#deskPanel #osmTools .bar{display:flex;flex-wrap:wrap}
-#deskPanel #osmTools button{flex:1}
 @media(min-width:1160px){
  #mapDesk{grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr) auto}
  #mapDesk.withPanel{grid-template-columns:minmax(0,1fr) auto 325px}
@@ -189,7 +203,7 @@ html.mapExpanded,html.mapExpanded body{overflow:hidden;overscroll-behavior:none}
 }
 @media(max-width:850px){
  #mapDesk.withPanel{grid-template-columns:minmax(0,1fr)}
- #deskPanel{position:absolute;right:0;top:0;width:min(330px,90%);max-height:100%;z-index:1000;border:1px solid #536e54;box-shadow:-5px 0 18px #0007;grid-row:3;grid-column:1}
+ #deskPanel{position:absolute;right:0;top:58px;width:min(330px,100%);max-height:calc(100% - 58px);z-index:1000;border:1px solid #536e54;box-shadow:-5px 0 18px #0007;grid-row:3;grid-column:1}
  #mapDesk button.btn{font-size:15px;padding:5px 8px;min-height:38px}
  #mapDesk #dragModes button{flex:auto}
  #deskBar>label{font-size:0;gap:0}
@@ -212,4 +226,9 @@ html.mapExpanded,html.mapExpanded body{overflow:hidden;overscroll-behavior:none}
 @media(max-width:350px){
  #mapDesk #dragModes .btn{font-size:13px;padding:4px 2px;white-space:normal;line-height:1.1}
  #deskBar>label{font-size:0;gap:0}
+}
+
+@media(max-width:370px){
+ #terrain #osmTools :is(#locate,#fitPoints) svg{display:none}
+ #terrain #osmTools :is(#locate,#fitPoints){padding-inline:3px}
 }

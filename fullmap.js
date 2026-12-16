@@ -9,11 +9,20 @@ const FullMap=(()=>{
    <button class="btn sec" id="deskPoints">Punkti</button>
    <button class="btn sec" id="deskAlign">Kalibrēšana</button>
    <button class="btn sec" id="deskTools" aria-controls="deskPanel">Rīki</button>
-   <button class="btn sec" id="deskExit" aria-label="Iziet no pilnekrāna">Iziet</button>
  </div>
- <div id="deskBar"></div><div id="deskView"></div>
+ <div id="deskBar"></div><div id="deskView"><button type="button" class="screenIcon" id="deskExit" title="Iziet no pilnekrāna" aria-label="Iziet no pilnekrāna"></button></div>
  <div id="deskPanel"></div>`;
  $("terrain").append(desk);
+ function icon(path){
+   return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="'+path+'"/></svg>'
+ }
+ for(const id of ["expandMap","expandCal"])$(id).innerHTML=icon("M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6");
+ $("deskExit").innerHTML=icon("M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6");
+ for(const [id,path] of Object.entries({
+   goCoord:"M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0",
+   locate:"M12 2v4m0 12v4M2 12h4m12 0h4M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
+   fitPoints:"M6 17h12a3 3 0 0 0 0-6H6a3 3 0 0 1 0-6h10M8 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0"
+ }))$(id).insertAdjacentHTML("afterbegin",icon(path));
  const bar=$("deskBar"),view=$("deskView"),panel=$("deskPanel");
  const slots=new Map();
  let origin,previousFocus,pageY,localCenter,native=false;

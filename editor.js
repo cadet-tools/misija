@@ -34,27 +34,26 @@ const Editor=(()=>{
  <p id="linkStatus" role="status"></p></div>
  <p class="mut small" id="mapHelp"></p>
  <div id="osmTools" hidden>
- <div class="bar"><button id="locate" class="btn sec">Mana atrašanās vieta</button><button class="btn sec" id="fitPoints">Rādīt distanci</button></div>
- <div class="bar"><input id="jump" aria-label="Platums un garums" placeholder="Adrese, vieta vai koordinātas"><button class="btn sec" id="goCoord">Meklēt</button></div>
+ <div class="bar"><button id="locate" class="btn sec" title="Mana atrašanās vieta">Mana vieta</button><button class="btn sec" id="fitPoints">Rādīt distanci</button></div>
+ <div class="bar"><input id="jump" aria-label="Vieta vai koordinātas" placeholder="Vieta vai koordinātas"><button class="btn sec" id="goCoord" title="Meklēt">Meklēt</button></div>
  </div>
  <button class="btn sec" id="alignBtn">Savietot ar OpenStreetMap</button>
  <div id="alignment" hidden>
- <div class="topline"><h2>Kartes savietošana</h2><button class="btn sec expandMap" id="expandCal">Pilnekrāns</button></div>
+ <h2>Kartes savietošana</h2>
  <p>Atrodi apvidu. Pārvieto attēlu un velc tā stūrus A, B un C, līdz ceļi un citi orientieri sakrīt. Lai apskatītu citu vietu, izvēlies “Vilkt abas kartes”. Piesaiste paliks nemainīga.</p>
  <div class="workrow"><label>Vieta vai koordinātas<input id="calSearch"></label><button class="btn sec" id="calGo">Meklēt</button><button class="btn sec" id="calMe">Mana vieta</button></div>
  <label>Attēla redzamība<input id="calAlpha" type="range" min="0" max="100" value="55"></label>
  <div class="bar" id="dragModes"><button id="calBoth" class="btn sec">Vilkt abas kartes</button><button id="calMove" class="btn sec">Vilkt tikai manu karti</button><button id="calPins" class="btn sec">Paslēpt A, B, C</button></div>
- <div id="calMap"></div><div class="bar"><button class="btn sec" id="calOverview">Rādīt visu attēlu</button><button class="btn sec" id="calFit">Ievietot pašreizējā skatā</button><button class="btn" id="calSave">Saglabāt piesaisti</button></div><p id="calMsg" role="status"></p></div>
+ <div class="mapFrame"><div id="calMap"></div><button type="button" class="screenIcon" id="expandCal" aria-label="Kalibrēt pilnekrānā" title="Kalibrēt pilnekrānā"></button></div><div class="bar"><button class="btn sec" id="calOverview">Rādīt visu attēlu</button><button class="btn sec" id="calFit">Ievietot pašreizējā skatā</button><button class="btn" id="calSave">Saglabāt piesaisti</button></div><p id="calMsg" role="status"></p></div>
  <button class="btn sec" id="toggleRefs" hidden>Rādīt A punktus</button>
- <button class="btn sec expandMap" id="expandMap">Pilnekrāns</button>
  <div class="bar" id="pinTools"><button id="setSf" class="btn sec">Starts</button><button id="addByTap" class="btn sec">+ KP</button><button id="setFinish" class="btn sec">Finišs</button></div>
  <input hidden id="uploadMap" aria-label="Izvēlēties karti" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
  <div class="workrow"><label>Izvēlētais punkts<select id="pick"></select></label>
  <button class="btn sec" id="clearPoint">Noņemt atzīmi</button>
 
  <button class="btn sec" id="minus" aria-label="Attālināt">−</button><button class="btn sec" id="plus" aria-label="Tuvināt">+</button></div>
- <div id="osmMap" hidden></div>
- <div id="surface"><div id="plane"><img id="baseMap" draggable="false" alt="Misijas karte"><div id="dots"></div></div></div>
+ <div class="mapFrame"><div id="osmMap" hidden></div>
+ <div id="surface"><div id="plane"><img id="baseMap" draggable="false" alt="Misijas karte"><div id="dots"></div></div></div><button type="button" class="screenIcon" id="expandMap" aria-label="Atvērt karti pilnekrānā" title="Atvērt karti pilnekrānā"></button></div>
  <p class="small" id="position" role="status"></p><div id="legendForm" hidden>
  <b id="legendTitle"></b><div class="workrow"><label style="flex:0 0 90px">Punkti<input type="number" id="kpScore" min="0"></label><label>Uzdevums vai ziņa pēc atzīmes<input id="kpMessage" placeholder="Piemēram, saskaiti tilta balstus"></label></div><div class="workrow"><label>Objekts<input id="obj"></label><label>Vieta pie objekta<input id="place"></label></div>
  <label>Ko meklēt<input id="look"></label></div>
@@ -511,6 +510,11 @@ const Editor=(()=>{
    if(!navigator.geolocation)return alert("GPS nav pieejams.");
    navigator.geolocation.getCurrentPosition(p=>{if(isOsm())osm.setView([p.coords.latitude,p.coords.longitude],17)},()=>alert("Atrašanās vieta nav pieejama. Izmanto karti vai koordinātas."),{timeout:10000,enableHighAccuracy:true})
  };
+ for(const [field,button] of [["jump","goCoord"],["calSearch","calGo"]]){
+   el(field).addEventListener("keydown",e=>{
+     if(e.key==="Enter"&&!e.isComposing){e.preventDefault();el(button).click()}
+   })
+ }
  el("goCoord").onclick=()=>Alignment.findPlace(osm,el("jump"));
  function render(){
    const img=el("baseMap");
