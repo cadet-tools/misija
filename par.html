@@ -2,10 +2,10 @@
 <html lang="lv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Par rīku un privātuma politika · MISIJA</title>
 <link rel="icon" href="favicon-32.png"><link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="panel.css">
-<style>body{margin:0;padding:16px}.wrap{max-width:760px;margin:auto}a{color:var(--good)}h1,h2{font-size:26px;margin:0}h3{margin:22px 0 0;color:var(--acc)}p{font:400 16px/1.65 system-ui}header{display:flex;align-items:center}header .t{flex:1}*{box-sizing:border-box}</style></head>
+<style>body{margin:0;padding:16px}.wrap{max-width:760px;margin:auto}a{color:var(--good)}h1,h2{font-size:26px;margin:0}h3{margin:22px 0 0;color:var(--acc)}p,li{font:400 16px/1.65 system-ui}header{display:flex;align-items:center}header .t{flex:1}*{box-sizing:border-box}</style></head>
 <body><main class="wrap">
 <header><img src="misija.svg" alt=""><div class="t"><strong>MISIJA</strong><small>ORIENTĒŠANĀS SPĒLE</small></div><a href="index.html">← Sākums</a></header>
-<section class="card"><h1>Par rīku</h1>
+<section class="card"><h1>Par rīku</h1><a href="#privatums">Privātuma politika ↓</a>
 <p>MISIJA ir orientēšanās spēle komandām un individuāliem dalībniekiem. Rogainingā kontrolpunktu secību izvēlas dalībnieki, pavēles distancē to nosaka vadītājs. Ņemiet vērā punktu vērtību, attālumu un laiku līdz finišam.</p>
 <h3>Izveido distanci</h3>
 <p><a href="vaditajs.html">Vadītāja panelī</a> izvēlies “Jauna distance”. Norādi spēles ilgumu un distances veidu. Solī “Karte un KP” izvēlies vienu no trim iespējām.</p>
@@ -24,30 +24,45 @@
 <h3>Savieto savu karti ar OpenStreetMap</h3>
 <p>GPS pārbaudei izvēlies “Savietot ar OpenStreetMap” un atrodi apvidu. Pielāgo attēla redzamību. Režīmā “Vilkt tikai manu karti” pārvieto attēlu un velc tā stūrus A, B un C, līdz orientieri sakrīt. Ar “Vilkt abas kartes” pārvieto skatu, saglabājot savietojumu. Pārbaudi vairākas vietas un spied “Saglabāt piesaisti”.</p>
 <p>Stūrus A, B, C un atskaites punktus A1, A2, A3 vari paslēpt. Tie palīdz vadītājam kalibrēt attēlu. Dalībnieku kartē šīs atzīmes neparādās.</p>
-<h3>Vadi spēli</h3>
-<p>Solī “Starts” pārbaudi distanci un izveido starta QR. Ja dati neietilpst vienā kodā, saīsini uzdevumu tekstus vai kopīgo spēles failu. Pirms drukāšanas pārbaudi kodu citā telefonā.</p>
-<p>Dalībnieks ar interneta pieslēgumu noskenē starta QR, apstiprina kartes lejupielādi un atver karti. Pirms došanās trasē jāsagaida apstiprinājums par gatavību bezsaistē. Finišā vadītājs noskenē dalībnieku rezultātu kodus.</p>
-<p>MISIJA nenosaka saites derīguma termiņu. Saglabā attēlu pieejamu un nemainīgu. Ja avots ļauj pārbaudīt tikai attēla izmērus, spēle var nepamanīt, ka attēls nomainīts pret citu tāda paša izmēra karti.</p>
+<h3>Sagatavo startu</h3>
+<p>Solī “Starts” pārbaudi distanci un spied “Saglabāt un rādīt QR”. Parasti pietiek ar vienu starta QR vai saiti. Kodā ir distances dati un, ja izmanto karti no saites, attēla adrese. Pirms drukāšanas pārbaudi kodu citā telefonā. Pēc izmaiņām izsniedz jaunu kodu.</p>
+<p><strong>Ja dati neietilpst vienā QR</strong>, vari saīsināt uzdevumu tekstus vai izvēlēties kādu no šiem veidiem.</p>
+<ul>
+<li><strong>Spēles fails.</strong> Lejupielādē JSON failu un nodod to dalībniekiem. Viņi sākumlapā izvēlas “Atvērt spēles failu”.</li>
+<li><strong>QR secība.</strong> Spied “Rādīt QR secību”. Dalībnieki spēles sākumlapā izvēlas “Skenēt starta QR” un tur kameru pret mainīgajiem kodiem, līdz saņemtas visas daļas. Ar izdrukāto sākuma kodu vien šajā režīmā nepietiek.</li>
+<li><strong>Šifrēts fails savā krātuvē.</strong> Izveido .bin failu un ievieto to savā krātuvē. Vajadzīga tieša HTTPS saite bez pāradresācijas, kas ļauj MISIJA lasīt failu (CORS). Pārbaudi saiti panelī un izdrukā izveidoto QR. Šī iespēja atšķiras no kartes attēla pievienošanas.</li>
+</ul>
+<h3>Dalībniekam</h3>
+<p>Atver spēli ar internetu. Ievadi segvārdu vai komandas nosaukumu. Ja distancei ir karte, atver to un pārbaudi punktus. Pirms došanās vietā bez sakariem sagaidi apstiprinājumu, ka spēle un karte pieejamas bezsaistē. Ja ielāde neizdodas, paziņo vadītājam.</p>
+<p>Spied “Sākt misiju” un seko norādēm. Kontrolpunktos izmanto QR vai GPS atbilstoši distances noteikumiem. Finišā apturi laiku un parādi vadītājam rezultāta QR vai nodod nokopēto rezultāta kodu.</p>
+<h3>Vadītājam pirms nākamās spēles</h3>
+<p>Kartes un šifrētā faila pieejamību pārvaldi savā krātuvē. Saglabā saiti pieejamu un failu nemainīgu. Ja attēla avots ļauj pārbaudīt tikai izmērus, spēle var nepamanīt attēla nomaiņu. OpenStreetMap bezsaistes karti spēle veido no apvidus datiem. Apgabala diagonāle ar rezervi drīkst būt līdz 18 km. Pārbaudi karti dabā.</p>
 <p>“Atkārtot spēli” saglabā tos pašus uzdevumus un punktus ar jauniem kodiem un tukšu rezultātu tabulu. Izdrukā jaunos KP kodus. “Tukša distance uz šīs kartes” saglabā karti un piesaisti. Lai atstātu daļu punktu, izmanto “Atlasīt KP jaunai distancei”.</p>
 <p>Distances glabājas šajā pārlūkā. Saglabā rezerves kopiju ar “Lejupielādēt”. Poga “Dzēst distanci” pēc apstiprinājuma dzēš konkrēto distanci, tās KP, uzdevumus, notikumu kodus un rezultātus.</p>
 <p>Pirms došanās ceļā pārbaudiet karti, piekļuvi kontrolpunktiem un bezsaistes gatavību. Vienojieties par robežām, saziņu un atgriešanās laiku. Spēle nerāda vadītājam dalībnieku atrašanās vietu tiešsaistē.</p>
 <p>Izstrādātājs · <a href="https://cadet.lv/">CADET.LV</a><br>Atbalsts un privātuma jautājumi · <a href="mailto:cadet.lv@gmail.com">cadet.lv@gmail.com</a></p></section>
 <section class="card" id="privatums"><h2>Privātuma politika</h2>
-<h3>Ko saglabā ierīce?</h3>
-<p>Konts nav nepieciešams. Izmanto segvārdu vai komandas nosaukumu. Pārlūks saglabā spēles iestatījumus, karti, progresu, atzīmes, laikus, operatora darbības un rezultātus, lai varētu turpināt spēli bez interneta. Spēles faili tiek saglabāti arī kešatmiņā. Spēlē nav reklāmas vai analītikas izsekotāju.</p>
-<h3>Kamera un GPS</h3>
-<p>Kamera nolasa QR kodus ierīcē. Spēle nesaglabā un nenosūta video. GPS ar tavu atļauju pārbauda tuvumu kontrolpunktiem. Papildu tuvuma signāls darbojas, kamēr tas ieslēgts un lapa redzama. Spēle nenosūta vadītājam nepārtrauktu GPS maršrutu. Atļaujas vari atsaukt pārlūka iestatījumos.</p>
-<h3>Ko saņem citi?</h3>
-<p>Spēles saņēmējiem ir pieejama konfigurācija, tostarp karte, jautājumi, atbilžu pārbaudes dati un vadītāja norādītais tālrunis. Neiekļauj sensitīvu informāciju. Kopīgo tikai kartes, kuras drīksti izplatīt. Starta saiti var pārsūtīt tālāk.</p>
-<p>Rezultāta QR nodod vadītājam segvārdu, starta un finiša laiku, apmeklētos punktus un to laikus, atzīmes veidu, izmantotās īpašības un notikumus. Vadītājs var salīdzināt komandu maršrutus un eksportēt rezultātus. Par mērķi, glabāšanas ilgumu, labošanu un dzēšanu sazinies ar pasākuma rīkotāju.</p>
-<h3>Savienojumi</h3>
-<p>Vietni nodrošina <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a>, kas apstrādā tīkla pieprasījumus un IP adreses. Adreses daļa pēc # netiek nosūtīta lapas serverim, taču var palikt pārlūka vēsturē.</p>
-<p>Atverot OpenStreetMap karti, pārlūks pieprasa redzamās kartes daļas no <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap</a>. Pakalpojums redz IP adresi un apskatīto apvidu. Poga “Mana vieta” pēc atļaujas centrē karti. GPS pārbaude notiek ierīcē. Meklējot adresi, vaicājums nonāk OpenStreetMap Nominatim. Pirms starta spēle izmanto Overpass API (ovp.dresel.systems vai overpass-api.de), lai saņemtu apvidus datus. Pakalpojums redz aptuvenās apgabala robežas un IP adresi. Bezsaistes karti un vadītāja distances ar to attēliem glabā pārlūka datubāze IndexedDB.</p>
-<p>Izvēloties karti no saites, vadītāja pārlūks un pēc apstiprinājuma arī dalībnieku pārlūki lejupielādē attēlu no tā glabātāja. Tas saņem IP adresi un faila pieprasījumu. Google Drive un Dropbox saites var novirzīt uz šo pakalpojumu attēlu serveriem. Ikviens ar starta saiti vai spēles failu var iegūt kartes adresi. Neizmanto privātas piekļuves saites. Kartes oriģinālu pārvalda vadītājs savā krātuvē. MISIJA nekopē to uz CADET serveri. Piekļuves slēgšana neizdzēš jau saņemtās kopijas dalībnieku ierīcēs. Distances dzēšana neizdzēš attēlu no mākoņkrātuves.</p>
-<p>Vadītājs var pats ievietot šifrētu spēles kopiju interneta krātuvē. Atverot šādu QR, pirms lejupielādes parādām krātuves domēnu. Krātuve redz IP adresi un faila pieprasījumu. Atslēga ir QR saitē aiz #. Ikviens ar saiti var atvērt distanci. Faila pieejamību un dzēšanu pārvalda vadītājs.</p>
-<p>Īsām trasēm konfigurācija ir pašā starta saitē. Ja karte vai uzdevumi ir lieli, vadītājs var ieslēgt “Tiešā pārsūtīšana”. Šajā režīmā <a href="https://ppng.io">Piping Server</a> pārsūta šifrētu spēli starp pārlūkiem un saņem IP adreses, pieprasījumu laikus, datu apjomu un nejaušus kanāla identifikatorus. AES-GCM atšifrēšanas atslēga ir saitē aiz #. To saņem ikviens ar QR vai saiti. Aizverot kopīgošanu, iepriekš saņemtās kopijas paliek dalībniekiem. Ierobežo piekļuvi starta kodam un neiekļauj sensitīvus datus.</p>
-<p>Vecās tiešā savienojuma saites var izmantot PeerJS Cloud un Google STUN, kas saņem savienojuma tehniskos datus un IP adreses. Faila importam un QR secībai pārsūtīšanas pakalpojumi nav vajadzīgi. Ja failā ir ārējās kartes saite, attēla ielādei joprojām vajadzīgs savienojums ar kartes avotu.</p>
-<h3>Datu dzēšana</h3>
-<p>Lokālie dati paliek līdz to aizstāšanai vai dzēšanai. Ārējo karšu attēli var palikt pārlūka kešatmiņā arī pēc distances dzēšanas. Koplietotā ierīcē pēc spēles pārlūka iestatījumos dzēs vietnes datus un vēsturi. Tas var skart arī citas šī domēna spēles. Lejupielādētos failus dzēs atsevišķi. Dzēšana ierīcē neizdzēš citām personām nodotās kopijas.</p>
-<p>Par personas datu apstrādi vari rakstīt uz <a href="mailto:cadet.lv@gmail.com">cadet.lv@gmail.com</a>. Vari vērsties arī <a href="https://www.dvi.gov.lv/">Datu valsts inspekcijā</a>.</p></section>
+<p><strong>Spēli MISIJA var spēlēt bez konta.</strong> Izmanto segvārdu vai komandas nosaukumu. Spēle neuztur centralizētu dalībnieku vai rezultātu datubāzi. Tajā nav reklāmu un analītikas izsekotāju.</p>
+<h3>Kas atbild par datiem?</h3>
+<p>Spēles izstrādātājs ir <a href="https://cadet.lv/">CADET.LV</a>. Par vietnes darbību un privātumu raksti uz <a href="mailto:cadet.lv@gmail.com">cadet.lv@gmail.com</a>. Nesūti privātas starta saites vai citu cilvēku rezultātus.</p>
+<p>Ja pasākuma rīkotājs nosaka, kāpēc un kā uzskaita identificējamu dalībnieku rezultātus, viņš ir šo datu pārzinis. Pirms starta rīkotājam jānorāda savs nosaukums un kontakti, datu izmantošanas mērķis, tiesiskais pamats, saņēmēji un glabāšanas ilgums. Atļauja izmantot kameru vai GPS pati par sevi nedod tiesības publicēt rezultātus.</p>
+<h3>Kas paliek ierīcē?</h3>
+<p>Vadītāja pārlūks saglabā distances, kartes vai to saites, uzdevumus, kodus un saņemtos rezultātus. Dalībnieka pārlūks saglabā spēles datus, segvārdu, progresu, punktu apmeklējumus, laikus un uzdevumu izpildi. Spēle izmanto pārlūka krātuvi un kešatmiņu, lai varētu turpināt spēli un izmantot ielādēto karti bez interneta.</p>
+<h3>Kamera un atrašanās vieta</h3>
+<p>Ar tavu atļauju kamera nolasa QR kodus ierīcē. Spēle nesaglabā un nepārsūta kameras video. GPS režīmā telefons pārbauda attālumu līdz kontrolpunktiem un pēc izvēles brīdina par tuvumu. Vadītājs nesaņem nepārtrauktu GPS maršrutu. Atļaujas vari atsaukt pārlūka iestatījumos. Tas var liegt izmantot attiecīgo funkciju.</p>
+<h3>Ko nodod ar kodiem un failiem?</h3>
+<p><strong>Starta QR, saite, QR secība un JSON fails.</strong> Saņēmējs var iegūt distances datus, tostarp karti vai tās adresi, punktus, jautājumus, atbilžu pārbaudes datus un vadītāja norādīto tālruņa numuru. Parastā saite, QR secība un JSON fails nav šifrēti. Kopīgo tos tikai ar dalībniekiem. Neiekļauj sensitīvus datus.</p>
+<p><strong>Rezultāta QR vai kods.</strong> Kad nodod kodu vadītājam, viņš saņem spēles identifikatoru, segvārdu, starta un finiša laiku, apmeklētos punktus, atzīmju laikus un veidu. Atkarībā no spēles kodā ir arī izvēlētais operators, izmantotās īpašības, papildlaiks, notikumi un uzdevumu izpildes statuss. No atzīmēm var secināt apmeklēto vietu secību. Vadītājs var salīdzināt rezultātus un eksportēt tabulu CSV failā.</p>
+<h3>Kad ierīce sazinās ar ārējiem pakalpojumiem?</h3>
+<p><strong>Vietne.</strong> <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a> saņem IP adresi un pieprasījumus, kad pārlūks ielādē spēli vai pārbauda atjauninājumus. Saites daļu aiz # pārlūks vietnes serverim nepieprasa, taču pilna saite var palikt vēsturē.</p>
+<p><strong>Kartes.</strong> <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap</a> saņem IP adresi un redzamā apvidus pieprasījumus. Poga “Mana vieta” centrē karti pēc atrašanās vietas. Vietu meklēšanai Nominatim saņem meklēšanas tekstu. OpenStreetMap bezsaistes kartes sagatavošanai Overpass pakalpojumi (ovp.dresel.systems vai overpass-api.de) saņem IP adresi un apgabala robežas. Ja vadītājs KP drukas skatā atver koordinātu saiti, <a href="https://policies.google.com/privacy">Google Maps</a> saņem attiecīgā punkta koordinātas un IP adresi.</p>
+<p><strong>Karte no saites.</strong> Vadītājs izvēlas attēla glabātāju. Vadītāja pārlūks un pēc apstiprinājuma arī dalībnieka pārlūks pieprasa attēlu no šī pakalpojuma. Tas redz IP adresi un faila pieprasījumu. <a href="https://policies.google.com/privacy">Google Drive</a> un <a href="https://www.dropbox.com/privacy">Dropbox</a> var izmantot citus attēlu serverus. Izmanto tikai publiskas saites uz kartēm, kuras drīksti izplatīt.</p>
+<p><strong>Šifrēta spēles kopija.</strong> Ja vadītājs izvēlas šo iespēju, pārlūks izveido šifrētu failu. Vadītājs pats to ievieto savā krātuvē. Pirms lejupielādes dalībnieks redz krātuves domēnu. Krātuve saņem IP adresi un faila pieprasījumu. Atšifrēšanas atslēga ir starta saitē aiz #. Ikviens ar pilnu saiti un piekļuvi failam var atvērt spēli.</p>
+<p>QR secību un JSON failu spēle nolasa ierīcē. Ja nepieciešama ārēja karte, tās ielādei joprojām vajadzīgs internets. Ārējo pakalpojumu sniedzēji savos privātuma noteikumos apraksta datu glabāšanu un iespējamu apstrādi ārpus Eiropas Ekonomikas zonas.</p>
+<h3>Glabāšana un dzēšana</h3>
+<p>Spēles dati pārlūkā paliek līdz to aizstāšanai vai dzēšanai. Vadītājs sadaļā “Rezultāti” var dzēst aktīvās spēles rezultātus. Sadaļā “Manas distances” var dzēst konkrētu distanci. Attēlu kopijas un saites var palikt kešatmiņā vai pārlūka vēsturē.</p>
+<p>Koplietotā ierīcē pēc spēles dzēs vietnes datus un vēsturi. Pirms tam saglabā vajadzīgās distances, jo dzēšana var skart arī citas šī domēna spēles. Lejupielādes, eksporti un mākoņkrātuves faili jādzēš atsevišķi. Saites slēgšana neizdzēš citiem jau nodotās kopijas.</p>
+<h3>Tavas tiesības</h3>
+<p>Par pasākuma rezultātiem sazinies ar rīkotāju. Atkarībā no tiesiskā pamata vari pieprasīt piekļuvi datiem, labošanu, dzēšanu, apstrādes ierobežošanu vai datu pārnešanu, kā arī iebilst pret apstrādi. Ja apstrāde balstās uz piekrišanu, vari to atsaukt. Sūdzību vari iesniegt <a href="https://www.dvi.gov.lv/">Datu valsts inspekcijā</a>.</p>
+</section>
 </main></body></html>

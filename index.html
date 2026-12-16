@@ -193,6 +193,7 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
       <span class="lbl">Segvārds vai komandas nosaukums</span>
       <input id="name" maxlength="40" autocomplete="off" placeholder="piem. Lapsa / Zaļā komanda">
     </label>
+    <div class="mut small">Rezultāta kodā būs šis nosaukums, atzīmes un laiki. <a style="color:var(--g)" href="par.html#privatums" target="_blank" rel="noopener noreferrer">Privātuma politika</a></div>
     <div class="panel" id="areaPanel" hidden><div id="areaStatus" role="status"></div><small>Vienkāršota apvidus karte · © OpenStreetMap līdzautori. Zaļš — mežs, zils — ūdens, pārtraukta līnija — taka vai mazs ceļš.</small><button class="btn" id="areaRetry" hidden>Mēģināt vēlreiz</button></div>
     <button class="btn" id="mapBtn1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>KARTE UN MARŠRUTA PLĀNS</button>
     <button class="btn" id="legBtn1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>KP LEĢENDAS UN APZĪMĒJUMI</button>
@@ -467,7 +468,6 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
 <script src="qrcode.js"></script>
 <script src="common.js"></script><script src="linked-map.js"></script>
 <script src="leaflet.js"></script><script src="osm.js"></script><script src="library.js"></script><script src="forest.js"></script>
-<script src="peer.min.js"></script>
 <script src="transfer.js"></script><script src="hosted.js"></script>
 <script src="ops.js"></script>
 <script src="tasks.js"></script>
@@ -525,10 +525,10 @@ async function init(){
   if(!h){lobby();return}
   const web=/^#web=([a-zA-Z0-9_-]{50,1250})$/.exec(h);
   if(web){lobby();Hosted.receive(web[1]);return}
-  const send=/^#send=([A-Za-z0-9_-]{43})$/.exec(h);
-  if(send){lobby();Transfer.download(send[1]);return}
-  const live=/^#live=([A-Za-z0-9-]{1,80})_([a-z0-9]{1,14})$/.exec(h);
-  if(live){lobby();Transfer.receive(live[1],live[2]);return}
+  if(/^#(?:send|live)=/.test(h)){
+    history.replaceState(null,"",location.pathname);
+    lobby("Šis starta kods ir novecojis. Palūdz vadītājam jaunu starta QR vai spēles failu.");return
+  }
   if(h.startsWith("#file=")){
     if(previous&&M.packageKey(previous)===h.slice(6)){location.replace(location.pathname+"#resume");return}
     lobby("Spied skenēšanas pogu un turi kameru pret mainīgo QR secību. Vari arī atvērt spēles failu.");
@@ -648,7 +648,7 @@ $('startBtn').onclick=()=>{
   if(game.map==="osm"&&!Forest.ready&&!confirm("Bezsaistes karte vai spēles faili vēl nav gatavi. Vai turpināt ar internetu?"))return;
   if(!offlineReady&&!(game.map==='osm'&&!Forest.ready)&&!confirm('Dati darbam bez interneta vēl nav pilnībā ielādēti. Bez interneta rīks var nedarboties. Vai tomēr turpināt?'))return;
   const name=$('name').value.trim();
-  if(!name){$('name').focus();alert('Ieraksti savu vārdu vai komandas nosaukumu.');return}
+  if(!name){$('name').focus();alert('Ieraksti segvārdu vai komandas nosaukumu.');return}
   if(abilOn()){show('vOps');renderOps();SFX.play('op_'+pickOp);window.scrollTo(0,0)}else startMission(null);
 };
 $('opsStart').onclick=()=>startMission(pickOp);
@@ -1183,7 +1183,7 @@ $('join').onclick=async()=>{
       try{
         if(raw.startsWith("MQ1.")){Transfer.scan(raw);return}
         const u=new URL(raw);
-        if(u.origin===location.origin&&u.pathname===new URL('index.html',location.href).pathname&&/^#(?:g|file|live|send|web)=[A-Za-z0-9_-]+$/.test(u.hash)){
+        if(u.origin===location.origin&&u.pathname===new URL('index.html',location.href).pathname&&/^#(?:g|file|web)=[A-Za-z0-9_-]+$/.test(u.hash)){
           closeJoin();
           if(location.hash===u.hash)location.reload();else location.hash=u.hash;
           return;

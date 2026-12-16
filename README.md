@@ -1,4 +1,4 @@
-# MISIJA · QR rogainings
+# MISIJA · orientēšanās spēle
 
 [Spēles sākums](https://cadet-tools.github.io/misija/) · [Vadītāja panelis](https://cadet-tools.github.io/misija/vaditajs.html)
 
@@ -18,7 +18,7 @@ Izplāno maršrutu, atzīmējies kontrolpunktos un atgriezies finišā laikā. D
 4. **Starts.** Pārskati misiju. Izdrukā un izvieto KP, ja izmanto QR. Spied “Saglabāt un rādīt QR →”.
    - Maza konfigurācija glabājas pašā QR saitē un darbojas arī pēc vadītāja paneļa aizvēršanas.
    - Grupai ievieto kartes attēlu savā Google Drive un piešķir skatīšanas un lejupielādes tiesības ikvienam ar saiti. Solī “Karte un KP” izvēlies “No saites”. Saglabā attēlu nemainīgu un pārbaudi QR otrā ierīcē. Ja distances dati neietilpst QR, saīsini tekstus vai kopīgo spēles failu.
-   - Mazai grupai vari izvēlēties “Tiešā pārsūtīšana”. Turi starta cilni atvērtu un ekrānu nomodā, kamēr dalībnieki skenē vienu un to pašu kodu. Abām pusēm vajag internetu. Dati šifrēti ar AES-GCM, un tos pārsūta ppng.io. Ikviens ar saiti var saņemt spēli kopīgošanas laikā. Kopīgošanu aptur, aizverot cilni vai spiežot “Apturēt”. Publiskā pakalpojuma pieejamība nav garantēta. Rezerves iespējas ir QR secība un JSON fails.
+   - Ja dati neietilpst vienā kodā, izmanto QR secību klātienē, nodod dalībniekiem JSON failu vai izvieto šifrētu kopiju savā krātuvē. QR secībai un JSON importam nav vajadzīgs starpniekserveris. Pirmajai lapas un ārējo karšu ielādei vajag internetu. Vecas tiešā savienojuma saites aizstāj ar jaunu starta kodu.
 
 ## Spēle un rezultāti
 
@@ -36,14 +36,12 @@ Izplāno maršrutu, atzīmējies kontrolpunktos un atgriezies finišā laikā. D
 - Savas kartes režīmā izvēlies “Savietot ar OpenStreetMap”. Atrodi apvidu, ar caurspīdīgumu un A, B, C stūriem savieto orientierus. Saglabā piesaisti un pārbaudi vēl citu vietu dabā. Karte ir velkama ar peli, tuvināma ar ritenīti.
 - “Manas distances” glabā katru distanci lokālajā IndexedDB. Pirms kartes nomaiņas, jaunas misijas un parauga iepriekšējā distance tiek saglabāta. Izveido kopiju, ja vēlies vēl vienu variantu uz tās pašas kartes. Lejupielādē JSON drošai saglabāšanai.
 - OpenStreetMap bezsaistes apgabals ietver punktus ar aptuveni 350 m rezervi un noapaļojumu. Līdz 18 km diagonālei. Pārlūks vienkāršoti uzzīmē Overpass datus, kuros var nebūt visu objektu. Atvērtā standarta karšu servera attēli netiek lejupielādēti masveidā. Sagatavošana var neizdoties lielā apgabalā vai pie API pārslodzes. Sagaidi apstiprinājumu un izmēģini lidmašīnas režīmā. © [OpenStreetMap līdzautori, ODbL](https://www.openstreetmap.org/copyright).
-- Lielai kartei iespējama arī šifrēta .bin faila publicēšana savā krātuvē, piemēram, Cloudflare R2. Publicē failu lasīšanai, atļauj GET no https://cadet-tools.github.io ar CORS un norādi tiešu adresi bez pāradresācijas. QR satur atslēgu. Pēc izmaiņām sagatavo jaunu failu un QR. Dzēs novecojušos failus krātuvē pats.
+- Lielai kartei iespējama arī šifrēta .bin faila publicēšana savā krātuvē. Publicē failu lasīšanai, atļauj GET no https://cadet-tools.github.io ar CORS un norādi tiešu adresi bez pāradresācijas. QR satur atslēgu. Pēc izmaiņām sagatavo jaunu failu un QR. Dzēs novecojušos failus krātuvē pats.
 
 ## Tehniski
 
 Kamerai un GPS vajadzīgs HTTPS vai localhost. Lokāli lieto `python3 -m http.server 8000`. Mainot failus, atjaunini bezsaistes versiju failā assets.js. Paraugkartes “Vējiņu kauss 2026” autors ir kartē norādītais Gustavs Švalbe. Saglabā kartē redzamās avotu norādes.
 
 Izstrādātājs · CADET.LV · cadet.lv@gmail.com · [Par rīku un privātuma politika](par.html)
-
-PeerJS 1.5.5 · [MIT licence](peer-license.txt)
 
 Karte © [OpenStreetMap līdzautori](https://www.openstreetmap.org/copyright). [Leaflet 1.9.4 licence](leaflet-license.txt)

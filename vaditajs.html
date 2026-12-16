@@ -119,10 +119,9 @@ video{width:100%;max-width:480px;border-radius:14px;background:#000;aspect-ratio
       <h2>Dalībnieku starts</h2>
       <div id="share" hidden>
       <p id="largeGame"></p>
-      <details><summary>Tiešā pārsūtīšana mazai grupai vai QR secība</summary>
-      <p>Nospiežot pogu “Tiešā pārsūtīšana”, tu ieslēgsi šifrētu pārsūtīšanu ar ppng.io. Abām ierīcēm vajag internetu. Atstāj starta cilni atvērtu, līdz visi ar QR vai saiti ir saņēmuši spēli.</p>
-      <div class="bar"><button class="btn" id="live">Tiešā pārsūtīšana</button><button class="btn sec" id="endLive" hidden>Apturēt</button><button class="btn sec" id="multi">QR secība bez interneta</button></div></details>
-      <details id="hosting"><summary>Pastāvīgs QR ar savu interneta krātuvi</summary>
+      <p>Ja dalībnieki ir klātienē, atver QR secību. Dalībnieki spēles sākumlapā ieslēdz skeneri un tur telefonu pret ekrānu, līdz ielādētas visas daļas.</p>
+      <button class="btn sec" id="multi">Rādīt QR secību</button>
+      <details id="hosting"><summary>Viens QR ar šifrētu failu savā krātuvē</summary>
       <p>Lejupielādē šifrētu spēles kopiju un ievieto to savā krātuvē. Google Drive attēla kopīgošanas saiti ievadi solī “Karte un KP”. Šifrētam .bin failam vajadzīga tieša HTTPS saite, kas atļauj lasīšanu no šīs vietnes (CORS). Saglabā šo pārlūku līdz QR izveidei. Saite strādā, kamēr fails ir pieejams.</p>
       <button class="btn sec" id="makeFile">1 · Lejupielādēt šifrētu failu</button>
       <label>Tiešā .bin faila adrese<input type="url" id="webUrl" placeholder="https://…"></label>
@@ -216,7 +215,6 @@ video{width:100%;max-width:480px;border-radius:14px;background:#000;aspect-ratio
 <script src="qrcode.js"></script>
 <script src="common.js"></script><script src="linked-map.js"></script>
 <script src="leaflet.js"></script><script src="osm.js"></script>
-<script src="peer.min.js"></script>
 <script src="transfer.js"></script><script src="hosted.js"></script>
 <script src="ops.js"></script>
 <script src="tasks.js"></script>
@@ -445,7 +443,7 @@ async function renderStart(){
     $("largeGame").textContent=game.map?.startsWith("data:image/")&&!game.mapLink
       ?"Lai dalībnieki varētu startēt arī pēc tava datora izslēgšanas, augšupielādē kartes attēlu savā Google Drive. Solī “Karte un KP” izvēlies “No saites” un ielīmē publisko saiti uz to pašu attēlu."
       :"Distances dati neietilpst vienā QR pat bez kartes attēla. Saīsini uzdevumu tekstus vai izvēlies kādu no kopīgošanas iespējām zemāk.";
-    Transfer.reset();Hosted.init();$("fileNote").textContent="Rezerves varianti ir QR secība un lejupielādējams fails.";return}
+    Transfer.reset();Hosted.init();$("fileNote").textContent="Spēles JSON failu dalībnieki var atvērt ar “Atvērt spēles failu”. Nosūti to tikai spēles dalībniekiem.";return}
   $("startQr").hidden=false;$("copyStart").disabled=$("printStart").disabled=false;
   startUrl=base()+'#g='+packet;
   $('fileNote').textContent=game.mapLink?"QR satur kartes saiti un distances datus. MISIJA nenosaka derīguma termiņu. Saglabā attēlu pieejamu un nemainīgu. Pirms drukāšanas pārbaudi QR telefonā bez pieslēgšanās savam kontam.":"Startam pietiek ar QR vai saiti. Spēles failu var izmantot kā rezerves kopiju.";
@@ -465,7 +463,7 @@ $('printStart').onclick=()=>{
 function renderKpCodes(){
   $('kpCodes').innerHTML='<tr><th>KP</th><th>Punkti</th><th>Rokas kods</th><th>GPS koordinātas</th><th>QR saite</th></tr>'+game.kp.map(k=>{const ll=M.kpLatLng(game,k);
     return `<tr><td><b>KP-${M.esc(k.id)}</b></td><td>${k.p}</td><td><b style="font-family:monospace;font-size:16px">${M.kpCode(game.key,k.id)}</b></td>
-    <td class="small">${ll?`<a style="color:#8fd3ff" target="_blank" href="https://www.google.com/maps?q=${ll[0].toFixed(6)},${ll[1].toFixed(6)}">${ll[0].toFixed(5)}, ${ll[1].toFixed(5)}</a>`:'<span class="bad">nav</span>'}</td>
+    <td class="small">${ll?`<a style="color:#8fd3ff" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps?q=${ll[0].toFixed(6)},${ll[1].toFixed(6)}">${ll[0].toFixed(5)}, ${ll[1].toFixed(5)}</a>`:'<span class="bad">nav</span>'}</td>
     <td class="small mut" style="word-break:break-all">${M.esc(kpUrl(k))}</td></tr>`}).join('');
 }
 $('printKp').onclick=()=>{
