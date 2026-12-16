@@ -12,7 +12,7 @@ Izplāno maršrutu, atzīmējies kontrolpunktos un atgriezies finišā laikā. D
    - Poga “Kā pievienot savu karti?” atver atsevišķu Google Drive pamācību. Tā nemaina izvēlēto karti.
    - GPS režīmam savieto saites attēlu ar OpenStreetMap. Iepriekš saglabātām distancēm vari piesaistīt tā paša attēla saiti, saglabājot KP un kalibrējumu. Pirms apstiprināšanas pārliecinies, ka attēla izmēri, robežas un orientācija sakrīt.
    - Ar “No saites” pievieno publiski pieejamu JPG, PNG, GIF vai WebP attēlu ar HTTPS saiti. Ja CORS ļauj nolasīt failu, pārbauda SHA-256 kontrolsummu un pieņem līdz 20 MB. Ja avots ļauj tikai parādīt attēlu, kā LOF, pārbauda izmērus, spēles failā saglabā saiti un bezsaistes kopijai izmanto pārlūka Cache API. Dalībnieks apstiprina ielādi. Pirms starta sagaidi bezsaistes gatavību un pārbaudi karti.
-   - Spied “Kalibrēt karti” un atrodi apvidu. Ar “+ Piesaistes punkts” atzīmē vienu un to pašu orientieri vispirms attēlā un tad pamatkartē. Atkārto 4–6 vietās dažādās kartes malās. Pāri saglabājas automātiski.
+   - Spied “Kalibrēt karti” un atrodi apvidu. Dalītajā skatā atzīmē vienu un to pašu orientieri vispirms pamatkartē un tad pievienotajā kartē. Velc A punktus katrā kartē atsevišķi. Pēc trim derīgiem pāriem izvēlies “Pārklājums”. Atkārto 4–6 vietās dažādās kartes malās. Pāri saglabājas automātiski.
    - Izvēlies KP, lai zem kartes aizpildītu leģendu, punktu vērtību un ziņu. Uzdevumu tekstus var mainīt arī nākamajā solī.
 3. **Uzdevumi.** Vari izlaist šo soli. Pievieno līdz 100 jautājumiem un atlīdzības vai izvēlies paraugus. Vari pievienot stāstu un atklājamās ziņas.
 4. **Starts.** Pārskati misiju. Izdrukā un izvieto KP, ja izmanto QR. Spied “Saglabāt un rādīt QR →”.

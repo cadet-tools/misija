@@ -9,15 +9,16 @@ const FullMap=(()=>{
    <button class="btn sec" id="deskPoints">Punkti</button>
    <button class="btn sec" id="deskAlign">Kalibrēšana</button>
    <button class="btn sec" id="deskTools" aria-controls="deskPanel">Rīki</button>
+   <button type="button" class="screenIcon" id="deskExit" title="Iziet no pilnekrāna" aria-label="Iziet no pilnekrāna"></button>
  </div>
- <div id="deskBar"></div><div id="deskView"><button type="button" class="screenIcon" id="deskExit" title="Iziet no pilnekrāna" aria-label="Iziet no pilnekrāna"></button></div>
+ <div id="deskBar"></div><div id="deskView"></div>
  <div id="deskPanel"></div>`;
  $("terrain").append(desk);
  function icon(path){
    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="'+path+'"/></svg>'
  }
  for(const id of ["expandMap","expandCal"])$(id).innerHTML=icon("M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6");
- $("deskExit").innerHTML=icon("M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6");
+ $("deskExit").innerHTML=icon("M5 5L19 19M19 5L5 19");
  for(const [id,path] of Object.entries({
    goCoord:"M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0",
    locate:"M12 2v4m0 12v4M2 12h4m12 0h4M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
@@ -54,7 +55,8 @@ const FullMap=(()=>{
    desk.classList.toggle("withPanel",open);resize()
  }
  function mode(cal){
-   if(cal&&$("alignment").hidden){
+   const initial=cal&&$("alignment").hidden;
+   if(initial){
      Alignment.mount();if($("alignment").hidden)return
    }
    Alignment.cancel();remember();restore();
@@ -63,7 +65,7 @@ const FullMap=(()=>{
    $("deskAlign").setAttribute("aria-pressed",cal);
    $("deskAlign").hidden=game.map==="osm";
    if(cal){
-     move(view,$("calMap"),$("calImage"),$("calMsg"));
+     move(view,$("calViews"));
      move(bar,$("calActions"));
      move(panel,$("calTools"))
    }else{
@@ -72,19 +74,21 @@ const FullMap=(()=>{
      move(panel,$("osmTools"),$("pick").closest(".workrow"),$("position"),$("legendForm"),$("calibration"),$("quality"),$("quality").nextElementSibling,$("courseList"))
    }
    for(const el of origin)el.inert=!desk.contains(el);
-   if(cal)tools(innerWidth>850);panel.scrollTop=0;resize()
+   if(cal)tools(innerWidth>850);panel.scrollTop=0;resize();
+   if(initial)Alignment.overview()
  }
  function close(){
    if(desk.hidden)return;
    Alignment.cancel();remember();restore();
    if(document.fullscreenElement===desk)document.exitFullscreen().catch(()=>{});
-   native=false;desk.hidden=true;
+   native=false;desk.hidden=true;$("alignment").hidden=true;
    document.documentElement.classList.remove("mapExpanded");
    for(const el of origin)el.inert=false;
    resize();window.scrollTo(0,pageY);previousFocus?.focus({preventScroll:true})
  }
  function open(cal){
    if(!game.map||!desk.hidden)return;
+   if(cal&&!$("baseMap").naturalWidth)return alert("Sagaidi attēla ielādi.");
    pageY=window.scrollY;previousFocus=document.activeElement;
    origin=[];
    for(let n=desk;n!==document.body;n=n.parentElement){
@@ -105,7 +109,7 @@ const FullMap=(()=>{
  $("deskAlign").onclick=()=>mode(true);
  $("deskTools").onclick=()=>tools(panel.hidden);
  $("deskExit").onclick=close;
- for(const id of ["calOverview","addPairBtn","calGo","calMe","goCoord","locate","fitPoints","addRef"]){
+ for(const id of ["calOverview","splitCal","mergeCal","calGo","calMe","goCoord","locate","fitPoints","addRef"]){
    $(id).addEventListener("click",()=>{
      if(!desk.hidden&&matchMedia("(max-width:850px)").matches)tools(false)
    })
@@ -118,5 +122,5 @@ const FullMap=(()=>{
    if(!desk.hidden&&e.key==="Escape"){e.preventDefault();close()}
  });
  new ResizeObserver(()=>{if(!desk.hidden)resize()}).observe(view);
- return {close,tools}
+ return {close,tools,open}
 })();

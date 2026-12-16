@@ -53,16 +53,20 @@ const Editor=(()=>{
  <div id="alignment" hidden>
  <h2>Kartes kalibrēšana</h2>
  <div id="calActions">
- <button class="btn" id="addPairBtn">+ Piesaistes punkts</button>
+ <button class="btn" id="splitCal">Dalītais skats</button>
+ <button class="btn sec" id="mergeCal" disabled>Pārklājums</button>
  <button class="btn sec" id="cancelCal" hidden>Atcelt</button>
  <button class="btn sec" id="calOverview">Visa karte</button>
  <button class="btn sec" id="calSave">Saglabāt</button>
  </div>
  <div id="calWorkspace">
  <div class="mapFrame" id="calStage">
- <div id="calMap"></div><div id="calImage" hidden></div>
- <button type="button" class="screenIcon" id="expandCal" aria-label="Kalibrēt pilnekrānā" title="Kalibrēt pilnekrānā"></button>
+ <div id="calViews">
  <div id="calMsg" role="status"></div>
+ <div id="worldPane" class="calPane"><div class="calCaption">1 · Pamatkarte</div><div id="calMap"></div></div>
+ <div id="paperPane" class="calPane"><div class="calCaption">2 · Pievienotā karte</div><div id="calImage"></div></div>
+ </div>
+ <button type="button" class="screenIcon" id="expandCal" aria-label="Kalibrēt pilnekrānā" title="Kalibrēt pilnekrānā"></button>
  </div>
  <div id="calTools">
  <div id="calStats" role="status"></div>
@@ -534,7 +538,7 @@ const Editor=(()=>{
  el("gCheck").addEventListener("change",controls);
  el("useOsm").onclick=()=>choose("osm");
  el("noMap").onclick=()=>choose("");
- el("alignBtn").onclick=()=>{if(el("alignment").hidden)Alignment.mount();else {Alignment.cancel();el("alignment").hidden=true}};
+ el("alignBtn").onclick=()=>{FullMap.open(true)};
  el("setFinish").onclick=()=>{adding=false;options("finish")};
  el("setSf").onclick=()=>{adding=false;options("sf")};
  el("addByTap").onclick=()=>{adding=true;draw()};
