@@ -37,10 +37,10 @@ const Vault=(()=>{
    const out=$("routeName");
    if(!out)return;
    checkRecovery();out.textContent=game.title;
-   $("routeMeta").textContent=mapName(game)+" · "+game.kp.length+" KP · "+game.id.slice(-5).toUpperCase()+" · v36";
+   $("routeMeta").textContent=mapName(game)+" · "+game.kp.length+" KP · "+game.id.slice(-5).toUpperCase()+" · v37";
    $("repeatRoute").hidden=!game.kp.length;
  }
- function mapName(g){return g.mapLink?"Karte no saites":g.map==="osm"?"OpenStreetMap":g.map==="lof-map.jpg"?"Parauga karte":g.map?"Sava karte":"Bez kartes"}
+ function mapName(g){return g.mapLink?"Karte no saites":g.map==="osm"?"OpenStreetMap":g.map==="lof-map.jpg"?"Parauga karte":g.map?"Saglabāta karte":"Bez kartes"}
  async function archive(){
    clearTimeout(timer);
    if(!$("tGame").classList.contains("hidden"))readGameForm();
@@ -266,7 +266,6 @@ const Vault=(()=>{
    for(const name of ["input","click","pointerup"])$("tGame").addEventListener(name,()=>$("pointReview").replaceChildren());
    $("tGame").addEventListener("click",e=>{if(e.target.closest("button,#baseMap,#dots,#osmMap"))schedule()});
    $("tGame").addEventListener("pointerup",e=>{if(e.target.closest("#baseMap,#dots,#osmMap"))schedule()});
-   $("uploadMap").addEventListener("change",schedule);
    status();saveGameLS();
    window.addEventListener("storage",e=>{
      if(e.key?.startsWith("misija_removed_")&&e.newValue==="deleted"){

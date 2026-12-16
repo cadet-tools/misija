@@ -142,14 +142,26 @@ input::file-selector-button{color:var(--good);background:#1a3221;border:none;pad
 #routeCheckText{margin:0 0 8px;color:#ffce86}
 #pointReview>details{margin-top:12px}
 #pointReview .btn{max-width:100%}
-#terrain .mapModes{grid-template-columns:repeat(4,minmax(0,1fr))}
 #terrain #toggleRefs{margin:0 0 6px}
 #dragModes{margin:10px 0}
 #dragModes button{flex:1;padding:8px 6px}
 #linkStatus{color:var(--acc)}
+#terrain .mapModes{align-items:stretch;grid-template-columns:repeat(4,minmax(0,1fr))}
+#mapGuide{width:min(490px,92vw);max-height:85dvh;padding:20px;margin:auto;color:#f1fff0;background:#101d15;border:1px solid #416545;border-radius:10px}
+#mapGuide::backdrop{background:#000b}
+#mapGuide h3{margin:0;color:var(--good)}
+#mapGuideClose{width:100%}
+#terrain .mapModes button{white-space:normal;line-height:1.15}
+#terrain #byLink[aria-expanded="true"]{border-color:var(--good)}
+#mapGuide ol{padding-left:22px;line-height:1.4;margin:8px 0 14px}
+#mapGuide li+li{margin-top:5px}
+#mapGuide li::marker,#mapGuide a{color:var(--good)}
+@media(max-width:760px){
+ #terrain .mapModes{grid-template-columns:1fr 1fr;grid-auto-rows:1fr}
+}
 #calMap .calPin[hidden]{display:none!important}
 @media(max-width:640px){
- #terrain .mapModes,#terrain #dragModes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #terrain #dragModes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
  #calPins{grid-column:span 2}
  #linkForm .workrow>label{flex-basis:100%}
 }

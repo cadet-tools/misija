@@ -27,11 +27,22 @@ const Editor=(()=>{
  el("tGame").insertAdjacentHTML("afterbegin",`<div class="shortcuts"><a class="navlink" href="#points">Kontrolpunkti</a><a class="navlink" href="#terrain">Karte un kontrolpunkti</a><a class="navlink" href="#questions">Jautājumi</a><a class="navlink" href="#story">Stāsts</a><a class="navlink" href="#saveGame">Saglabāt ↓</a></div>`);
  el("tGame").children[1].insertAdjacentHTML("afterend",`
  <section class="card" id="terrain"><h2>Karte un kontrolpunkti</h2>
- <div class="bar mapModes"><button id="useOsm" class="btn sec">OpenStreetMap</button><button class="btn sec" id="ownMap">Mana karte</button><button class="btn sec" id="byLink">No saites</button><button class="btn sec" id="noMap">Bez kartes</button></div>
+ <div class="bar mapModes"><button id="useOsm" class="btn sec">OpenStreetMap</button><button type="button" class="btn sec" id="mapGuideBtn" aria-haspopup="dialog" aria-controls="mapGuide">Kā pievienot savu karti?</button><button class="btn sec" id="byLink" aria-controls="linkForm" aria-expanded="false">No saites</button><button class="btn sec" id="noMap">Bez kartes</button></div>
+ <dialog id="mapGuide" aria-labelledby="mapGuideTitle">
+ <h3 id="mapGuideTitle">Kā pievienot savu karti?</h3>
+ <p class="small">Ja attēls ir datorā vai tālrunī, ievieto to savā mākoņkrātuvē. Piemērs ar Google Drive.</p>
+ <ol class="small">
+ <li>Atver <a href="https://drive.google.com/" target="_blank" rel="noopener noreferrer">Google Drive ↗</a> un ar pogu “+” vai “Jauns” augšupielādē kartes attēlu.</li>
+ <li>Atver attēla izvēlni “Kopīgot”. Sadaļā “Vispārīga piekļuve” izvēlies “Ikviens, kam ir saite” un “Skatītājs”. Atļauj lejupielādi.</li>
+ <li>Spied “Kopēt saiti”. Privātā pārlūka logā pārbaudi, vai attēls pieejams bez pieslēgšanās.</li>
+ <li>Atgriezies spēlē, izvēlies “No saites”, ielīmē saiti un spied “Ielādēt karti”. GPS režīmam savieto attēlu ar OpenStreetMap.</li>
+ </ol>
+ <p class="mut small">Saglabā attēlu pieejamu un nemainīgu. Pirms pasākuma pārbaudi starta QR citā ierīcē.</p>
+ <button type="button" class="btn" id="mapGuideClose">Aizvērt</button>
+ </dialog>
  <div id="linkForm" hidden>
- <p class="small"><strong>Google Drive</strong> · Augšupielādē kartes attēlu. Atver “Kopīgot” → “Vispārīga piekļuve” → “Ikviens, kam ir saite” → “Skatītājs”. Kopē faila saiti un ielīmē zemāk. Atļauj lejupielādi.</p>
  <div class="workrow"><label>Publiska kartes saite<input type="url" autocomplete="off" id="mapURL" placeholder="https://…"></label><button class="btn" id="loadURL">Ielādēt karti</button></div>
- <p class="mut small">JPG, PNG, GIF vai WebP. Der arī Dropbox vai tieša HTTPS attēla saite. Ikviens ar QR var iegūt attēlu. Kopīgo tikai karti, kuru drīksti izplatīt.</p>
+ <p class="mut small">Der tieša HTTPS saite uz publisku JPG, PNG, GIF vai WebP karti, arī LOF karti vai publiski kopīgotu Google Drive un Dropbox attēlu. Ikviens ar QR var iegūt attēlu. Kopīgo tikai karti, kuru drīksti izplatīt.</p>
  <p id="linkStatus" role="status"></p></div>
  <p class="mut small" id="mapHelp"></p>
  <div id="osmTools" hidden>
@@ -48,7 +59,6 @@ const Editor=(()=>{
  <div class="mapFrame"><div id="calMap"></div><button type="button" class="screenIcon" id="expandCal" aria-label="Kalibrēt pilnekrānā" title="Kalibrēt pilnekrānā"></button></div><div class="bar"><button class="btn sec" id="calOverview">Rādīt visu attēlu</button><button class="btn sec" id="calFit">Ievietot pašreizējā skatā</button><button class="btn" id="calSave">Saglabāt piesaisti</button></div><p id="calMsg" role="status"></p></div>
  <button class="btn sec" id="toggleRefs" hidden>Rādīt A punktus</button>
  <div class="bar" id="pinTools"><button id="setSf" class="btn sec">Starts</button><button id="addByTap" class="btn sec">+ KP</button><button id="setFinish" class="btn sec">Finišs</button></div>
- <input hidden id="uploadMap" aria-label="Izvēlēties karti" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
  <div class="workrow"><label>Izvēlētais punkts<select id="pick"></select></label>
  <button class="btn sec" id="clearPoint">Noņemt atzīmi</button>
 
@@ -302,9 +312,12 @@ const Editor=(()=>{
  el("clearPoint").onclick=()=>{adding=false;place(null,null)};
  function scale(n){zoom=Math.min(8,Math.max(1,n));el("plane").style.width=100*zoom+"%"}
  el("minus").onclick=()=>scale(zoom/1.5);el("plus").onclick=()=>scale(zoom*1.5);
+ el("mapGuideBtn").onclick=()=>el("mapGuide").showModal();
+ el("mapGuideClose").onclick=()=>el("mapGuide").close();
  el("byLink").onclick=()=>{
    el("linkForm").hidden=!el("linkForm").hidden;
-   if(!el("linkForm").hidden)el("mapURL").focus()
+   el("byLink").setAttribute("aria-expanded",String(!el("linkForm").hidden));
+   if(!el("linkForm").hidden&&matchMedia("(pointer:fine)").matches)el("mapURL").focus({preventScroll:true})
  };
  el("loadURL").onclick=async()=>{
    const source=game,button=el("loadURL");
@@ -316,20 +329,12 @@ const Editor=(()=>{
      const {src,link}=await LinkedMap.load(el("mapURL").value.trim());
      if(source!==game)return;
      if(await Vault.changeMap(src,source,link)){
-       el("linkForm").hidden=true;el("mapURL").value=""
+       el("linkForm").hidden=true;el("byLink").setAttribute("aria-expanded","false");el("mapURL").value=""
      }
      el("linkStatus").textContent=""
    }catch{
-     el("linkStatus").textContent="Attēlu nevarēja ielādēt. Atver saiti privātā pārlūka logā un pārbaudi, vai attēlu var lejupielādēt bez pieslēgšanās. Ja vietne bloķē lejupielādi, saglabā attēlu ierīcē un izvēlies “Mana karte”."
+     el("linkStatus").textContent="Attēlu nevarēja ielādēt. Atver saiti privātā pārlūka logā un pārbaudi, vai attēlu var lejupielādēt bez pieslēgšanās. Ja vietne bloķē lejupielādi, izmanto cita pakalpojuma publisku attēla saiti vai OpenStreetMap."
    }finally{button.disabled=false}
- };
- el("uploadMap").onchange=async e=>{
-   const file=e.target.files[0];e.target.value="";if(!file)return;
-   const source=game;
-   try{
-     const {src}=await LinkedMap.convert(file);
-     await Vault.changeMap(src,source);
-   }catch{alert("Karti nevarēja apstrādāt. Izvēlies mazāku JPG, PNG, GIF vai WebP attēlu.")}
  };
  el("kpTable").addEventListener("change",e=>{
   const t=e.target,k=game.kp[+t.dataset.i];if(!k)return;
@@ -476,20 +481,19 @@ const Editor=(()=>{
    el("gRadius").parentElement.hidden=el("gCheck").value==="qr";
    el("gpsHelp").hidden=!game.map||el("gCheck").value==="qr";
    if(lastId!==game.id){
-     showRefs=false;el("linkForm").hidden=true;el("mapURL").value="";el("linkStatus").textContent="";
+     showRefs=false;el("linkForm").hidden=true;el("byLink").setAttribute("aria-expanded","false");el("mapURL").value="";el("linkStatus").textContent="";
      marks?.clearLayers();el("dots").replaceChildren();el("jump").value="";el("calSearch").value="";
      el("calibration").open=false;drag=pan=null;
      lastId=game.id;fitPending=true;adding=false;scale(1);el("surface").scrollLeft=el("surface").scrollTop=0;el("pick").value="sf"}
    el("osmTools").hidden=el("osmMap").hidden=!on;
    el("calibration").hidden=el("quality").hidden=el("quality").nextElementSibling.hidden=!image;
    el("plus").hidden=el("minus").hidden=!image;
-   el("ownMap").textContent=image?"Mainīt attēlu":"Mana karte";
    el("useOsm").setAttribute("aria-pressed",on);
-   el("ownMap").setAttribute("aria-pressed",!!image&&!game.mapLink);
    el("byLink").setAttribute("aria-pressed",!!image&&!!game.mapLink);
    el("noMap").setAttribute("aria-pressed",!game.map);
    el("mapHelp").textContent=game.map?"Atzīmē startu, tad klikšķini kartē katram KP. Velc punktu, lai to pārvietotu. Izvēlies KP, lai zem kartes pievienotu uzdevumu.":"Pievieno kontrolpunktus un izdrukā to QR kodus.";
    if(game.map==="external")el("mapHelp").textContent+=" Kartes saite ir arī spēles failā. Pirms starta pārbaudi attēlu dalībnieka telefonā.";
+   else if(image&&!game.mapLink&&game.map!=="lof-map.jpg")el("mapHelp").textContent+=" Šī karte saglabāta kopā ar distanci. Izvēlies “No saites”, lai piesaistītu to pašu attēlu no savas krātuves.";
    else if(game.mapLink)el("mapHelp").textContent+=" Kartes saite tiks kopīgota ar dalībniekiem.";
    el("kpTable").querySelectorAll('[data-f="id"]').forEach(a=>a.readOnly=!!game.autoNumbers);
    const cols=el("kpTable").querySelectorAll("th");
@@ -504,7 +508,6 @@ const Editor=(()=>{
  el("gCheck").addEventListener("change",controls);
  el("useOsm").onclick=()=>choose("osm");
  el("noMap").onclick=()=>choose("");
- el("ownMap").onclick=()=>{el("uploadMap").click()};
  el("alignBtn").onclick=()=>{if(el("alignment").hidden)Alignment.mount();else el("alignment").hidden=true};
  el("setFinish").onclick=()=>{adding=false;options("finish")};
  el("setSf").onclick=()=>{adding=false;options("sf")};

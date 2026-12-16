@@ -167,7 +167,7 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
     <details class="panel"><summary>Kā spēlēt?</summary>
       <p>Vadītājs sagatavo distanci un parāda starta kodu. Dalībnieks izvēlas segvārdu vai komandas nosaukumu un sagaida bezsaistes datu ielādi.</p>
       <p>Distancē atzīmējies kontrolpunktos ar QR vai GPS atbilstoši spēles noteikumiem. Finišā parādi savu rezultāta QR vadītājam.</p>
-      <p>Jaunu distanci vadītājs veido OpenStreetMap kartē. Var izmantot arī savu karti vai spēlēt ar QR kodiem bez kartes.</p>
+      <p>Jaunu distanci vadītājs veido OpenStreetMap kartē. Vadītājs var arī pievienot karti no publiskas saites vai izveidot distanci ar QR kodiem bez kartes. Ja spēlē ar karti, pirms došanās trasē atver to telefonā un pārbaudi, vai tā pieejama bezsaistē.</p>
       <a href="#demo" style="color:var(--g)">Apskatīt paraugspēli →</a>
     </details><footer style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;font:600 16px 'Saira Condensed',sans-serif;color:#afc3ae;padding:18px 0"><span>Izstrādātājs · <a style="color:inherit" href="https://cadet.lv/">CADET.LV</a></span><a style="color:inherit" href="par.html">Par rīku</a><a style="color:inherit" href="par.html#privatums">Privātuma politika</a><a style="color:inherit" href="mailto:cadet.lv@gmail.com">cadet.lv@gmail.com</a></footer>
   </section>
@@ -1220,7 +1220,7 @@ async function offlineCheck(){
       if(!game||game.map==="linked"){setTimeout(poll,350);return}
       if(game.map==="osm"&&!Forest.ready){setLoad(.98,"GAIDA BEZSAISTES KARTI","Spēles faili saglabāti. Pārbaudi kartes statusu zemāk.","run");setTimeout(poll,1200);return}
       if(game.map==="external"&&!await LinkedMap.cached(game.mapLink)){
-        setLoad(.98,"KARTE TIKAI TIEŠSAISTĒ","Karti nevar saglabāt bezsaistē. Pirms starta ar internetu pārlādē lapu vai prasi vadītājam attēla failu.","bad");return
+        setLoad(.98,"KARTE TIKAI TIEŠSAISTĒ","Karti nevar saglabāt bezsaistē. Pārbaudi internetu un pārlādē lapu. Ja brīdinājums paliek, pirms starta sazinies ar vadītāju.","bad");return
       }
       if(game.map==="lof-map.jpg"){
         try{

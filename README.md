@@ -7,10 +7,11 @@ Izplāno maršrutu, atzīmējies kontrolpunktos un atgriezies finišā laikā. D
 ## Sagatavošana vadītājam
 
 1. **Iestatījumi.** Sāc tukšā OpenStreetMap kartē vai pats izvēlies paraugu un norādi ilgumu, punktu sodus un operatoru iespējas. Tālrunis nav obligāts. To redz visi, kam ir spēles kopija.
-2. **Karte un KP.** Izvēlies OpenStreetMap, savu JPG, PNG, GIF vai WebP attēlu vai tikai QR bez kartes. Izvēlies GPS, QR vai abus režīmus. Kartes maiņa atjauno misijas kodus.
+2. **Karte un KP.** Izvēlies “OpenStreetMap”, “No saites” vai “Bez kartes”. Ar karti vari izmantot GPS, QR vai abus. Bez kartes kontrolpunktus apstiprina ar QR.
    - Atzīmē startu. Katrs nākamais klikšķis pievieno KP. Velc punktu, lai to pārvietotu. Izvēlies “+ KP”, lai atsāktu pievienošanu, un “Finišs”, lai norādītu distances beigas.
-   - Pogu “Mana karte” izmanto sava attēla augšupielādei. GPS režīmam savieto attēlu ar OpenStreetMap. Pirms pasākuma pārbaudi trasi dabā.
-   - Ar “No saites” pievieno publisku HTTPS attēlu. Ja CORS ļauj nolasīt failu, pārbauda SHA-256 kontrolsummu un pieņem līdz 20 MB. Ja avots ļauj tikai parādīt attēlu, kā LOF, pārbauda izmērus, spēles failā saglabā saiti un bezsaistes kopijai izmanto pārlūka Cache API. Dalībnieks apstiprina ielādi. Pirms starta sagaidi bezsaistes gatavību un pārbaudi karti.
+   - Poga “Kā pievienot savu karti?” atver atsevišķu Google Drive pamācību. Tā nemaina izvēlēto karti.
+   - GPS režīmam savieto saites attēlu ar OpenStreetMap. Iepriekš saglabātām distancēm vari piesaistīt tā paša attēla saiti, saglabājot KP un kalibrējumu. Pirms apstiprināšanas pārliecinies, ka attēla izmēri, robežas un orientācija sakrīt.
+   - Ar “No saites” pievieno publiski pieejamu JPG, PNG, GIF vai WebP attēlu ar HTTPS saiti. Ja CORS ļauj nolasīt failu, pārbauda SHA-256 kontrolsummu un pieņem līdz 20 MB. Ja avots ļauj tikai parādīt attēlu, kā LOF, pārbauda izmērus, spēles failā saglabā saiti un bezsaistes kopijai izmanto pārlūka Cache API. Dalībnieks apstiprina ielādi. Pirms starta sagaidi bezsaistes gatavību un pārbaudi karti.
    - Pogu “Vilkt abas kartes” izmanto skata pārvietošanai. “Vilkt tikai manu karti” ļauj mainīt attēla novietojumu un tā stūrus. Atskaišu redzamību var pārslēgt atsevišķi.
    - Izvēlies KP, lai zem kartes aizpildītu leģendu, punktu vērtību un ziņu. Uzdevumu tekstus var mainīt arī nākamajā solī.
 3. **Uzdevumi.** Vari izlaist šo soli. Pievieno līdz 100 jautājumiem un atlīdzības vai izvēlies paraugus. Vari pievienot stāstu un atklājamās ziņas.
