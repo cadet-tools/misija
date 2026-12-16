@@ -6,11 +6,11 @@ Izplāno maršrutu, atzīmējies kontrolpunktos un atgriezies finišā laikā. D
 
 ## Sagatavošana vadītājam
 
-1. **Iestatījumi.** Izvēlies jaunu misiju vai paraugu un norādi ilgumu, punktu sodus un operatoru iespējas. Tālrunis nav obligāts. To redz visi, kam ir spēles kopija.
+1. **Iestatījumi.** Sāc tukšā OpenStreetMap kartē vai pats izvēlies paraugu un norādi ilgumu, punktu sodus un operatoru iespējas. Tālrunis nav obligāts. To redz visi, kam ir spēles kopija.
 2. **Karte un KP.** Izvēlies OpenStreetMap, savu JPG, PNG vai WebP attēlu vai tikai QR bez kartes. Izvēlies GPS, QR vai abus režīmus. Kartes maiņa atjauno misijas kodus.
-   - OpenStreetMap karti tuvini, pārvieto vai centrē ar “Mana atrašanās vieta”. Klikšķini kartē katram jaunam KP. Izvēlies marķieri un tad jaunu vietu, lai pārvietotu punktu. Atsāc pievienošanu ar “+ KP ar katru klikšķi”. Koordinātas aprēķina karte. Pirms starta dalībnieks sagaida bezsaistes kartes ielādi.
-   - Savam attēlam izvēlies “+ Jauns KP” un klikšķini kartē. GPS režīmam atzīmē vismaz trīs savstarpēji attālus atskaites punktus, kuri nav uz vienas taisnes. Ievadi WGS84 platumu un garumu decimālgrādos. Pievieno ceturto punktu novirzes pārbaudei. Piesaiste ir lineāra un paredzēta lokālām kartēm.
-   - Izvēlies KP, lai aizpildītu leģendu. Punktu vērtības un ziņas ir tabulā. Pirms pasākuma pārbaudi trasi dabā.
+   - Atzīmē startu. Katrs nākamais klikšķis pievieno KP. Velc punktu, lai to pārvietotu. Izvēlies “+ KP”, lai atsāktu pievienošanu, un “Finišs”, lai norādītu distances beigas.
+   - Pogu “Mana karte” izmanto sava attēla augšupielādei. GPS režīmam savieto attēlu ar OpenStreetMap. Pirms pasākuma pārbaudi trasi dabā.
+   - Izvēlies KP, lai zem kartes aizpildītu leģendu, punktu vērtību un ziņu. Uzdevumu tekstus var mainīt arī nākamajā solī.
 3. **Uzdevumi.** Vari izlaist šo soli. Pievieno līdz 100 jautājumiem un atlīdzības vai izvēlies paraugus. Vari pievienot stāstu un atklājamās ziņas.
 4. **Starts.** Pārskati misiju. Izdrukā un izvieto KP, ja izmanto QR. Spied “Saglabāt un rādīt QR →”.
    - Maza konfigurācija glabājas pašā QR saitē un darbojas arī pēc vadītāja paneļa aizvēršanas.

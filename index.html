@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0e0a">
-<title>MISIJA · QR rogainings · CADET.LV</title>
+<title>MISIJA · Orientēšanās spēle · CADET.LV</title>
 <link rel="manifest" href="site.webmanifest">
 <link rel="icon" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -153,9 +153,9 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
 
   <section id="home" class="hidden" style="display:grid;gap:14px;padding-top:5vh">
     <div class="panel corner">
-      <div class="mono" style="color:var(--amber);font-size:12px;letter-spacing:2px">QR ROGAININGS</div>
+      <div class="mono" style="color:var(--amber);font-size:12px;letter-spacing:2px">ORIENTĒŠANĀS SPĒLE</div>
       <img src="misija.svg" alt="" style="float:right;width:22%;margin:12px 0 0"><h1 class="st" style="font-size:clamp(54px,15vw,86px);line-height:1;margin:14px 0">MISIJA</h1>
-      <p style="font-size:19px;margin:0">Izplāno maršrutu, atrodi kontrolpunktus un savāc pēc iespējas vairāk punktu. Atgriezies finišā laikā!</p>
+      <p style="font-size:19px;margin:0">Atrodi kontrolpunktus savā izvēlētā vai vadītāja noteiktā secībā. Sasniedz finišu laikā!</p>
     </div>
     <a class="btn hidden" id="resume" href="#resume" style="text-decoration:none">Turpināt spēli</a>
     <button class="btn cta" id="join">SKENĒT STARTA QR</button>
@@ -167,7 +167,7 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
     <details class="panel"><summary>Kā spēlēt?</summary>
       <p>Vadītājs sagatavo distanci un parāda starta kodu. Dalībnieks izvēlas segvārdu vai komandas nosaukumu un sagaida bezsaistes datu ielādi.</p>
       <p>Distancē atzīmējies kontrolpunktos ar QR vai GPS atbilstoši spēles noteikumiem. Finišā parādi savu rezultāta QR vadītājam.</p>
-      <p>Paraugs izmanto Vējiņu kausa 2026 karti. Tās kontrolpunkti attiecas tikai uz šo apvidu.</p>
+      <p>Jaunu distanci vadītājs veido OpenStreetMap kartē. Var izmantot arī savu karti vai spēlēt ar QR kodiem bez kartes.</p>
       <a href="#demo" style="color:var(--g)">Apskatīt paraugspēli →</a>
     </details><footer style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;font:600 16px 'Saira Condensed',sans-serif;color:#afc3ae;padding:18px 0"><span>Izstrādātājs · <a style="color:inherit" href="https://cadet.lv/">CADET.LV</a></span><a style="color:inherit" href="par.html">Par rīku</a><a style="color:inherit" href="par.html#privatums">Privātuma politika</a><a style="color:inherit" href="mailto:cadet.lv@gmail.com">cadet.lv@gmail.com</a></footer>
   </section>
@@ -175,7 +175,7 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
   <section id="vBrief" class="hidden" style="display:flex;flex-direction:column;gap:12px">
     <div class="load" id="loadBox"><div class="row"><span class="ttl" id="loadTtl">IELĀDĒ DATUS DARBAM BEZ INTERNETA</span><span class="pct" id="loadPct">0%</span></div><div class="barx"><i id="loadBar" class="run" style="width:0%"></i></div><div class="sub" id="loadSub">Neaizver lapu, kamēr ielāde nav pabeigta.</div></div>
     <div class="panel corner">
-      <div class="mono" style="display:flex;justify-content:space-between;font-size:11px;color:var(--amber);letter-spacing:2px"><span>SLEPENI</span><span>INSTRUKTĀŽA</span></div>
+      <div class="mono" style="display:flex;justify-content:space-between;font-size:11px;color:var(--amber);letter-spacing:2px"><span>MISIJA</span><span>INSTRUKTĀŽA</span></div>
       <div class="st" id="briefTitle" style="font-size:42px;line-height:1;margin:12px 0 6px;color:#F2F6EF"></div>
       <p id="briefText" style="margin:8px 0 0;font-size:16px;color:#D6DFD2"></p>
     </div>
@@ -185,7 +185,7 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
       <div class="tile"><b id="tMax">0</b><span>MAX PUNKTI</span></div>
     </div>
     <div class="panel" id="briefFacts">
-      <div class="lbl" style="margin-bottom:8px">Uzdevums: atklāt ienaidnieka plānu</div>
+      <div class="lbl" style="margin-bottom:8px">Kontrolpunktos atrodamās ziņas</div>
       <div class="chips" id="briefChips"></div>
     </div>
     <p class="mut small" id="briefRules" style="margin:0"></p>
@@ -260,7 +260,7 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
     <div class="mono" id="lateInfo" style="font-size:13px;color:var(--red);text-align:center"></div>
 
     <div class="panel" id="factCard" style="padding:10px 12px">
-      <div class="lbl" style="font-size:12px;margin-bottom:8px">Ienaidnieka plāns</div>
+      <div class="lbl" style="font-size:12px;margin-bottom:8px">Atrasto ziņu progress</div>
       <div class="fgrid" id="factChips"></div>
       <div class="mut small" id="factHint" style="margin-top:8px"></div>
     </div>
@@ -288,11 +288,11 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
     <button class="btn hidden" id="taskListBtn" style="border-color:var(--amber);color:var(--amber);background:#1d1608"></button>
     <div id="lastIntel"></div>
     <details class="panel" id="intelDet" style="padding:10px 12px">
-      <summary class="lbl" style="font-size:13px">▸ Visas izlūkziņas (<span id="intelN">0</span>)</summary>
+      <summary class="lbl" style="font-size:13px">▸ Visas ziņas (<span id="intelN">0</span>)</summary>
       <div id="intelList"></div>
     </details>
 
-    <button class="btn warn" id="finishBtn" data-sfx="none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>FINIŠS: ESMU ŠTĀBĀ</button>
+    <button class="btn warn" id="finishBtn" data-sfx="none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>ESMU FINIŠĀ</button>
   </section>
 
   <!-- 3. FINIŠS -->
@@ -309,12 +309,12 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
     <div class="mut small" id="dDetail" style="text-align:center"></div>
     <div class="paper" id="dRepCard"><div id="dRep"></div></div>
     <div class="panel" style="text-align:center">
-      <div class="st" style="font-size:20px">NODOD ZIŅOJUMU ŠTĀBAM</div>
+      <div class="st" style="font-size:20px">PARĀDI REZULTĀTU VADĪTĀJAM</div>
       <div class="mut small" style="margin:4px 0 10px">Parādi šo kodu vadītājam. Nedzēs pārlūka datus, kamēr tas nav noskenēts.</div>
       <div class="qrbox" id="resultQr"></div><button class="btn" id="copyResult">Kopēt rezultāta kodu</button>
       <div class="mono small mut" id="dWho" style="margin-top:8px"></div>
     </div>
-    <details class="panel" style="padding:10px 12px"><summary class="lbl" style="font-size:13px">▸ Tavas izlūkziņas</summary><div id="dIntel"></div></details>
+    <details class="panel" style="padding:10px 12px"><summary class="lbl" style="font-size:13px">▸ Tavas ziņas</summary><div id="dIntel"></div></details>
     <a class="call callBtn" href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg><span>ZVANĪT VADĪTĀJAM <b class="callNum"></b></span></a>
     <a class="btn" style="text-decoration:none" href="index.html">Uz sākumu</a>
     <button class="btn ghost" id="newBtn">Sākt jaunu misiju šajā telefonā</button>
@@ -472,6 +472,7 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
 <script src="ops.js"></script>
 <script src="tasks.js"></script>
 <script src="game.js"></script>
+<script src="sample.js"></script>
 <script src="map.js"></script>
 <script src="sfx.js"></script>
 <script>
@@ -537,7 +538,7 @@ async function init(){
   if(gm){
     try{
       const payload=await M.unpack(gm[1]);
-      game=M.gameFromLink(payload,window.MISIJA_DEFAULT);
+      game=M.gameFromLink(payload,window.MISIJA_SAMPLE);
       if(!M.validGame(game))throw Error();
       game.phone=(payload.$d??payload.v)>=8?M.phone(game.phone):'';
       localStorage.setItem('misija_game',JSON.stringify(game));
@@ -546,7 +547,7 @@ async function init(){
   }
   // Saglabāto misiju izmantojam tikai, ja tajā jau ir sākta spēle; citādi jaunākais noklusējums
   if(!game&&h==='#demo'){
-    game=structuredClone(window.MISIJA_DEFAULT);
+    game=structuredClone(window.MISIJA_SAMPLE);
     localStorage.setItem('misija_game',JSON.stringify(game));
   }
   if(!game&&previous&&(h==='#resume'||M.parseKp(h)))game=previous;
@@ -577,7 +578,7 @@ function render(){
   if(!st||!st.start){
     show('vBrief');
     $('briefTitle').textContent=game.title.toUpperCase();
-    $('briefText').textContent=game.brief;
+    $('briefText').textContent=game.brief||'Atrodi kontrolpunktus un sasniedz finišu laikā.';
     $('tLaiks').textContent=game.min>=60?(Math.floor(game.min/60)+':'+String(game.min%60).padStart(2,'0')):game.min+' min';
     $('tKp').textContent=game.kp.length; $('tMax').textContent=M.maxPoints(game);
     const facts=game.facts||[];
@@ -586,7 +587,7 @@ function render(){
     const mode=M.checkMode(game);
     $('briefRules').textContent=(game.course==="order"?"Pavēles distance · apmeklē visus KP norādītajā secībā. ":"Rogainings · apmeklē KP brīvā secībā. ")+`Sods: −${game.pen} p. par katru nokavēto minūti`+(game.dq>0?` · kavējot vairāk nekā ${game.dq} min, rezultāts netiek ieskaitīts`:'')+
       (mode==='gps'?' · KP atzīmē ar GPS: pie KP spied “Esmu pie KP”':mode==='both'?' · KP atzīmē ar GPS (“Esmu pie KP”) vai noskenējot QR kodu':' · KP atzīmē, noskenējot QR kodu')+
-      (facts.length&&game.bonus?` · pilns izlūkošanas ziņojums: +${game.bonus} p. bonuss`:'')+(abilOn()?` · katram operatoram ir īpašība, ko var izmantot ${usesMax()} reizes`:'')+'.';
+      (facts.length&&game.bonus?` · visas ziņas: +${game.bonus} p. bonuss`:'')+(abilOn()?` · katram operatoram ir īpašība, ko var izmantot ${usesMax()} reizes`:'')+'.';
     $('startBtn').textContent=abilOn()?'TĀLĀK: OPERATORS':'SĀKT MISIJU';
     if(st&&st.name)$('name').value=st.name;
   }else if(!st.finish){
@@ -662,7 +663,7 @@ function intelHtml(v){
 function renderIntel(){
   const vs=[...st.visits].reverse();
   $('intelN').textContent=vs.length;
-  $('lastIntel').innerHTML=vs.length?intelHtml(vs[0]).replace('class="intel"','class="intel" style="margin-top:0"'):'<div class="intel" style="margin-top:0"><div class="t mut">Vēl nav nevienas izlūkziņas. Dodies pie pirmā KP!</div></div>';
+  $('lastIntel').innerHTML=vs.length?intelHtml(vs[0]).replace('class="intel"','class="intel" style="margin-top:0"'):'<div class="intel" style="margin-top:0"><div class="t mut">Vēl nav nevienas ziņas. Dodies pie pirmā KP!</div></div>';
   $('intelList').innerHTML=vs.map(intelHtml).join('')+usesLog();
 }
 function usesLog(){
@@ -733,7 +734,7 @@ function registerKp(k,method){
     intel:k,
     facts:fresh.map(f=>`<div class="newfact"><div class="h">JAUNA ZIŅA · ${M.esc(f.t)}${obsFact&&obsFact.id===f.id?' · NOVĒROŠANA':''}</div><div class="t">${M.esc(f.x)}</div></div>`).join('')+
       (known.length&&!fresh.length?`<p class="mut small" style="margin:0">Šī ziņa (${known.map(factName).map(M.esc).join(', ')}) jau bija zināma. Punkti tik un tā ieskaitīti.</p>`:'')+
-      ((game.facts||[]).length?`<div class="panel" style="padding:10px 12px"><div style="display:flex;justify-content:space-between" class="lbl"><span style="font-size:12px">Ienaidnieka plāns</span><span class="mono" style="color:var(--amber)">${after.size}/${game.facts.length}</span></div><div class="pips" style="margin-top:8px">${game.facts.map(f=>`<i class="${after.has(f.id)?'on':''}"></i>`).join('')}</div></div>`:'')});
+      ((game.facts||[]).length?`<div class="panel" style="padding:10px 12px"><div style="display:flex;justify-content:space-between" class="lbl"><span style="font-size:12px">Atrasto ziņu progress</span><span class="mono" style="color:var(--amber)">${after.size}/${game.facts.length}</span></div><div class="pips" style="margin-top:8px">${game.facts.map(f=>`<i class="${after.has(f.id)?'on':''}"></i>`).join('')}</div></div>`:'')});
   render();
 }
 
@@ -744,7 +745,7 @@ function showRes(o){
   $('resHead').textContent=o.kind==='ok'?'SAKARI ATJAUNOTI':o.kind==='dup'?'JAU APMEKLĒTS':'KĻŪDA';
   $('resClock').textContent=M.clock(Date.now());
   $('resBig').textContent=o.big; $('resTitle').textContent=o.title; $('resSub').textContent=o.sub||'';
-  $('resIntel').innerHTML=o.intel?`<div class="panel" style="padding:12px 14px"><div class="mono" style="font-size:11px;color:var(--amber);letter-spacing:1.5px">IZLŪKZIŅA · ATŠIFRĒTA</div><div style="font-size:16px;margin-top:6px;color:#D6DFD2">${M.esc(o.intel.m)}</div></div>`:
+  $('resIntel').innerHTML=o.intel?.m?`<div class="panel" style="padding:12px 14px"><div class="mono" style="font-size:11px;color:var(--amber);letter-spacing:1.5px">ZIŅA KONTROLPUNKTĀ</div><div style="font-size:16px;margin-top:6px;color:#D6DFD2">${M.esc(o.intel.m)}</div></div>`:
     o.text?`<p style="margin:0;text-align:center;color:#D6DFD2">${M.esc(o.text)}</p>`:'';
   $('resFacts').innerHTML=o.facts||'';
   $('resOk').textContent=o.kind==='ok'?'TURPINĀT MISIJU':'LABI';
@@ -878,7 +879,7 @@ $('abUse').onclick=()=>{
     const fid=$('abA').value, f=(game.facts||[]).find(x=>x.id===fid);
     const ks=game.kp.filter(k=>(k.f||[]).includes(fid)).map(k=>'KP '+k.id);
     title=`${f?f.t:fid} atrodams: ${ks.join(', ')||'nekur'}`;
-    text='Pārtverta ienaidnieka rācija. Izvēlies tuvāko KP.';
+    text='Saņemta ziņa. Izvēlies tuvāko KP.';
   }
   if(o.k==='vilks'){st.x2=true;title='PAVĒLE AKTĪVA: ×2';text='Nākamais apstiprinātais KP dos dubultus punktus.'}
   if(o.k==='udris'){st.extra=(st.extra||0)+10;title=`+10 MIN · LAIKS ${M.fmt(st.start+limitMin()*60000-Date.now())}`;text='Misijas laiks pagarināts. Soda minūtes sāksies 10 minūtes vēlāk.'}
@@ -1029,8 +1030,8 @@ function renderDone(){
   $('dRepCard').classList.toggle('hidden',!facts.length);
   if(facts.length){
     const oc=M.outcome(game,sc);
-    $('dRep').innerHTML=`<div class="top"><span>SLEPENI</span><span>ŠTĀBAM · ${M.esc(game.title.toUpperCase())}</span></div>
-      <div class="st" style="font-size:22px;letter-spacing:1px;text-align:center;margin:8px 0 6px">IZLŪKOŠANAS ZIŅOJUMS</div>
+    $('dRep').innerHTML=`<div class="top"><span>MISIJA</span><span>FINIŠS · ${M.esc(game.title.toUpperCase())}</span></div>
+      <div class="st" style="font-size:22px;letter-spacing:1px;text-align:center;margin:8px 0 6px">ATRADUMI</div>
       <div style="font-size:11px;margin-bottom:6px">Ziņotājs: ${M.esc(st.name)}${o?' ('+o.name+')':''} · Noskaidrots: ${sc.facts.size} no ${facts.length}</div>`+
       facts.map(f=>`<div class="l"><b>${M.esc(f.t)}:</b> ${sc.facts.has(f.id)?M.esc(f.x):'<span class="x">'+'█'.repeat(14)+'</span> <i>nav noskaidrots</i>'}</div>`).join('')+
       (oc?`<div style="text-align:center"><span class="stp ${oc.k}">${oc.t}</span></div><p style="margin:10px 0 0;font:600 14px/1.3 'Saira Condensed',sans-serif">${M.esc(oc.x)}</p>`:'');
@@ -1208,6 +1209,12 @@ async function offlineCheck(){
     if(n>=total&&ctl){
       if(!game){setTimeout(poll,350);return}
       if(game.map==="osm"&&!Forest.ready){setLoad(.98,"GAIDA BEZSAISTES KARTI","Spēles faili saglabāti. Pārbaudi kartes statusu zemāk.","run");setTimeout(poll,1200);return}
+      if(game.map==="lof-map.jpg"){
+        try{
+          const cache=await caches.open(MISIJA_CACHE);
+          if(!await cache.match(game.map))await cache.add(game.map)
+        }catch{setLoad(.98,"KARTE NAV SAGLABĀTA","Pārbaudi internetu un pārlādē lapu.","bad");return}
+      }
       offlineReady=true;
       setLoad(1,'✓ GATAVS DARBAM BEZ INTERNETA',game?.map==="osm"?"Spēle un distances apvidus karte saglabāta telefonā.":"Spēle saglabāta telefonā. Vari spēlēt bez interneta.",'ok');
       return;

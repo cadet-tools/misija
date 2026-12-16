@@ -13,7 +13,7 @@ const Editor=(()=>{
  #plane{position:relative;width:100%;cursor:crosshair}
  #baseMap{width:100%;display:block;user-select:none}
  #dots{position:absolute;inset:0;pointer-events:none}
- #dots span{position:absolute;transform:translate(-50%,-50%);background:#20142b;color:white;border:2px solid #ff7bf3;border-radius:30px;min-width:28px;line-height:24px;text-align:center;font:bold 14px/24px monospace}
+ #dots span{position:absolute;transform:translate(-50%,-50%);background:#20142b;color:white;border:2px solid #ff7bf3;border-radius:50%;box-sizing:border-box;width:42px;height:42px;display:grid;place-items:center;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;white-space:nowrap;font:700 12px/1 "Saira Condensed",sans-serif}
  #dots .reference{border-color:#6bf7ff;background:#053d43}#dots .selected{outline:3px solid #ffb547;z-index:2}
  #references .workrow{border-bottom:1px solid var(--line);padding-bottom:10px}
  #questions details,#legendForm{padding:12px;background:#0c130e;border:1px solid var(--line);border-radius:10px;margin:8px 0}
@@ -24,9 +24,9 @@ const Editor=(()=>{
  @media(max-width:600px){.grid3{grid-template-columns:1fr!important}.workrow>label{min-width:105px}nav button{min-width:40%} .card{padding:12px}input,select,textarea{min-width:0}}
  `;
  document.head.append(styles);
- el("tGame").insertAdjacentHTML("afterbegin",`<div class="shortcuts"><a class="navlink" href="#points">Kontrolpunkti</a><a class="navlink" href="#terrain">Karte un leģendas</a><a class="navlink" href="#questions">Jautājumi</a><a class="navlink" href="#story">Stāsts</a><a class="navlink" href="#saveGame">Saglabāt ↓</a></div>`);
+ el("tGame").insertAdjacentHTML("afterbegin",`<div class="shortcuts"><a class="navlink" href="#points">Kontrolpunkti</a><a class="navlink" href="#terrain">Karte un kontrolpunkti</a><a class="navlink" href="#questions">Jautājumi</a><a class="navlink" href="#story">Stāsts</a><a class="navlink" href="#saveGame">Saglabāt ↓</a></div>`);
  el("tGame").children[1].insertAdjacentHTML("afterend",`
- <section class="card" id="terrain"><h2>Karte un leģendas</h2>
+ <section class="card" id="terrain"><h2>Karte un kontrolpunkti</h2>
  <div class="bar mapModes"><button id="useOsm" class="btn sec">OpenStreetMap</button><button class="btn sec" id="ownMap">Mana karte</button><button class="btn sec" id="noMap">Bez kartes</button></div>
  <p class="mut small" id="mapHelp"></p>
  <div id="osmTools" hidden>
@@ -41,36 +41,64 @@ const Editor=(()=>{
  <label>Attēla redzamība<input id="calAlpha" type="range" min="0" max="100" value="55"></label>
  <label><input id="calMove" type="checkbox" checked> Vilkt attēlu</label>
  <div id="calMap"></div><div class="bar"><button class="btn sec" id="calFit">Ievietot pašreizējā skatā</button><button class="btn" id="calSave">Saglabāt piesaisti</button></div><p id="calMsg" role="status"></p></div>
- <div class="bar" id="pinTools"><button id="setSf" class="btn sec">S · Starts</button><button id="addByTap" class="btn sec">+ Pievienot kartē</button><button id="setFinish" class="btn sec">F · Finišs</button></div>
- <input id="uploadMap" aria-label="Izvēlēties karti" type="file" accept="image/png,image/jpeg,image/webp">
- <div class="workrow"><label>Atzīmēt kartē<select id="pick"></select></label>
+ <div class="bar" id="pinTools"><button id="setSf" class="btn sec">Starts</button><button id="addByTap" class="btn sec">+ KP</button><button id="setFinish" class="btn sec">Finišs</button></div>
+ <input hidden id="uploadMap" aria-label="Izvēlēties karti" type="file" accept="image/png,image/jpeg,image/webp">
+ <div class="workrow"><label>Izvēlētais punkts<select id="pick"></select></label>
  <button class="btn sec" id="clearPoint">Noņemt atzīmi</button>
- <button class="btn sec" id="newPoint">+ Jauns KP</button>
+
  <button class="btn sec" id="minus" aria-label="Attālināt">−</button><button class="btn sec" id="plus" aria-label="Tuvināt">+</button></div>
  <div id="osmMap" hidden></div>
  <div id="surface"><div id="plane"><img id="baseMap" draggable="false" alt="Misijas karte"><div id="dots"></div></div></div>
  <p class="small" id="position" role="status"></p><div id="legendForm" hidden>
- <b id="legendTitle"></b><div class="workrow"><label>Objekts<input id="obj"></label><label>Vieta pie objekta<input id="place"></label></div>
+ <b id="legendTitle"></b><div class="workrow"><label style="flex:0 0 90px">Punkti<input type="number" id="kpScore" min="0"></label><label>Uzdevums vai ziņa pēc atzīmes<input id="kpMessage" placeholder="Piemēram, saskaiti tilta balstus"></label></div><div class="workrow"><label>Objekts<input id="obj"></label><label>Vieta pie objekta<input id="place"></label></div>
  <label>Ko meklēt<input id="look"></label></div>
  <div id="courseList"></div><details id="calibration"><summary style="cursor:pointer">Manuāla piesaiste ar koordinātām</summary>
  <p class="mut small">Kartē izvēlies vismaz trīs zināmas vietas tālu citu no citas, kas neveido vienu taisni. Izvēlies “+ Atskaites punkts”, noklikšķini uz vietas un norādi tās platumu un garumu decimālgrādos (WGS84). Ar ceturto punktu pārbaudi kļūdu. Pirms spēles pārbaudi koordinātas dabā.</p>
  <button class="btn" id="addRef">+ Atskaites punkts</button> <button class="btn sec" id="resetRef">Dzēst piesaisti</button>
  <div id="references"></div></details><div role="status" id="quality" class="small"></div>
  <p class="mut small">Tikai QR režīmā GPS nav obligāts. Bez kalibrēšanas attālumu mērīšana nav pieejama.</p>
- <button class="btn sec" data-save>Saglabāt misiju</button></section>
- <section class="card" id="questions"><h2>Operatoru īpašību papildināšana</h2>
- <p class="mut small">Katru jautājumu var atrisināt vienreiz. Norādi mēģinājumu skaitu un piešķiramo īpašības lietošanas reižu skaitu. Jautājumi darbojas, kad ieslēgti operatori.</p>
+</section>
+ <section class="card" id="questions"><h2>Uzdevumi kontrolpunktos</h2>
+ <p class="mut">Izvēlies KP un ieraksti, ko darīt. Dalībnieks tekstu redzēs pēc atzīmes. Atbildi spēle šeit nepārbauda.</p>
+ <div class="workrow"><label>Kontrolpunkts<select id="taskPoint"></select></label><button class="btn sec" id="nextPoint">Nākamais KP →</button></div>
+ <label>Uzdevums vai ziņa<textarea id="taskText" placeholder="Piemēram, atrodiet trīs dažādu koku lapas."></textarea></label>
+ <h2 style="margin-top:24px">Papildu jautājumi</h2>
+ <p class="mut" id="questionInfo"></p>
+ <div id="bank"></div><button id="addQuestion" class="btn">+ Pievienot jautājumu</button>
+ <details><summary>Jautājumu skaits un paraugi</summary>
  <div class="workrow"><label>Jautājumu skaits (0–100)<input type="number" min="0" max="100" step="1" id="countQ"></label><button class="btn sec" id="setCount">Iestatīt skaitu</button></div>
- <div id="bank"></div><div class="workrow"><button id="addQuestion" class="btn">+ Jautājums</button>
- <button class="btn sec" id="noQuestions">Noņemt visus</button><button class="btn sec" id="defaultQuestions">Atjaunot paraugus</button><button class="btn sec" data-save>Saglabāt misiju</button></div></section>`);
- document.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{el("saveGame").click();el("saveMsg").scrollIntoView({block:"center"})});
+ <div class="bar"><button class="btn sec" id="defaultQuestions">Ielādēt paraugus</button>
+ <button class="btn sec" id="noQuestions">Noņemt visus</button></div></details></section>`);
+ function taskStep(){
+   const select=el("taskPoint"),field=el("taskText");
+   select.replaceChildren(...game.kp.map((k,i)=>new Option("KP-"+k.id+(k.leg?.o?" · "+k.leg.o:""),i)));
+   select.onchange=()=>{
+     const i=select.selectedIndex;
+     field.value=game.kp[i]?.m||"";
+     el("nextPoint").disabled=i>=game.kp.length-1;
+   };
+   select.onchange();
+   el("nextPoint").onclick=()=>{select.selectedIndex++;select.onchange();field.focus()};
+   field.oninput=()=>{
+     const i=select.selectedIndex;
+     game.kp[i].m=field.value;
+     el("kpTable").querySelector('[data-i="'+i+'"][data-f="m"]').value=field.value
+   };
+   el("questionInfo").textContent=game.abil?"Par pareizu atbildi dalībnieks iegūst papildu iespēju izmantot savu īpašību. Šo daļu vari izlaist.":"Lai dalībnieki redzētu jautājumus, pirmajā solī ieslēdz operatorus."
+ }
  let zoom=1;
  const picked=()=>el("pick").value;
  const current=()=>picked().startsWith("k")?game.kp[+picked().slice(1)]:null;
  function mapFields(){
    const k=current();el("legendForm").hidden=!k;
    if(k){
-     el("legendTitle").textContent="KP "+k.id+" · leģenda";
+     el("legendTitle").textContent="KP-"+k.id;
+     for(const [id,f] of [["kpScore","p"],["kpMessage","m"]]){
+       const field=el(id),cell=el("kpTable").querySelector('[data-i="'+game.kp.indexOf(k)+'"][data-f="'+f+'"]');
+       field.value=k[f]??"";
+       field.oninput=()=>{cell.value=field.value;k[f]=f==="p"?Math.max(0,+field.value):field.value};
+       cell.oninput=()=>field.value=cell.value
+     }
      for(const [id,f] of [["obj","o"],["place","v"],["look","l"]]){
        el(id).value=k.leg?.[f]||"";
        el(id).oninput=()=>{k.leg??={};k.leg[f]=el(id).value}
@@ -97,7 +125,7 @@ const Editor=(()=>{
    let html="";
    function mark(x,y,title,id,cls=""){
      if(!Number.isFinite(x)||!Number.isFinite(y))return;
-     html+='<span class="'+cls+(picked()===id?' selected':'')+'" style="left:'+100*x/W+'%;top:'+100*y/H+'%">'+E(title)+'</span>'
+     html+='<span data-pin="'+id+'" role="button" tabindex="0" aria-label="'+E(title)+'" class="'+cls+(picked()===id?' selected':'')+'" style="left:'+100*x/W+'%;top:'+100*y/H+'%">'+E(title)+'</span>'
    }
    if(game.sf)mark(...game.sf,game.finishPoint?"S":"S/F","sf");
    if(game.finishPoint)mark(...game.finishPoint,"F","finish");
@@ -105,14 +133,15 @@ const Editor=(()=>{
    (game.geo||[]).forEach(([x,y],i)=>mark(x,y,"A"+(i+1),"r"+i,"reference"));
    el("dots").innerHTML=html;
    const k=current(),pos=k&&M.kpLatLng(game,k);
-   el("position").textContent=picked()==="add"?"Noklikšķini uz zināmas vietas kartē.":(el("pick").selectedOptions[0]?.textContent||"")+" · "+(pos?pos.map(x=>x.toFixed(6)).join(", "):"Noklikšķini kartē, lai norādītu vietu.");
+   el("position").textContent=adding?"Klikšķini kartē, lai pievienotu nākamo KP.":picked()==="add"?"Noklikšķini uz zināmas vietas kartē.":(el("pick").selectedOptions[0]?.textContent||"")+" · "+(pos?pos.map(x=>x.toFixed(6)).join(", "):"Noklikšķini kartē, lai norādītu vietu.");
    quality()
  }
  function options(want=picked()){
    const sel=el("pick");
-   sel.replaceChildren(new Option("Starts","sf"),new Option("Finišs","finish"),...game.kp.map((k,i)=>new Option("KP-"+k.id+(k.x==null||k.y==null?" · nav vietas":""),"k"+i)),new Option("+ Atskaites punkts","add"),...(game.geo||[]).map((_,i)=>new Option("Atskaites punkts "+(i+1),"r"+i)));
+   sel.replaceChildren(new Option("Starts","sf"),new Option("Finišs","finish"),...game.kp.map((k,i)=>new Option("KP-"+k.id+(game.map&&(k.x==null||k.y==null)?" · nav vietas":""),"k"+i)),new Option("+ Atskaites punkts","add"),...(game.geo||[]).map((_,i)=>new Option("Atskaites punkts "+(i+1),"r"+i)));
+   if(!game.map){for(const o of [...sel.options])if(!o.value.startsWith("k"))o.remove();if(!want.startsWith("k"))want="k0"}
    if(game.map==="osm")sel.querySelector('option[value="add"]').remove();
-   sel.value=want;if(!sel.value)sel.value="sf";mapFields()
+   sel.value=want;if(!sel.value)sel.selectedIndex=0;mapFields()
  }
  function refs(){
    const box=el("references");box.replaceChildren();
@@ -196,6 +225,39 @@ const Editor=(()=>{
    row("Finišs","finish",game.finishPoint)
  }
  const surface=el("surface"),img=el("baseMap");let pan=null;
+ const dots=el("dots");
+ let drag=null;
+ dots.onkeydown=e=>{
+   if(e.target.dataset.pin&&(e.key==="Enter"||e.key===" ")){
+     e.preventDefault();adding=false;options(e.target.dataset.pin)
+   }
+ };
+ dots.onpointerdown=e=>{
+   const pin=e.target.closest("[data-pin]");
+   if(!pin||e.button!==0||!e.isPrimary)return;
+   e.preventDefault();
+   const rect=pin.getBoundingClientRect();
+   drag={pin,id:e.pointerId,x:e.clientX,y:e.clientY,dx:rect.left+rect.width/2-e.clientX,dy:rect.top+rect.height/2-e.clientY};
+   dots.setPointerCapture(e.pointerId);
+   pin.style.zIndex=5
+ };
+ dots.onpointermove=e=>{
+   if(!drag||drag.id!==e.pointerId)return;
+   if(!drag.pos&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<4)return;
+   const r=img.getBoundingClientRect(),limit=x=>Math.max(0,Math.min(1,x));
+   const u=limit((e.clientX+drag.dx-r.left)/r.width),v=limit((e.clientY+drag.dy-r.top)/r.height);
+   drag.pos=[Math.round(u*img.naturalWidth),Math.round(v*img.naturalHeight)];
+   drag.pin.style.left=u*100+"%";drag.pin.style.top=v*100+"%"
+ };
+ dots.onpointerup=e=>{
+   if(!drag||drag.id!==e.pointerId)return;
+   const {pin,pos}=drag;drag=null;
+   adding=false;el("pick").value=pin.dataset.pin;
+   if(pos)place(...pos);else mapFields()
+ };
+ dots.onpointercancel=dots.onlostpointercapture=e=>{
+   if(drag?.id===e.pointerId){drag=null;draw()}
+ };
  img.onpointerdown=e=>{
    if(e.button!==0||!e.isPrimary)return;
    img.setPointerCapture(e.pointerId);
@@ -223,15 +285,11 @@ const Editor=(()=>{
  };
  el("baseMap").onload=draw;
  el("clearPoint").onclick=()=>{adding=false;place(null,null)};
- el("newPoint").onclick=()=>{
-   adding=false;readGameForm();let n=1;while(game.kp.some(k=>k.id===String(n)))n++;
-   game.kp.push({id:String(n),p:1,m:"",f:[]});renderGameForm();options("k"+(game.kp.length-1))
- };
  function scale(n){zoom=Math.min(8,Math.max(1,n));el("plane").style.width=100*zoom+"%"}
  el("minus").onclick=()=>scale(zoom/1.5);el("plus").onclick=()=>scale(zoom*1.5);
  el("uploadMap").onchange=async e=>{
    const file=e.target.files[0];e.target.value="";if(!file)return;
-   if(game.map&&!confirm("Jaunā karte aizstās veco karti, koordinātas un leģendas. Turpināt? Nākamajā solī varēsi izvēlēties tukšu distanci."))return;
+   if((game.kp.length||game.sf||game.finishPoint||game.geo?.length||game.map&&game.map!=="osm")&&!confirm("Jaunā karte aizstās veco karti, koordinātas un leģendas. Turpināt? Nākamajā solī varēsi izvēlēties tukšu distanci."))return;
    try{
      if(!/^image\/(png|jpeg|webp)$/.test(file.type))throw Error();
      const img=await createImageBitmap(file),c=document.createElement("canvas");
@@ -241,7 +299,7 @@ const Editor=(()=>{
      let src;for(let q=.92;q>.3;q-=.08){src=c.toDataURL("image/jpeg",q);if(src.length<1450000)break}
      if(src.length>=1450000)throw Error();
      if(!await Vault.archive())return;
-     if((game.kp.length||game.facts.length)&&confirm("Sākt ar tukšu distanci bez parauga KP un stāsta? Izvēlies “Atcelt”, lai saglabātu esošos numurus un ziņas.")){
+     if((game.kp.length||game.facts.length)&&confirm("Sākt ar tukšu distanci bez KP un stāsta? Izvēlies “Atcelt”, lai saglabātu esošos numurus un ziņas.")){
        game.autoNumbers=true;game.kp=[];game.facts=[];game.end={full:"",part:"",fail:""};game.bonus=0;
        game.title="Mana distance";game.brief="Izvēlies maršrutu, apmeklē kontrolpunktus un atgriezies finišā noteiktajā laikā.";
      }
@@ -259,16 +317,26 @@ const Editor=(()=>{
    const list=game.tasks??window.MISIJA_TASKS;
    el("countQ").value=list.length;
    el("bank").innerHTML=list.map((t,i)=>`<details><summary>${i+1}. ${E(t.q||"Jauns jautājums")} · +${t.reward}</summary>
-    <label>Jautājums<textarea data-t="q">${E(t.q)}</textarea></label>
+    <label>Jautājums<textarea data-t="q" placeholder="Piemēram, kurā debespusē aust saule?">${E(t.q)}</textarea></label>
     <div class="workrow"><label>Veids<select data-t="type"><option value="text">Teksts</option><option value="num">Skaitlis</option><option value="range">Intervāls</option></select></label>
     <label>Atbilde<input data-t="answer" value="${E(t.answer??(t.type==="range"?atob(t.r):t.type==="num"?M.taskNum(t.show):t.show))}"></label></div>
-    <div class="mut small">Teksta varianti ar |, piemēram, zils|zilā. Intervālam raksti abas robežas, piemēram, 2|2,4.</div>
+    <div class="mut small"></div><details><summary>Norāde, mēģinājumi un atlīdzība</summary>
     <label>Norāde<input data-t="hint" value="${E(t.hint||"")}"></label>
     <div class="workrow"><label>Mēģinājumi<input type="number" min="1" max="9" data-t="tries" value="${t.tries}"></label>
     <label>Papildu reizes<input type="number" min="1" max="9" data-t="reward" value="${t.reward}"></label>
-    <button class="btn sec">Dzēst</button></div></details>`).join("")||'<p class="mut">Jautājumu nav.</p>';
-   el("bank").querySelectorAll("details").forEach((box,i)=>{
-     box.querySelector("select").value=list[i].type;
+    </div></details><div class="bar"><button class="btn sec">Dzēst</button><button class="btn">Gatavs</button></div></details>`).join("")||'<p class="mut"></p>';
+   el("bank").querySelectorAll(":scope > details").forEach((box,i)=>{
+     const type=box.querySelector("select");
+     type.value=list[i].type;
+     type.onchange=()=>box.querySelector(".mut").textContent=({text:"Pieņem vairākas atbildes, piemēram, zils|zilā.",num:"Ievadi vienu skaitli, piemēram, 12.",range:"Ievadi abas robežas, piemēram, 2|2,4."})[type.value];
+     type.onchange();
+     box.querySelectorAll("button")[1].onclick=()=>{
+       for(const f of ["q","answer"]){
+         const input=box.querySelector('[data-t="'+f+'"]');
+         if(!input.value.trim()){input.focus();return}
+       }
+       box.open=false
+     };
      box.querySelector("button").onclick=()=>{custom().splice(i,1);questions()};
      box.oninput=e=>{
        const t=custom()[i],f=e.target.dataset.t;
@@ -340,7 +408,7 @@ const Editor=(()=>{
    }
    return ""
  }
- let osm,marks,adding=true,lastId,fitPending=true,own=false;
+ let osm,marks,adding=false,lastId,fitPending=true;
  const isOsm=()=>game.map==="osm";
  function drawOsm(){
    if(!osm||!isOsm())return;
@@ -352,7 +420,7 @@ const Editor=(()=>{
      if(position&&M.validCoord(position.lng,position.lat))place(+position.lng.toFixed(6),+position.lat.toFixed(6))
    });
    const k=current();
-   el("position").textContent=adding?"Klikšķini kartē, lai pievienotu KP. Velc marķieri, lai to pārvietotu, vai izvēlies to leģendas maiņai.":(k?"KP "+k.id:picked()==="finish"?"Finišs":"Starts")+" · klikšķini kartē, lai norādītu vietu.";
+   el("position").textContent=adding?"Klikšķini kartē, lai pievienotu nākamo KP.":(k?"KP "+k.id:picked()==="finish"?"Finišs":"Starts")+" · klikšķini kartē, lai norādītu vietu.";
  }
  function refreshOsm(){
    if(!isOsm()||!el("osmMap").offsetWidth)return;
@@ -373,28 +441,32 @@ const Editor=(()=>{
  function controls(){
    Alignment.sync();el("pinTools").hidden=!game.map;
    const on=isOsm(),image=game.map&&!on;
-   el("newPoint").hidden=on;
+
    el("clearPoint").hidden=!game.map;el("clearPoint").disabled=false;
    el("pick").closest(".workrow").hidden=!game.map&&!game.kp.length;
-   if(lastId!==game.id){lastId=game.id;fitPending=true;adding=on;own=!!image;scale(1);el("surface").scrollLeft=el("surface").scrollTop=0;el("pick").value="sf"}
+   el("addKp").hidden=!!game.map;
+   el("gCheck").closest(".grid3").hidden=!game.map;
+   el("gRadius").parentElement.hidden=el("gCheck").value==="qr";
+   el("gpsHelp").hidden=!game.map||el("gCheck").value==="qr";
+   if(lastId!==game.id){lastId=game.id;fitPending=true;adding=false;modeChosen=false;scale(1);el("surface").scrollLeft=el("surface").scrollTop=0;el("pick").value="sf"}
    el("osmTools").hidden=el("osmMap").hidden=!on;
    el("calibration").hidden=el("quality").hidden=el("quality").nextElementSibling.hidden=!image;
    el("plus").hidden=el("minus").hidden=!image;
-   el("uploadMap").hidden=!own;
+   el("ownMap").textContent=image?"Mainīt attēlu":"Mana karte";
    el("useOsm").setAttribute("aria-pressed",on);
    el("ownMap").setAttribute("aria-pressed",!!image);
    el("noMap").setAttribute("aria-pressed",!game.map);
-   el("mapHelp").textContent=on?"Izvēlies startu, pievieno KP un atzīmē finišu. GPS koordinātas saglabājas automātiski. OpenStreetMap fonam vajag internetu.":image||own?"Izvēlies JPG, PNG vai WebP, kuru drīksti izplatīt. Velc ar peli, tuvini ar ritenīti. GPS režīmam savieto attēlu ar karti.":"Izvēlies OpenStreetMap, augšupielādē savu karti vai pievieno KP bez kartes tikai QR režīmā.";
+   el("mapHelp").textContent=game.map?"Atzīmē startu, tad klikšķini kartē katram KP. Velc punktu, lai to pārvietotu. Izvēlies KP, lai zem kartes pievienotu uzdevumu.":"Pievieno kontrolpunktus un izdrukā to QR kodus.";
    el("kpTable").querySelectorAll('[data-f="id"]').forEach(a=>a.readOnly=!!game.autoNumbers);
    const cols=el("kpTable").querySelectorAll("th");
    cols[4].textContent=on?"Garums":"Kartē X";cols[5].textContent=on?"Platums":"Kartē Y";
-   el("points").nextElementSibling.textContent=on?"Koordinātas aprēķina karte. Izvēlies marķieri un klikšķini jaunajā vietā, lai pārvietotu punktu.":"Attēla kartē X un Y apzīmē atrašanās vietu pikseļos.";
+   el("points").nextElementSibling.textContent=!game.map?"Katram KP ir savs QR kods.":on?"Koordinātas aprēķina karte. Izvēlies marķieri un klikšķini jaunajā vietā, lai pārvietotu punktu.":"Attēla kartē X un Y apzīmē atrašanās vietu pikseļos.";
    el("kpTable").querySelectorAll('[data-f="x"],[data-f="y"]').forEach(a=>{a.readOnly=on;a.step="any"});
    if(on)requestAnimationFrame(refreshOsm)
  }
  async function choose(map){
-   if(game.map===map){own=false;controls();return}
-   if(game.map&&!confirm("Nomainīt karti un noņemt iepriekšējās koordinātas? KP numuri un leģendas paliks."))return;
+   if(game.map===map){controls();return}
+   if(game.map&&(game.kp.length||game.sf||game.map!=="osm")&&!confirm("Nomainīt karti un noņemt iepriekšējās koordinātas? KP numuri un leģendas paliks."))return;
    if(!await Vault.archive())return;game.finishPoint=null;game.map=map;game.geo=[];game.sf=null;
    for(const k of game.kp)for(const f of ["lat","lng","x","y"])delete k[f];
    game.id="m-"+M.newKey().slice(0,10);game.key=M.newKey();
@@ -404,14 +476,14 @@ const Editor=(()=>{
    if(map&&game.kp.length){adding=false;options("k0")}
  }
  let modeChosen=false;
- el("gCheck").addEventListener("change",()=>modeChosen=true);
+ el("gCheck").addEventListener("change",()=>{modeChosen=true;controls()});
  el("useOsm").onclick=()=>choose("osm");
  el("noMap").onclick=()=>choose("");
- el("ownMap").onclick=()=>{own=true;el("uploadMap").hidden=false;el("uploadMap").click()};
+ el("ownMap").onclick=()=>{el("uploadMap").click()};
  el("alignBtn").onclick=()=>{if(el("alignment").hidden)Alignment.mount();else el("alignment").hidden=true};
  el("setFinish").onclick=()=>{adding=false;options("finish")};
  el("setSf").onclick=()=>{adding=false;options("sf")};
- el("addByTap").onclick=()=>{adding=!adding;draw()};
+ el("addByTap").onclick=()=>{adding=true;draw()};
  el("fitPoints").onclick=()=>TerrainMap.bounds(osm,game);
  el("locate").onclick=()=>{
    if(!navigator.geolocation)return alert("GPS nav pieejams.");
@@ -426,5 +498,5 @@ const Editor=(()=>{
    else if(img.getAttribute("src")!==game.map)img.src=game.map;
    options();refs();questions()
  }
- return {render,validate}
+ return {render,validate,taskStep}
 })();

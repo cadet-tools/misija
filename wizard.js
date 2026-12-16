@@ -17,7 +17,26 @@ const Wizard=(()=>{
  gameBox.append(controls);
  const msg=$("saveMsg");gameBox.insertBefore(msg,controls);
  const mode=$("gCheck").closest(".grid3");terrain.querySelector("h2").after(mode);
- terrain.append(settings.lastElementChild);
+ const gps=settings.lastElementChild;gps.id="gpsHelp";terrain.append(gps);
+ mode.classList.add("verification");
+ terrain.querySelector(".mapModes").after(mode);
+ $("pinTools").append($("minus"),$("plus"));
+
+ $("position").before($("pick").closest(".workrow"));
+
+ function optional(card,title){
+   const details=document.createElement("details");details.className="optional";
+   details.innerHTML="<summary>"+title+"</summary>";
+   details.append(...card.childNodes);card.append(details)
+ }
+ optional(story,"Stāsts un atklājamās ziņas");
+ optional(points,"Kontrolpunktu tabula un koordinātas");
+ $("legendForm").before($("addKp"));
+ $("addKp").addEventListener("click",()=>{
+   $("pick").value="k"+(game.kp.length-1);$("pick").dispatchEvent(new Event("change"));$("kpMessage").focus()
+ });
+ $("gBrief").placeholder="Ko dalībniekiem vajadzētu zināt pirms starta?";
+
  const stepButtons=[...tabs.children];
  let current=0;
  function show(n,scroll=true){
@@ -27,6 +46,7 @@ const Wizard=(()=>{
    $("backStep").hidden=!n;
    $("nextStep").textContent=["Izvēlēties karti →","Tālāk uz uzdevumiem →","Pārskatīt misiju →","Saglabāt un rādīt QR →"][n];
    if(n===1)Editor.render();
+   if(n===2)Editor.taskStep();
    if(n===3){
      $("review").textContent=game.title+" · "+(game.course==="order"?"Pavēles distance":"Rogainings")+" · "+game.min+" min · "+game.kp.length+" KP · "+M.maxPoints(game)+" p. · "+$("gCheck").selectedOptions[0].textContent;
      $("stepPrint").hidden=game.check==="gps";

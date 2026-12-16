@@ -157,11 +157,12 @@ video{width:100%;max-width:480px;border-radius:14px;background:#000;aspect-ratio
   <!-- IESTATĪJUMI -->
   <section id="tGame" class="hidden">
     <div class="card">
-      <div class="topline"><h2>Misijas iestatījumi</h2><div class="bar"><button class="btn sec" id="blank">Tukša misija</button><button class="btn sec" id="sample">Ielādēt paraugu</button></div></div><p class="mut small">Izveido distanci un pievieno kontrolpunktus. Karti un jautājumus vari pievienot vēlāk.</p>
+      <div class="topline"><h2>Misijas iestatījumi</h2><div class="bar"><button class="btn sec" id="blank">+ Jauna distance</button></div></div><p class="mut small">Jauna distance sākas ar tukšu OpenStreetMap karti. Nākamajā solī vari izvēlēties arī savu karti vai spēli bez kartes.</p>
+      <details class="optional"><summary>Izmēģināt paraugu</summary><p>Atsevišķa distance ar 14 kontrolpunktiem un stāstu. Pašreizējā distance paliks sadaļā “Manas distances”.</p><button class="btn sec" id="sample">Ielādēt paraugu</button></details>
 
       <label>Distances veids<select id="course"><option value="free">Rogainings · brīva izvēle</option><option value="order">Pavēles distance · visi KP pēc kārtas</option></select></label>
       <label>Nosaukums</label><input id="gTitle">
-      <label>Leģenda / instruktāža</label><textarea id="gBrief"></textarea>
+      <label>Norādes dalībniekiem (pēc izvēles)</label><textarea id="gBrief"></textarea>
       <div class="grid3">
         <div><label>Laika limits (min)</label><input id="gMin" type="number" min="1"></div>
         <div><label>Sods par nokavēto minūti (p.)</label><input id="gPen" type="number" min="0"></div>
@@ -182,7 +183,7 @@ video{width:100%;max-width:480px;border-radius:14px;background:#000;aspect-ratio
     </div>
     <div class="card">
       <h2 id="story">Spēles stāsts un atklājamās ziņas</h2>
-      <p class="mut small">Katru ziņu var atklāt vienā vai vairākos KP. Finišā dalībnieks redz izlūkošanas ziņojumu ar atrastajām ziņām, un neatrastās ir aizklātas. Īsais ID tiek izmantots KP tabulā kolonnā “Ziņas”.</p>
+      <p class="mut small">Katru ziņu var atklāt vienā vai vairākos KP. Finišā dalībnieks redz kopsavilkumu ar atrastajām ziņām, un neatrastās ir aizklātas. Īsais ID tiek izmantots KP tabulā kolonnā “Ziņas”.</p>
       <div style="overflow:auto"><table id="factTable"></table></div>
       <div class="bar"><button class="btn sec" id="addFact">+ Pievienot ziņu</button></div>
       <label>Iznākums: visas ziņas noskaidrotas</label><textarea id="eFull"></textarea>
@@ -199,7 +200,7 @@ video{width:100%;max-width:480px;border-radius:14px;background:#000;aspect-ratio
       <div class="bar">
         <button class="btn" id="saveGame">Saglabāt</button>
         <button class="btn warn" id="newKey">Atjaunot kodus</button>
-        <button class="btn bad" id="resetGame">Ielādēt Vējiņu kausa paraugu</button>
+
       </div>
       <p class="mut small">“Atjaunot kodus” izveido jaunu atslēgu: vecie izdrukātie KP un vecās starta saites vairs neder. Izmanto, ja gribi, lai dalībnieki nevarētu izmantot iepriekšējās reizes QR bildes.</p>
       <p class="small" id="saveMsg"></p>
@@ -218,6 +219,7 @@ video{width:100%;max-width:480px;border-radius:14px;background:#000;aspect-ratio
 <script src="ops.js"></script>
 <script src="tasks.js"></script>
 <script src="game.js"></script>
+<script src="sample.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 let game=loadGame(), results=loadResults(), stopScan=null, lastScan='';
@@ -230,8 +232,7 @@ function loadGame(){try{const g=JSON.parse(localStorage.getItem('misija_admin_ga
     g.v=D.v;localStorage.setItem('misija_admin_game',JSON.stringify(g));return g}
 }catch(e){}return freshGame()}
 function freshGame(sample=false){
-  const g=structuredClone(window.MISIJA_DEFAULT);
-  if(!sample)Object.assign(g,{autoNumbers:true,course:"free",title:"Mana distance",brief:"Apmeklē kontrolpunktus un atgriezies finišā laikā.",min:60,bonus:0,phone:"",map:"",sf:null,geo:[],check:"qr",facts:[],end:{full:"",part:"",fail:""},kp:[]});
+  const g=structuredClone(sample?window.MISIJA_SAMPLE:window.MISIJA_DEFAULT);
   g.tasks=[];
   g.key=M.newKey();g.id='m-'+M.newKey().slice(0,10);
   localStorage.setItem('misija_admin_game',JSON.stringify(g));
@@ -428,7 +429,7 @@ async function renderStart(){
   if(typeof M.gameDiff!=='function'){$('startLink').textContent='Lapa ielādēta no vecas versijas. Pārlādē lapu (vēlreiz, ja vajag).';$('startQr').innerHTML='';return}
   $("startQr").replaceChildren();$("startLink").textContent="";$("share").hidden=true;
   $("copyStart").disabled=$("printStart").disabled=true;
-  const packet=await M.pack(M.gameDiff(game,window.MISIJA_DEFAULT));
+  const packet=await M.pack(game.map==="lof-map.jpg"?M.gameDiff(game,window.MISIJA_SAMPLE):game);
   if($("tStart").classList.contains("hidden"))return;
   const file=!packet||packet.length>1650;
   $("share").hidden=!file;
@@ -470,7 +471,7 @@ function renderGameForm(){
   $('eFull').value=game.end.full||'';$('ePart').value=game.end.part||'';$('eFail').value=game.end.fail||'';
   $('factTable').innerHTML='<tr><th style="width:110px">ID</th><th style="width:130px">Nosaukums</th><th>Ziņas teksts ziņojumā</th><th>Atrodama KP</th><th></th></tr>'+
     game.facts.map((f,i)=>`<tr><td><input data-fi="${i}" data-f="id" value="${M.esc(f.id)}"></td><td><input data-fi="${i}" data-f="t" value="${M.esc(f.t)}"></td><td><textarea data-fi="${i}" data-f="x">${M.esc(f.x)}</textarea></td><td class="small">${game.kp.filter(k=>(k.f||[]).includes(f.id)).map(k=>k.id).join(', ')||'<span class="bad">nekur!</span>'}</td><td><button class="btn sec" style="padding:6px 10px" onclick="delFact(${i})">✕</button></td></tr>`).join('');
-  $('kpTable').innerHTML='<tr><th style="width:80px">KP</th><th style="width:80px">Punkti</th><th>Izlūkziņa (redz pēc skenēšanas)</th><th style="width:150px">Ziņas (ID, ar komatu)</th><th style="width:80px">Kartē X</th><th style="width:80px">Kartē Y</th><th></th></tr>'+
+  $('kpTable').innerHTML='<tr><th style="width:80px">KP</th><th style="width:80px">Punkti</th><th>Uzdevums vai ziņa pēc atzīmes</th><th style="width:150px">Ziņas (ID, ar komatu)</th><th style="width:80px">Kartē X</th><th style="width:80px">Kartē Y</th><th></th></tr>'+
     game.kp.map((k,i)=>`<tr><td><input data-i="${i}" data-f="id" value="${M.esc(k.id)}"></td><td><input data-i="${i}" data-f="p" type="number" min="0" value="${k.p}"></td><td><textarea data-i="${i}" data-f="m">${M.esc(k.m)}</textarea></td><td><input data-i="${i}" data-f="f" value="${M.esc((k.f||[]).join(', '))}" placeholder="piem. laiks"></td><td><input data-i="${i}" data-f="x" type="number" value="${k.x??''}"></td><td><input data-i="${i}" data-f="y" type="number" value="${k.y??''}"></td><td><button class="btn sec" style="padding:6px 10px" onclick="delKp(${i})">✕</button></td></tr>`).join('');
   Editor.render();
   $("summary").textContent=game.min+" MIN  /  "+game.kp.length+" KP  /  "+M.maxPoints(game)+" P.";
@@ -508,16 +509,26 @@ $('newKey').onclick=async()=>{
   readGameForm();const err=Editor.validate();if(err)return alert(err);if(!await Vault.archive())return;game.key=M.newKey();game.id='m-'+M.newKey().slice(0,8);saveGameLS();renderGameForm();renderResults();
   $('saveMsg').className='small ok';$('saveMsg').textContent='✓ Jauna misija izveidota. Izdrukā KP no jauna un izsūti jaunu starta saiti.';
 };
-$("sample").onclick=()=>$("resetGame").click();
-$("blank").onclick=async()=>{if(await Vault.archive()){game=freshGame();saveGameLS();renderGameForm();renderResults();$("saveMsg").textContent=""}};
-$('resetGame').onclick=async()=>{if(!await Vault.archive())return;game=freshGame(true);saveGameLS();renderGameForm();renderResults();Wizard.show(0)};
+
+$("blank").onclick=async()=>{if(await Vault.archive()){game=freshGame();$("sample").closest("details").open=false;saveGameLS();renderGameForm();renderResults();Wizard.show(0);$("saveMsg").textContent="";$("gTitle").select()}};
+$('sample').onclick=async()=>{if(!await Vault.archive())return;game=freshGame(true);$("sample").closest("details").open=false;saveGameLS();renderGameForm();renderResults();Wizard.show(0)};
 
 </script>
 <script src="library.js"></script><script src="align.js"></script><script src="editor.js"></script>
 <script src="wizard.js"></script>
 <script>
-document.querySelector('button[data-tab="tGame"]').click();Vault.init();
-renderResults();
+async function openEditor(){
+  // Paraugu atkārtoti atver tikai pēc vadītāja izvēles.
+  if(game.map==="lof-map.jpg"){
+    try{
+      await Vault.keep(game);
+      game=freshGame()
+    }catch{ /* Ja arhīvs nav pieejams, saglabā aktīvo distanci. */ }
+  }
+  document.querySelector('button[data-tab="tGame"]').click();Vault.init();
+  renderResults()
+}
+openEditor();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

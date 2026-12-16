@@ -82,8 +82,8 @@ const Vault=(()=>{
      },750)
    };
    $("tGame").addEventListener("input",schedule);
-   $("tGame").addEventListener("click",e=>{if(e.target.closest("button,#baseMap,#osmMap"))schedule()});
-   $("tGame").addEventListener("pointerup",e=>{if(e.target.closest("#baseMap,#osmMap"))schedule()});
+   $("tGame").addEventListener("click",e=>{if(e.target.closest("button,#baseMap,#dots,#osmMap"))schedule()});
+   $("tGame").addEventListener("pointerup",e=>{if(e.target.closest("#baseMap,#dots,#osmMap"))schedule()});
    $("uploadMap").addEventListener("change",schedule);
    keep(game).catch(()=>{$("saveMsg").textContent="Pārlūka vēstures krātuve nav pieejama."});
  }

@@ -12,5 +12,6 @@
 #mapVp:has(.fieldMap) .maplegend{max-width:calc(100% - 92px)}
 .leaflet-container .leaflet-control-attribution{font-size:11px;background:#fffffff5}
 .leaflet-container .leaflet-control-attribution a{color:#064b75}
-.waypoint:not(.startPin){width:auto!important;min-width:42px;padding:0 4px;transform-origin:center;border-radius:17px;font-size:12px;text-align:center}
-.waypoint:not(.startPin){margin-left:-21px!important}
+.waypoint:not(.startPin){box-sizing:border-box;border-radius:50%;font:700 12px "Saira Condensed",sans-serif;white-space:nowrap}
+#osmMap .waypoint{cursor:grab}
+#osmMap .waypoint:active{cursor:grabbing}

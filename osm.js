@@ -33,9 +33,9 @@ const TerrainMap=(()=>{
      if(!Number.isFinite(x)||!Number.isFinite(y))return;
      const marker=L.marker([y,x],{draggable:!!onPick,interactive:!!onPick,keyboard:!!onPick,title:caption,
        icon:L.divIcon({className:"waypoint"+(selected?" active":"")+(done?" seen":"")+(id<0?" startPin":""),
-         html:M.esc(caption),iconSize:[32,32]}),zIndexOffset:selected?500:0}).addTo(layer);
+         html:M.esc(caption),iconSize:id<0?[32,32]:[42,42]}),zIndexOffset:selected?500:0}).addTo(layer);
      if(onPick)marker.on("click",()=>onPick(id)).on("dragend",()=>onPick(id,marker.getLatLng().wrap()));
-     if(id>=0)marker.bindTooltip(String(g.kp[id].p)+" p.",{permanent:true,direction:"bottom",offset:[0,14],className:"ptValue"})
+     if(id>=0)marker.bindTooltip(String(g.kp[id].p)+" p.",{permanent:true,direction:"bottom",offset:[0,21],className:"ptValue"})
    }
    if(g.course==="order"){
      const route=[g.sf,...g.kp.map(k=>[k.x,k.y]),g.finishPoint].filter(p=>p&&M.validCoord(...p)).map(p=>[p[1],p[0]]);

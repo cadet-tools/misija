@@ -93,3 +93,33 @@ input::file-selector-button{color:var(--good);background:#1a3221;border:none;pad
 #courseList .btn:first-child{min-width:0;overflow-wrap:anywhere}
 #terrain #pinTools{display:flex;flex-wrap:wrap}
 #calMap .leaflet-marker-icon.calPin{cursor:grab}
+.optional>summary,#questions summary{color:var(--good);cursor:pointer;font-size:18px}
+.optional[open]>summary{margin-bottom:16px}
+#terrain .mapModes,#terrain #pinTools,#osmTools,#osmTools>.bar,#terrain .verification{display:grid;gap:8px;align-items:end;grid-template-columns:repeat(3,minmax(0,1fr))}
+#terrain .verification{grid-template-columns:2fr 1fr;margin:10px 0}
+#terrain .verification select,#terrain .verification input{height:46px}
+#terrain #pinTools{grid-template-columns:repeat(3,minmax(0,1fr)) auto auto;margin:12px 0;gap:6px}
+#terrain #pinTools:has(#plus[hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}
+#osmTools{grid-template-columns:1fr 1.15fr}
+#osmTools>.bar{grid-template-columns:1fr 1fr;margin:0}
+#osmTools>.bar:last-child{grid-template-columns:minmax(0,1fr) auto;grid-row:1}
+#terrain #osmTools input{width:100%;margin:0;height:44px}
+#terrain .mapModes button,#terrain #pinTools button,#osmTools button{min-width:0;padding:6px;min-height:44px;font-size:17px}
+#terrain #pinTools :is(#plus,#minus){width:44px;font-size:22px}
+#dots span:active{cursor:grabbing}
+#terrain #legendTitle{color:var(--good);font-size:21px}
+#terrain #position{margin:8px 0}
+#terrain #mapHelp{margin:12px 0}
+#terrain #alignBtn{margin:0 0 6px}
+#terrain #pick{width:100%}
+#questions #bank:has(>p:empty){display:none}
+#questions #addQuestion{margin:6px 0 10px}
+@media(max-width:780px){
+ #osmTools{grid-template-columns:1fr}
+ #terrain .mapModes{grid-template-columns:1.35fr 1fr 1fr;gap:4px}
+ #terrain .mapModes button,#terrain #pinTools button,#osmTools button{padding:4px 2px;font-size:15px}
+ #terrain #pinTools{gap:3px}
+ #terrain #pinTools :is(#plus,#minus){width:36px}
+ #terrain .verification{gap:4px}
+ #terrain #clearPoint{padding:8px;font-size:15px}
+}
