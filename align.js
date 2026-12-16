@@ -70,7 +70,7 @@ const Alignment=(()=>{
        el("calMsg").textContent="✓ Kalibrācija saglabāta. Pārbaudi kontrolpunktus dabā.";
      }
    }
-   local=false;visible=true;map.invalidateSize();overlay.src=game.map;overlay.width=source.naturalWidth;overlay.height=source.naturalHeight;
+   local=false;visible=true;map.invalidateSize();overlay.referrerPolicy="no-referrer";overlay.src=LinkedMap.src(game);overlay.width=source.naturalWidth;overlay.height=source.naturalHeight;
    const f=M.pxToLatLng(game);
    if(f){
      const w=source.naturalWidth,h=source.naturalHeight;

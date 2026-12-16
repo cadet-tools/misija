@@ -6,7 +6,7 @@
     vp.style.touchAction = 'none';
     const inner = document.createElement('div');
     inner.style.cssText = 'position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform';
-    const img = new Image(); img.src = game.map; img.draggable = false;
+    const img = new Image(); img.referrerPolicy="no-referrer"; img.src = LinkedMap.src(game); img.draggable = false;
     img.style.cssText = 'display:block;user-select:none;-webkit-user-drag:none';
     const svg = document.createElementNS(SVGNS, 'svg');
     svg.style.cssText = 'position:absolute;left:0;top:0;overflow:visible;pointer-events:none';

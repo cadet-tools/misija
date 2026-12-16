@@ -273,7 +273,7 @@
     (!g.tasks||Array.isArray(g.tasks)&&g.tasks.every(t=>/^[a-z0-9_-]+$/i.test(t.id)&&typeof t.q==="string"&&[t.tries,t.reward].every(n=>Number.isInteger(n)&&n>=1&&n<=9)))&&
     (g.uses==null||Number.isInteger(g.uses)&&g.uses>=1&&g.uses<=9)&&
     (g.bonus==null||Number.isFinite(g.bonus))&&
-    (!g.facts||Array.isArray(g.facts)&&g.facts.every(f=>typeof f.id==="string"&&typeof f.t==="string"&&typeof f.x==="string"))&&(!g.map||g.map==="osm"&&g.kp.every(k=>M.validCoord(k.x,k.y)&&k.lat==null&&k.lng==null)&&(!g.sf||Array.isArray(g.sf)&&g.sf.length===2&&M.validCoord(...g.sf))||g.map==="lof-map.jpg"||/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(g.map));
+    (!g.facts||Array.isArray(g.facts)&&g.facts.every(f=>typeof f.id==="string"&&typeof f.t==="string"&&typeof f.x==="string"))&&(!g.map||g.map==="osm"&&g.kp.every(k=>M.validCoord(k.x,k.y)&&k.lat==null&&k.lng==null)&&(!g.sf||Array.isArray(g.sf)&&g.sf.length===2&&M.validCoord(...g.sf))||g.map==="external"&&LinkedMap.valid(g.mapLink)||g.map==="lof-map.jpg"||/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(g.map));
   M.packageKey=g=>M.cyrb53(JSON.stringify(g)).toString(36);
   M.taskNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
   M.taskNum = s => { const m = String(s || '').replace(',', '.').match(/-?\d+(\.\d+)?/); return m ? Number(m[0]) : NaN; };

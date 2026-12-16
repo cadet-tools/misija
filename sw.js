@@ -34,6 +34,12 @@ self.addEventListener('fetch', e => {
   // Lapas un kods (html, js, css): ja ir internets, vienmēr jaunākā versija, lai tās nesajaucas savā starpā.
   // Lielie faili (karte, fonti, ikonas): no kešatmiņas uzreiz.
   const path = new URL(req.url).pathname;
+  if(req.url.startsWith(new URL("./__map_cache__/",self.registration.scope).href)){
+    if(req.destination==="image"&&req.mode==="no-cors"){
+      e.respondWith(caches.open("cadet-misija-images-v1").then(c=>c.match(req.url)).then(r=>r||Response.error()))
+    }else e.respondWith(Response.error());
+    return
+  }
   const isPage = req.mode === 'navigate' || path.endsWith('/') || /\.(html?|js|css|webmanifest)$/.test(path);
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);

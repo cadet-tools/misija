@@ -434,7 +434,7 @@ async function renderStart(){
   $("startQr").replaceChildren();$("startLink").textContent="";$("share").hidden=true;
   $("copyStart").disabled=$("printStart").disabled=true;
   const sourceId=game.id;
-  const packet=await M.pack(game.mapLink&&game.map?.startsWith("data:image/")?{...game,map:"linked"}:game.map==="lof-map.jpg"?M.gameDiff(game,window.MISIJA_SAMPLE):game);
+  const packet=await M.pack(game.mapLink&&(game.map==="external"||game.map?.startsWith("data:image/"))?{...game,map:"linked"}:game.map==="lof-map.jpg"?M.gameDiff(game,window.MISIJA_SAMPLE):game);
   if(sourceId!==game.id||$("tStart").classList.contains("hidden"))return;
   const file=!packet||packet.length>1650;
   $("share").hidden=!file;
@@ -527,6 +527,9 @@ async function openEditor(){
     try{const saved=await Vault.op("routes","get",active);if(saved)game=saved.data}catch{}
   }
   if(Vault.removed(game.id))game=freshGame();
+  if(game.map==="external"){
+    try{await LinkedMap.restore(game.mapLink)}catch{}
+  }
   // Paraugu atkārtoti atver tikai pēc vadītāja izvēles.
   if(game.map==="lof-map.jpg"&&!game.customCourse){
     try{

@@ -37,7 +37,7 @@ const Vault=(()=>{
    const out=$("routeName");
    if(!out)return;
    checkRecovery();out.textContent=game.title;
-   $("routeMeta").textContent=mapName(game)+" · "+game.kp.length+" KP · "+game.id.slice(-5).toUpperCase()+" · v31";
+   $("routeMeta").textContent=mapName(game)+" · "+game.kp.length+" KP · "+game.id.slice(-5).toUpperCase()+" · v32";
    $("repeatRoute").hidden=!game.kp.length;
  }
  function mapName(g){return g.mapLink?"Karte no saites":g.map==="osm"?"OpenStreetMap":g.map==="lof-map.jpg"?"Parauga karte":g.map?"Sava karte":"Bez kartes"}
@@ -52,6 +52,10 @@ const Vault=(()=>{
  }
  async function activate(g,step=0){
    if(removed(g.id))return;
+   if(g.map==="external"&&!LinkedMap.src(g)){
+     try{if(!await LinkedMap.restore(g.mapLink))return}
+     catch{alert("Karti nevar ielādēt. Pārbaudi internetu un kartes saiti.");return}
+   }
    clearTimeout(timer);timer=null;
    const old=game;
    try{game=g;saveGameLS()}catch{game=old;return}

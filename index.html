@@ -558,6 +558,10 @@ async function init(){
   }
   if(!game&&previous&&(h==='#resume'||M.parseKp(h)))game=previous;
   if(!game){lobby('Vispirms noskenē vadītāja starta QR kodu.');return}
+  if(game.map==="external"&&!LinkedMap.src(game)){
+    try{if(!await LinkedMap.restore(game.mapLink)){lobby("Kartes ielāde atcelta.");return}}
+    catch{lobby("Karti nevar atvērt. Pārbaudi internetu un kartes saiti.");return}
+  }
   for(const id of ["mapBtn1","mapBtn2"])$(id).classList.toggle("hidden",!game.map);
   if(game.map==="osm"){$("areaRetry").onclick=()=>Forest.prepare(game);Forest.prepare(game)}
   st=load();
@@ -1215,6 +1219,9 @@ async function offlineCheck(){
     if(n>=total&&ctl){
       if(!game||game.map==="linked"){setTimeout(poll,350);return}
       if(game.map==="osm"&&!Forest.ready){setLoad(.98,"GAIDA BEZSAISTES KARTI","Spēles faili saglabāti. Pārbaudi kartes statusu zemāk.","run");setTimeout(poll,1200);return}
+      if(game.map==="external"&&!await LinkedMap.cached(game.mapLink)){
+        setLoad(.98,"KARTE TIKAI TIEŠSAISTĒ","Karti nevar saglabāt bezsaistē. Pirms starta ar internetu pārlādē lapu vai prasi vadītājam attēla failu.","bad");return
+      }
       if(game.map==="lof-map.jpg"){
         try{
           const cache=await caches.open(MISIJA_CACHE);

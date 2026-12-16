@@ -30,7 +30,7 @@ const Editor=(()=>{
  <div class="bar mapModes"><button id="useOsm" class="btn sec">OpenStreetMap</button><button class="btn sec" id="ownMap">Mana karte</button><button class="btn sec" id="byLink">No saites</button><button class="btn sec" id="noMap">Bez kartes</button></div>
  <div id="linkForm" hidden>
  <div class="workrow"><label>Publiska kartes saite<input type="url" autocomplete="off" id="mapURL" placeholder="https://…"></label><button class="btn" id="loadURL">Ielādēt karti</button></div>
- <p class="mut small">JPG, PNG vai WebP līdz 20 MB. Der tieša HTTPS saite, arī publiska Google Drive vai Dropbox attēla saite, ja serviss atļauj lejupielādi. Saite nonāks pie dalībniekiem. Izmanto tikai publiskus attēlus, kurus drīksti izplatīt.</p>
+ <p class="mut small">JPG, PNG, GIF vai WebP. Der tieša HTTPS saite, arī publiska Google Drive vai Dropbox attēla saite, ja serviss atļauj lejupielādi. Saite nonāks pie dalībniekiem. Izmanto tikai publiskus attēlus, kurus drīksti izplatīt.</p>
  <p id="linkStatus" role="status"></p></div>
  <p class="mut small" id="mapHelp"></p>
  <div id="osmTools" hidden>
@@ -47,7 +47,7 @@ const Editor=(()=>{
  <div id="calMap"></div><div class="bar"><button class="btn sec" id="calFit">Ievietot pašreizējā skatā</button><button class="btn" id="calSave">Saglabāt piesaisti</button></div><p id="calMsg" role="status"></p></div>
  <button class="btn sec" id="toggleRefs" hidden>Rādīt A punktus</button>
  <div class="bar" id="pinTools"><button id="setSf" class="btn sec">Starts</button><button id="addByTap" class="btn sec">+ KP</button><button id="setFinish" class="btn sec">Finišs</button></div>
- <input hidden id="uploadMap" aria-label="Izvēlēties karti" type="file" accept="image/png,image/jpeg,image/webp">
+ <input hidden id="uploadMap" aria-label="Izvēlēties karti" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
  <div class="workrow"><label>Izvēlētais punkts<select id="pick"></select></label>
  <button class="btn sec" id="clearPoint">Noņemt atzīmi</button>
 
@@ -325,7 +325,7 @@ const Editor=(()=>{
    try{
      const {src}=await LinkedMap.convert(file);
      await Vault.changeMap(src,source);
-   }catch{alert("Karti nevarēja apstrādāt. Izvēlies mazāku JPG vai PNG attēlu.")}
+   }catch{alert("Karti nevarēja apstrādāt. Izvēlies mazāku JPG, PNG, GIF vai WebP attēlu.")}
  };
  el("kpTable").addEventListener("change",e=>{
   const t=e.target,k=game.kp[+t.dataset.i];if(!k)return;
@@ -485,7 +485,8 @@ const Editor=(()=>{
    el("byLink").setAttribute("aria-pressed",!!image&&!!game.mapLink);
    el("noMap").setAttribute("aria-pressed",!game.map);
    el("mapHelp").textContent=game.map?"Atzīmē startu, tad klikšķini kartē katram KP. Velc punktu, lai to pārvietotu. Izvēlies KP, lai zem kartes pievienotu uzdevumu.":"Pievieno kontrolpunktus un izdrukā to QR kodus.";
-   if(game.mapLink)el("mapHelp").textContent+=" Kartes saite tiks kopīgota ar dalībniekiem.";
+   if(game.map==="external")el("mapHelp").textContent+=" Kartes saite ir arī spēles failā. Pirms starta pārbaudi attēlu dalībnieka telefonā.";
+   else if(game.mapLink)el("mapHelp").textContent+=" Kartes saite tiks kopīgota ar dalībniekiem.";
    el("kpTable").querySelectorAll('[data-f="id"]').forEach(a=>a.readOnly=!!game.autoNumbers);
    const cols=el("kpTable").querySelectorAll("th");
    cols[4].textContent=on?"Garums":"Kartē X";cols[5].textContent=on?"Platums":"Kartē Y";
@@ -515,7 +516,11 @@ const Editor=(()=>{
    controls();
    el("surface").hidden=!game.map||game.map==="osm";
    if(!game.map||game.map==="osm"){img.removeAttribute("src");el("dots").replaceChildren();el("position").textContent=""}
-   else if(img.getAttribute("src")!==game.map)img.src=game.map;
+   else{
+     const src=LinkedMap.src(game);
+     if(!src){img.removeAttribute("src");el("mapHelp").textContent="Karte nav pieejama. Atver distanci vēlreiz, kad ir internets."}
+     else if(img.getAttribute("src")!==src){img.referrerPolicy="no-referrer";img.src=src}
+   }
    options();refs();questions()
  }
  function view(g){
