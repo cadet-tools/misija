@@ -20,11 +20,21 @@ const Vault=(()=>{
    return op("routes","put",{data,date:Date.now()},data.id)
  }
  let timer;
+ function placed(g,k){
+   return g.map==="osm"?M.validCoord(k.x,k.y):!!g.map&&Number.isFinite(k.x)&&Number.isFinite(k.y)&&k.x>=0&&k.y>=0
+ }
+ function checkRecovery(){
+   const panel=$("routeCheck");
+   if(!panel)return;
+   const count=game.kp.filter(k=>placed(game,k)).length;
+   panel.hidden=!game.map||!game.kp.length||count===game.kp.length;
+   $("routeCheckText").textContent="Kartē izvietoti "+count+" no "+game.kp.length+" KP. Pārējie ir sarakstā bez vietas kartē."
+ }
  function status(){
    const out=$("routeName");
    if(!out)return;
-   out.textContent=game.title;
-   $("routeMeta").textContent=mapName(game)+" · "+game.kp.length+" KP · "+game.id.slice(-5).toUpperCase();
+   checkRecovery();out.textContent=game.title;
+   $("routeMeta").textContent=mapName(game)+" · "+game.kp.length+" KP · "+game.id.slice(-5).toUpperCase()+" · v29";
    $("repeatRoute").hidden=!game.kp.length;
  }
  function mapName(g){return g.map==="osm"?"OpenStreetMap":g.map==="lof-map.jpg"?"Parauga karte":g.map?"Sava karte":"Bez kartes"}
@@ -44,7 +54,7 @@ const Vault=(()=>{
    Transfer.stop();stopScanner();openRoutes.clear();lastScan="";
    results=loadResults();
    $("sample").closest("details").open=false;
-   $("historyBox").open=false;$("savedRoutes").replaceChildren();
+   $("pointReview").replaceChildren();$("historyBox").open=false;$("savedRoutes").replaceChildren();
    $("saveMsg").textContent="";$("saveMsg").className="small";
    $("startQr").replaceChildren();$("kpCodes").replaceChildren();$("eventList").replaceChildren();
    $("startLink").textContent="";startUrl="";
@@ -54,17 +64,12 @@ const Vault=(()=>{
    renderGameForm();renderResults();Wizard.show(step,false);
    window.scrollTo(0,0)
  }
- async function startOnMap(g,selected=null){
+ async function startOnMap(g){
    const next=freshGame();
    next.map=g.map;if(g.map==="lof-map.jpg")next.customCourse=true;
    next.geo=structuredClone(g.geo||[]);next.check=g.check||"qr";next.radius=g.radius||30;
    next.title=g.title+" · jauna distance";
    if(g.map==="osm")next.mapView=Editor.view(g);
-   if(selected){
-     next.kp=structuredClone(selected);
-     next.autoNumbers=false;
-     for(const k of next.kp)k.f=[];
-   }
    await activate(next);$("gTitle").select()
  }
  async function changeMap(map,source){
@@ -79,22 +84,47 @@ const Vault=(()=>{
    next.check=map==="osm"?"gps":"qr";
    await activate(next,1)
  }
+ async function recover(g,selected){
+   if(!await archive())return;
+   const next=duplicate(g);
+   next.title=g.title+" · atlasītie KP";
+   if(next.map==="lof-map.jpg")next.customCourse=true;
+   next.kp=structuredClone(selected);
+   next.autoNumbers=false;
+   const linked=new Set(next.kp.flatMap(k=>k.f||[]));
+   next.facts=(next.facts||[]).filter(f=>linked.has(f.id));
+   if(!next.facts.length){next.bonus=0;next.end={full:"",part:"",fail:""}}
+   if(next.map!=="lof-map.jpg"&&next.brief===window.MISIJA_SAMPLE.brief)next.brief="";
+   await activate(next);
+   $("gTitle").select()
+ }
  function subset(item,g){
    const box=document.createElement("details");box.className="optional";
-   box.innerHTML='<summary>Atlasīt KP jaunai distancei</summary><p>Izvēlies tikai vajadzīgos punktus. Saglabāsies to numuri, vērtības, leģendas un uzdevumi. Startu un finišu atzīmē no jauna. Oriģināls paliks sarakstā.</p>';
+   box.innerHTML='<summary>Atlasīt KP jaunai distancei</summary><p>Izvēlies tikai vajadzīgos punktus. Saglabāsies to numuri, vērtības, leģendas un uzdevumi. Saglabāsies arī starts, finišs un ar atlasītajiem KP saistītās ziņas. Oriģināls paliks sarakstā. Kopijai būs jauni QR kodi.</p>';
    const grid=document.createElement("div");grid.className="kpSubset";
    g.kp.forEach((k,i)=>{
      const label=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=i;
-     const missing=g.map&&(k.x==null||k.y==null);
+     const missing=g.map&&!placed(g,k);
      label.append(c," KP-"+k.id+(missing?" · bez vietas":"")+(k.leg?.o?" · "+k.leg.o:""));grid.append(label)
    });
    const b=document.createElement("button");b.className="btn";b.textContent="Veidot no atlasītajiem KP";
+   const count=document.createElement("p");count.className="small";count.setAttribute("role","status");
+   grid.onchange=()=>{count.textContent="Atlasīti "+grid.querySelectorAll("input:checked").length+" no "+g.kp.length+" KP"};
+   if(g.map){
+     const select=document.createElement("button");select.className="btn sec";select.textContent="Atlasīt kartē izvietotos KP";
+     select.onclick=()=>{
+       for(const c of grid.querySelectorAll("input"))c.checked=placed(g,g.kp[c.value]);
+       grid.onchange()
+     };
+     box.append(select)
+   }
+   grid.onchange();
    b.onclick=async()=>{
      const selected=[...grid.querySelectorAll("input:checked")].map(c=>g.kp[c.value]);
      if(!selected.length)return alert("Izvēlies vismaz vienu KP.");
-     if(await archive())await startOnMap(g,selected)
+     await recover(g,selected)
    };
-   box.append(grid,b);item.append(box)
+   box.append(grid,count,b);item.append(box);return box
  }
  async function listing(){
    const list=$("savedRoutes");list.replaceChildren();
@@ -133,11 +163,20 @@ const Vault=(()=>{
 
    <button id="repeatRoute" class="btn sec">Atkārtot spēli</button>
    <button id="blank" class="btn">+ Jauna distance</button></div>
+   <div id="routeCheck" hidden><p id="routeCheckText"></p><button class="btn sec" id="reviewPoints">Pārskatīt KP</button><div id="pointReview"></div></div>
    <details id="historyBox"><summary>Manas distances</summary>
    <p class="mut small">Saglabātas šīs ierīces pārlūkā. Kopija saglabā karti, piesaisti un punktus ar jauniem spēles kodiem. Pirms pārlūka datu dzēšanas lejupielādē rezerves kopiju.</p>
    <label class="btn sec" style="display:inline-block;cursor:pointer">Atvērt JSON kopiju<input type="file" id="restoreRoute" accept=".json,application/json" hidden></label>
    <div id="savedRoutes"></div></details>`);
 
+   $("reviewPoints").onclick=()=>{
+     const review=$("pointReview");
+     if(review.childElementCount){review.replaceChildren();return}
+     if(!$("tGame").classList.contains("hidden"))readGameForm();
+     const g=structuredClone(game),box=subset(review,g);
+     box.open=true;
+     box.querySelector("button").click()
+   };
    $("blank").onclick=async()=>{if(await archive()){await activate(freshGame());$("gTitle").select()}};
    $("repeatRoute").onclick=async()=>{
      if(!confirm("Izveidot atsevišķu spēli ar šo karti, KP un uzdevumiem? Jaunajai spēlei būs jauni QR kodi un tukša rezultātu tabula."))return;
@@ -166,6 +205,7 @@ const Vault=(()=>{
      },750)
    };
    $("tGame").addEventListener("input",schedule);
+   for(const name of ["input","click","pointerup"])$("tGame").addEventListener(name,()=>$("pointReview").replaceChildren());
    $("tGame").addEventListener("click",e=>{if(e.target.closest("button,#baseMap,#dots,#osmMap"))schedule()});
    $("tGame").addEventListener("pointerup",e=>{if(e.target.closest("#baseMap,#dots,#osmMap"))schedule()});
    $("uploadMap").addEventListener("change",schedule);

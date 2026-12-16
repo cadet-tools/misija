@@ -138,3 +138,7 @@ input::file-selector-button{color:var(--good);background:#1a3221;border:none;pad
  #routeBar .btn{flex:1;padding:8px 4px;font-size:16px}
  #savedRoutes .btn{flex:1 1 124px;padding:8px;font-size:16px}
 }
+#routeCheck{margin:0 0 12px;border-left:3px solid #ffb547;padding:10px 14px;background:#1f2015}
+#routeCheckText{margin:0 0 8px;color:#ffce86}
+#pointReview>details{margin-top:12px}
+#pointReview .btn{max-width:100%}
