@@ -185,7 +185,10 @@ video{width:100%;max-width:480px;border-radius:14px;background:#000;aspect-ratio
     <div class="card">
       <h2 id="story">1. Ko dalībnieki atklās?</h2>
       <p>Šo sadaļu vari izlaist. Ja vēlies veidot stāstu, pievieno ziņu un atzīmē vienu vai vairākus kontrolpunktus. Pietiek apmeklēt vienu no tiem. Vienu un to pašu ziņu ieskaita tikai vienreiz.</p>
-      <p class="mut small"><strong>Piemērs.</strong> Ziņu “Tikšanās vieta” ar tekstu “Tiekamies pie vecā tilta” var atrast KP-1 vai KP-2. Citā punktā var atklāt tikšanās laiku. Finišā neatrasto ziņu teksts būs aizklāts.</p>
+      <div class="bar"><button type="button" class="btn sec" id="expedition">Ielikt stāsta paraugu</button><strong>“Pazudusī ekspedīcija”</strong></div>
+      <p class="mut small">Paraugs aizpilda ievadu, četras ziņas un trīs noslēgumus. Ziņas tiek piesaistītas pirmajiem pieciem KP. Ja KP ir mazāk, spēle sadala ziņas starp tiem. Vari mainīt tekstus un atzīmēt citus KP.</p>
+      <label>Ievads dalībniekiem pirms starta<textarea id="storyBrief" placeholder="Kāds ir komandas uzdevums?"></textarea></label>
+      <p class="mut small">Šis ir tas pats teksts, ko vari rediģēt sadaļā “Iestatījumi” pie norādēm dalībniekiem.</p>
       <div id="factTable"></div>
       <div class="bar"><button class="btn sec" id="addFact">+ Pievienot ziņu</button></div>
       <div id="storyEnd" hidden>
@@ -487,7 +490,34 @@ function storyLabels(){
     node.textContent=missing?'Noņem nezināmos ziņu ID.':ids.map(id=>game.facts.find(f=>f.id===id)?.t||id).join(', ')||'—'
   })
 }
+$('storyBrief').oninput=()=>$('gBrief').value=$('storyBrief').value;
+$('expedition').onclick=()=>{
+  readGameForm();
+  const count=game.kp.length;
+  if(!count)return alert('Vispirms pievieno kontrolpunktu solī “Karte un KP”.');
+  if((game.brief||game.facts.length||Object.values(game.end).some(Boolean)||game.kp.some(k=>k.f?.length))&&
+     !confirm('Aizstāt norādes dalībniekiem, stāsta ziņas, to piesaisti KP un finiša tekstus ar paraugu “Pazudusī ekspedīcija”? Karte, kontrolpunkti un uzdevumi paliks nemainīti.'))return;
+  game.brief='Pazudusī ekspedīcija. Pētnieki devās mežā un vairs neatbild uz zvaniem. Atrodiet četras norādes, lai noskaidrotu, kur un kad viņus satikt, pa kuru ceļu doties un kā pazīt nometni.';
+  game.facts=[
+    {id:'vieta',t:'Atrašanās vieta',x:'Ekspedīcija apmetusies pie ezera.'},
+    {id:'laiks',t:'Laiks',x:'Tikšanās paredzēta plkst. 16.00.'},
+    {id:'marsruts',t:'Maršruts',x:'Jādodas pa meža taku.'},
+    {id:'orientieris',t:'Orientieris',x:'Meklē sarkanu karogu.'}
+  ];
+  game.end={
+    full:'Jūs atradāt ekspedīciju un veiksmīgi pabeidzāt misiju!',
+    part:'Jūs ieguvāt daļu informācijas, bet meklēšana jāturpina.',
+    fail:'Informācijas nepietika, lai atrastu ekspedīciju.'
+  };
+  game.kp.forEach(k=>k.f=[]);
+  const order=count>=5?[0,1,0,2,3]:[0,1,2,3];
+  order.forEach((fact,i)=>game.kp[i%count].f.push(game.facts[fact].id));
+  renderGameForm();
+  saveGameLS();
+  $('storyBrief').focus();
+};
 function renderStory(){
+  $('storyBrief').value=$('gBrief').value;
   const n=game.facts.length,half=Math.ceil(n/2);
   $('factTable').innerHTML=game.facts.map((f,i)=>`<section class="storyRow">
     <div class="storyLine"><strong>Ziņa ${i+1}</strong><button type="button" class="btn bad" onclick="delFact(${i})">Dzēst ziņu</button></div>
