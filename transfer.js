@@ -19,7 +19,7 @@ const Transfer=(()=>{
    el("live").hidden=false;el("endLive").hidden=true;el("printStart").disabled=false;
    startUrl="";el("startLink").textContent="";el("startQr").replaceChildren();el("startQr").hidden=true;
    el("copyStart").disabled=el("printStart").disabled=true;
-   note("Spied “Kopīgot ar vienu QR”, lai parādītu starta kodu.")
+   note("Izvēlies, kā nodot spēli dalībniekiem.")
  }
  // Each scan requests its own encrypted response. The key stays in the QR fragment.
  let sharing=null;

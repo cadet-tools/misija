@@ -16,7 +16,8 @@ Izplāno maršrutu, atzīmējies kontrolpunktos un atgriezies finišā laikā. D
 3. **Uzdevumi.** Vari izlaist šo soli. Pievieno līdz 100 jautājumiem un atlīdzības vai izvēlies paraugus. Vari pievienot stāstu un atklājamās ziņas.
 4. **Starts.** Pārskati misiju. Izdrukā un izvieto KP, ja izmanto QR. Spied “Saglabāt un rādīt QR →”.
    - Maza konfigurācija glabājas pašā QR saitē un darbojas arī pēc vadītāja paneļa aizvēršanas.
-   - Lielai kartei vai apjomīgai konfigurācijai spied “Kopīgot ar vienu QR”. Turi starta cilni atvērtu un ekrānu nomodā, kamēr dalībnieki skenē vienu un to pašu kodu. Abām pusēm vajag internetu. Dati šifrēti ar AES-GCM, un tos pārsūta ppng.io. Ikviens ar saiti var saņemt spēli kopīgošanas laikā. Kopīgošanu aptur, aizverot cilni vai spiežot “Apturēt”. Publiskā pakalpojuma pieejamība nav garantēta. Rezerves iespējas ir QR secība un JSON fails.
+   - Grupai izvēlies “Viens QR visai grupai” ar [Cloudflare KV](cloud/README.md). Saite derīga 48 stundas.
+   - Mazai grupai vari izvēlēties “Tiešā pārsūtīšana”. Turi starta cilni atvērtu un ekrānu nomodā, kamēr dalībnieki skenē vienu un to pašu kodu. Abām pusēm vajag internetu. Dati šifrēti ar AES-GCM, un tos pārsūta ppng.io. Ikviens ar saiti var saņemt spēli kopīgošanas laikā. Kopīgošanu aptur, aizverot cilni vai spiežot “Apturēt”. Publiskā pakalpojuma pieejamība nav garantēta. Rezerves iespējas ir QR secība un JSON fails.
 
 ## Spēle un rezultāti
 
