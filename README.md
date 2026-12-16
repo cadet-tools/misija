@@ -10,6 +10,8 @@ Izplāno maršrutu, atzīmējies kontrolpunktos un atgriezies finišā laikā. D
 2. **Karte un KP.** Izvēlies OpenStreetMap, savu JPG, PNG vai WebP attēlu vai tikai QR bez kartes. Izvēlies GPS, QR vai abus režīmus. Kartes maiņa atjauno misijas kodus.
    - Atzīmē startu. Katrs nākamais klikšķis pievieno KP. Velc punktu, lai to pārvietotu. Izvēlies “+ KP”, lai atsāktu pievienošanu, un “Finišs”, lai norādītu distances beigas.
    - Pogu “Mana karte” izmanto sava attēla augšupielādei. GPS režīmam savieto attēlu ar OpenStreetMap. Pirms pasākuma pārbaudi trasi dabā.
+   - Ar “No saites” pievieno publisku HTTPS attēlu līdz 20 MB. Google Drive un Dropbox saišu atbalsts atkarīgs no publiskās piekļuves un CORS. Īsai spēlei QR ietver attēla URL, izmērus un SHA-256 kontrolsummu. Dalībnieks apstiprina lejupielādi pirms starta. Ja attēls mainīts vai nav pieejams, izmanto lejupielādēto spēles failu.
+   - Pogu “Vilkt abas kartes” izmanto skata pārvietošanai. “Vilkt tikai manu karti” ļauj mainīt attēla novietojumu un tā stūrus. Atskaišu redzamību var pārslēgt atsevišķi.
    - Izvēlies KP, lai zem kartes aizpildītu leģendu, punktu vērtību un ziņu. Uzdevumu tekstus var mainīt arī nākamajā solī.
 3. **Uzdevumi.** Vari izlaist šo soli. Pievieno līdz 100 jautājumiem un atlīdzības vai izvēlies paraugus. Vari pievienot stāstu un atklājamās ziņas.
 4. **Starts.** Pārskati misiju. Izdrukā un izvieto KP, ja izmanto QR. Spied “Saglabāt un rādīt QR →”.

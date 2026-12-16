@@ -142,3 +142,14 @@ input::file-selector-button{color:var(--good);background:#1a3221;border:none;pad
 #routeCheckText{margin:0 0 8px;color:#ffce86}
 #pointReview>details{margin-top:12px}
 #pointReview .btn{max-width:100%}
+#terrain .mapModes{grid-template-columns:repeat(4,minmax(0,1fr))}
+#terrain #toggleRefs{margin:0 0 6px}
+#dragModes{margin:10px 0}
+#dragModes button{flex:1;padding:8px 6px}
+#linkStatus{color:var(--acc)}
+#calMap .calPin[hidden]{display:none!important}
+@media(max-width:640px){
+ #terrain .mapModes,#terrain #dragModes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #calPins{grid-column:span 2}
+ #linkForm .workrow>label{flex-basis:100%}
+}

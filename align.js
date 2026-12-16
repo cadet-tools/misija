@@ -9,10 +9,24 @@ const Alignment=(()=>{
    const w=source.naturalWidth,h=source.naturalHeight;
    overlay.style.transform="matrix("+[(b.x-a.x)/w,(b.y-a.y)/w,(c.x-a.x)/h,(c.y-a.y)/h,a.x,a.y].join(",")+")"
  }
+ let local=false,visible=true;
+ function dragMode(onlyImage){
+   local=onlyImage;drag=null;
+   overlay.style.pointerEvents=local?"auto":"none";
+   el("calBoth").setAttribute("aria-pressed",!local);
+   el("calMove").setAttribute("aria-pressed",local);
+   for(const p of pins){
+     if(local&&visible)p.dragging.enable();else p.dragging.disable();
+     p.getElement().style.pointerEvents=local&&visible?"auto":"none";
+     p.getElement().hidden=!visible;
+     p.getElement().tabIndex=local&&visible?0:-1
+   }
+   el("calPins").textContent=visible?"Paslēpt A, B, C":"Rādīt A, B, C"
+ }
  function setCorners(ll){
    pins.forEach(p=>p.remove());
    pins=ll.map((point,i)=>L.marker(point,{icon:L.divIcon({className:"calPin",iconSize:[32,32],html:"ABC"[i]}),draggable:true,autoPan:true}).addTo(map).on("drag",paint));
-   paint()
+   dragMode(local);paint()
  }
  function fit(){
    const size=map.getSize(),k=Math.min(size.x*.72/source.naturalWidth,size.y*.7/source.naturalHeight);
@@ -30,19 +44,21 @@ const Alignment=(()=>{
      overlay=new Image();overlay.className="sheetImage";overlay.draggable=false;
      map.getPanes().overlayPane.append(overlay);
      overlay.onpointerdown=e=>{
-       if(e.button!==0)return;
+       if(!local||e.button!==0||!e.isPrimary)return;
        e.preventDefault();e.stopPropagation();overlay.setPointerCapture(e.pointerId);
        drag={x:e.clientX,y:e.clientY,points:pins.map(p=>map.latLngToLayerPoint(p.getLatLng()))}
      };
      overlay.onpointermove=e=>{
-       if(!drag)return;
+       if(!local||!drag||!e.isPrimary)return;
        pins.forEach((p,i)=>p.setLatLng(map.layerPointToLatLng(drag.points[i].add([e.clientX-drag.x,e.clientY-drag.y]))));paint()
      };
      overlay.onlostpointercapture=()=>drag=null;
      L.DomEvent.disableClickPropagation(overlay);
      el("calAlpha").oninput=()=>overlay.style.opacity=el("calAlpha").value/100;
      el("calAlpha").oninput();
-     el("calMove").onchange=()=>overlay.style.pointerEvents=el("calMove").checked?"auto":"none";
+     el("calBoth").onclick=()=>dragMode(false);
+     el("calMove").onclick=()=>dragMode(true);
+     el("calPins").onclick=()=>{visible=!visible;dragMode(local)};
      el("calFit").onclick=fit;
      el("calMe").onclick=()=>navigator.geolocation?.getCurrentPosition(p=>{map.setView([p.coords.latitude,p.coords.longitude],16);fit()},()=>alert("Neizdevās atrast pozīciju."));
      el("calGo").onclick=async()=>{if(await findPlace(map,el("calSearch")))fit()};
@@ -50,11 +66,11 @@ const Alignment=(()=>{
        const w=source.naturalWidth,h=source.naturalHeight;
        const coords=pins.map((p,i)=>[i===1?w:0,i===2?h:0,p.getLatLng().lat,p.getLatLng().lng]);
        if(!M.pxToLatLng({geo:coords}))return alert("Izvieto A, B un C trīs dažādos stūros.");
-       game.geo=coords;readGameForm();renderGameForm();saveGameLS();
+       game.geo=coords;dragMode(false);Editor.toggleRefs(false);readGameForm();renderGameForm();saveGameLS();
        el("calMsg").textContent="✓ Kalibrācija saglabāta. Pārbaudi kontrolpunktus dabā.";
      }
    }
-   map.invalidateSize();overlay.src=game.map;overlay.width=source.naturalWidth;overlay.height=source.naturalHeight;
+   local=false;visible=true;map.invalidateSize();overlay.src=game.map;overlay.width=source.naturalWidth;overlay.height=source.naturalHeight;
    const f=M.pxToLatLng(game);
    if(f){
      const w=source.naturalWidth,h=source.naturalHeight;

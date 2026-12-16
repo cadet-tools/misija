@@ -212,7 +212,7 @@ video{width:100%;max-width:480px;border-radius:14px;background:#000;aspect-ratio
 
 <script src="jsqr.js"></script>
 <script src="qrcode.js"></script>
-<script src="common.js"></script>
+<script src="common.js"></script><script src="linked-map.js"></script>
 <script src="leaflet.js"></script><script src="osm.js"></script>
 <script src="peer.min.js"></script>
 <script src="transfer.js"></script><script src="hosted.js"></script>
@@ -434,7 +434,7 @@ async function renderStart(){
   $("startQr").replaceChildren();$("startLink").textContent="";$("share").hidden=true;
   $("copyStart").disabled=$("printStart").disabled=true;
   const sourceId=game.id;
-  const packet=await M.pack(game.map==="lof-map.jpg"?M.gameDiff(game,window.MISIJA_SAMPLE):game);
+  const packet=await M.pack(game.mapLink&&game.map?.startsWith("data:image/")?{...game,map:"linked"}:game.map==="lof-map.jpg"?M.gameDiff(game,window.MISIJA_SAMPLE):game);
   if(sourceId!==game.id||$("tStart").classList.contains("hidden"))return;
   const file=!packet||packet.length>1650;
   $("share").hidden=!file;
@@ -442,7 +442,7 @@ async function renderStart(){
   if(file){Transfer.reset();Hosted.init();$("fileNote").textContent="Rezerves varianti ir QR secība un lejupielādējams fails.";return}
   $("startQr").hidden=false;$("copyStart").disabled=$("printStart").disabled=false;
   startUrl=base()+'#g='+packet;
-  $('fileNote').textContent="Startam pietiek ar QR vai saiti. Spēles failu var izmantot kā rezerves kopiju.";
+  $('fileNote').textContent=game.mapLink?"QR satur publisko kartes saiti. Saglabā attēlu pieejamu un nemainīgu. Pirms starta dalībniekiem vajag internetu.":"Startam pietiek ar QR vai saiti. Spēles failu var izmantot kā rezerves kopiju.";
   $('startLink').textContent=startUrl;
   try{$('startQr').innerHTML=M.qrSvg(startUrl,startUrl.length<600?'M':'L')}
   catch(e){$('startQr').innerHTML='<div style="color:#000;padding:20px;font:14px system-ui;text-align:center">Saite ir par garu QR kodam (daudz izmainītu KP vai tekstu). Sūti dalībniekiem saiti.</div>'}

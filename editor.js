@@ -27,7 +27,11 @@ const Editor=(()=>{
  el("tGame").insertAdjacentHTML("afterbegin",`<div class="shortcuts"><a class="navlink" href="#points">Kontrolpunkti</a><a class="navlink" href="#terrain">Karte un kontrolpunkti</a><a class="navlink" href="#questions">Jautājumi</a><a class="navlink" href="#story">Stāsts</a><a class="navlink" href="#saveGame">Saglabāt ↓</a></div>`);
  el("tGame").children[1].insertAdjacentHTML("afterend",`
  <section class="card" id="terrain"><h2>Karte un kontrolpunkti</h2>
- <div class="bar mapModes"><button id="useOsm" class="btn sec">OpenStreetMap</button><button class="btn sec" id="ownMap">Mana karte</button><button class="btn sec" id="noMap">Bez kartes</button></div>
+ <div class="bar mapModes"><button id="useOsm" class="btn sec">OpenStreetMap</button><button class="btn sec" id="ownMap">Mana karte</button><button class="btn sec" id="byLink">No saites</button><button class="btn sec" id="noMap">Bez kartes</button></div>
+ <div id="linkForm" hidden>
+ <div class="workrow"><label>Publiska kartes saite<input type="url" autocomplete="off" id="mapURL" placeholder="https://…"></label><button class="btn" id="loadURL">Ielādēt karti</button></div>
+ <p class="mut small">JPG, PNG vai WebP līdz 20 MB. Der tieša HTTPS saite, arī publiska Google Drive vai Dropbox attēla saite, ja serviss atļauj lejupielādi. Saite nonāks pie dalībniekiem. Izmanto tikai publiskus attēlus, kurus drīksti izplatīt.</p>
+ <p id="linkStatus" role="status"></p></div>
  <p class="mut small" id="mapHelp"></p>
  <div id="osmTools" hidden>
  <div class="bar"><button id="locate" class="btn sec">Mana atrašanās vieta</button><button class="btn sec" id="fitPoints">Rādīt distanci</button></div>
@@ -36,11 +40,12 @@ const Editor=(()=>{
  <button class="btn sec" id="alignBtn">Savietot ar OpenStreetMap</button>
  <div id="alignment" hidden>
  <h2>Kartes savietošana</h2>
- <p>Atrodi apvidu. Pārvieto attēlu un velc tā stūrus A, B un C, līdz ceļi un citi orientieri sakrīt. Lai pārvietotu pamatkarti, velc ārpus attēla vai izslēdz attēla vilkšanu.</p>
+ <p>Atrodi apvidu. Pārvieto attēlu un velc tā stūrus A, B un C, līdz ceļi un citi orientieri sakrīt. Lai apskatītu citu vietu, izvēlies “Vilkt abas kartes”. Piesaiste paliks nemainīga.</p>
  <div class="workrow"><label>Vieta vai koordinātas<input id="calSearch"></label><button class="btn sec" id="calGo">Meklēt</button><button class="btn sec" id="calMe">Mana vieta</button></div>
  <label>Attēla redzamība<input id="calAlpha" type="range" min="0" max="100" value="55"></label>
- <label><input id="calMove" type="checkbox" checked> Vilkt attēlu</label>
+ <div class="bar" id="dragModes"><button id="calBoth" class="btn sec">Vilkt abas kartes</button><button id="calMove" class="btn sec">Vilkt tikai manu karti</button><button id="calPins" class="btn sec">Paslēpt A, B, C</button></div>
  <div id="calMap"></div><div class="bar"><button class="btn sec" id="calFit">Ievietot pašreizējā skatā</button><button class="btn" id="calSave">Saglabāt piesaisti</button></div><p id="calMsg" role="status"></p></div>
+ <button class="btn sec" id="toggleRefs" hidden>Rādīt A punktus</button>
  <div class="bar" id="pinTools"><button id="setSf" class="btn sec">Starts</button><button id="addByTap" class="btn sec">+ KP</button><button id="setFinish" class="btn sec">Finišs</button></div>
  <input hidden id="uploadMap" aria-label="Izvēlēties karti" type="file" accept="image/png,image/jpeg,image/webp">
  <div class="workrow"><label>Izvēlētais punkts<select id="pick"></select></label>
@@ -113,7 +118,16 @@ const Editor=(()=>{
    const error=Math.max(...ref.map(([x,y,a,b])=>M.dist(...f(x,y),a,b)));
    target.textContent="GPS piesaiste · "+ref.length+" punkti. "+(ref.length===3?"Precizitātes pārbaudei pievieno ceturto punktu.":"Lielākā novirze atskaites punktos: "+Math.round(error)+" m.")+(error>game.radius?" Pārbaudi koordinātas!":"");
  }
+ let showRefs=false;
+ function toggleRefs(show){
+   showRefs=show;
+   if(!show&&(picked().startsWith("r")||picked()==="add")){adding=true;options("sf")}
+   else draw()
+ }
+ el("toggleRefs").onclick=()=>toggleRefs(!showRefs);
  function draw(){
+   el("toggleRefs").hidden=!game.map||game.map==="osm"||!game.geo?.length;
+   el("toggleRefs").textContent=showRefs?"Paslēpt A punktus":"Rādīt A punktus";
    courseList();
    el("clearPoint").disabled=adding;
    el("addByTap").setAttribute("aria-pressed",adding);
@@ -130,7 +144,7 @@ const Editor=(()=>{
    if(game.sf)mark(...game.sf,game.finishPoint?"S":"S/F","sf");
    if(game.finishPoint)mark(...game.finishPoint,"F","finish");
    game.kp.forEach((k,i)=>mark(k.x,k.y,"KP-"+k.id,"k"+i));
-   (game.geo||[]).forEach(([x,y],i)=>mark(x,y,"A"+(i+1),"r"+i,"reference"));
+   if(showRefs)(game.geo||[]).forEach(([x,y],i)=>mark(x,y,"A"+(i+1),"r"+i,"reference"));
    el("dots").innerHTML=html;
    const k=current(),pos=k&&M.kpLatLng(game,k);
    el("position").textContent=adding?"Klikšķini kartē, lai pievienotu nākamo KP.":picked()==="add"?"Noklikšķini uz zināmas vietas kartē.":(el("pick").selectedOptions[0]?.textContent||"")+" · "+(pos?pos.map(x=>x.toFixed(6)).join(", "):"Noklikšķini kartē, lai norādītu vietu.");
@@ -148,7 +162,7 @@ const Editor=(()=>{
    (game.geo||[]).forEach((row,i)=>{
      const line=document.createElement("div");line.className="workrow";
      line.innerHTML=`<button class="btn sec">A${i+1}</button><label>Platums<input inputmode="decimal" value="${E(row[2]??"")}"></label><label>Garums<input inputmode="decimal" value="${E(row[3]??"")}"></label><button class="btn sec">Dzēst</button>`;
-     line.querySelector("button").onclick=()=>{adding=false;options("r"+i)};
+     line.querySelector("button").onclick=()=>{showRefs=true;adding=false;options("r"+i)};
      line.querySelectorAll("input").forEach((inp,j)=>inp.oninput=()=>{
        const n=Number(inp.value.trim().replace(",","."));
        row[j+2]=inp.value.trim()&&Number.isFinite(n)&&Math.abs(n)<=(j?180:90)?n:null;
@@ -159,8 +173,8 @@ const Editor=(()=>{
    });
    quality()
  }
- el("pick").onchange=()=>{adding=false;mapFields()};
- el("addRef").onclick=()=>{adding=false;options("add");el("surface").scrollIntoView({block:"center"})};
+ el("pick").onchange=()=>{if(picked().startsWith("r")||picked()==="add")showRefs=true;adding=false;mapFields()};
+ el("addRef").onclick=()=>{showRefs=true;adding=false;options("add");el("surface").scrollIntoView({block:"center"})};
  el("resetRef").onclick=()=>{if(confirm("Dzēst visus atskaites punktus?")){game.geo=[];refs();options("add")}};
  function place(x,y){
    const id=picked(),k=current();
@@ -287,17 +301,29 @@ const Editor=(()=>{
  el("clearPoint").onclick=()=>{adding=false;place(null,null)};
  function scale(n){zoom=Math.min(8,Math.max(1,n));el("plane").style.width=100*zoom+"%"}
  el("minus").onclick=()=>scale(zoom/1.5);el("plus").onclick=()=>scale(zoom*1.5);
+ el("byLink").onclick=()=>{
+   el("linkForm").hidden=!el("linkForm").hidden;
+   if(!el("linkForm").hidden)el("mapURL").focus()
+ };
+ el("loadURL").onclick=async()=>{
+   const source=game,button=el("loadURL");
+   button.disabled=true;el("linkStatus").textContent="Ielādē karti…";
+   try{
+     const {src,link}=await LinkedMap.load(el("mapURL").value.trim());
+     if(source!==game)return;
+     if(await Vault.changeMap(src,source,link)){
+       el("linkForm").hidden=true;el("mapURL").value=""
+     }
+     el("linkStatus").textContent=""
+   }catch{
+     el("linkStatus").textContent="Attēlu nevarēja ielādēt. Pārbaudi publisko piekļuvi, formātu un izmēru. Ja vietne bloķē lejupielādi, saglabā attēlu ierīcē un izvēlies “Mana karte”."
+   }finally{button.disabled=false}
+ };
  el("uploadMap").onchange=async e=>{
    const file=e.target.files[0];e.target.value="";if(!file)return;
    const source=game;
    try{
-     if(!/^image\/(png|jpeg|webp)$/.test(file.type))throw Error();
-     const img=await createImageBitmap(file),c=document.createElement("canvas");
-     const ratio=Math.min(1,3200/Math.max(img.width,img.height));
-     c.width=Math.round(img.width*ratio);c.height=Math.round(img.height*ratio);
-     const ctx=c.getContext("2d");ctx.fillStyle="white";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);img.close();
-     let src;for(let q=.92;q>.3;q-=.08){src=c.toDataURL("image/jpeg",q);if(src.length<1450000)break}
-     if(src.length>=1450000)throw Error();
+     const {src}=await LinkedMap.convert(file);
      await Vault.changeMap(src,source);
    }catch{alert("Karti nevarēja apstrādāt. Izvēlies mazāku JPG vai PNG attēlu.")}
  };
@@ -446,6 +472,7 @@ const Editor=(()=>{
    el("gRadius").parentElement.hidden=el("gCheck").value==="qr";
    el("gpsHelp").hidden=!game.map||el("gCheck").value==="qr";
    if(lastId!==game.id){
+     showRefs=false;el("linkForm").hidden=true;el("mapURL").value="";el("linkStatus").textContent="";
      marks?.clearLayers();el("dots").replaceChildren();el("jump").value="";el("calSearch").value="";
      el("calibration").open=false;drag=pan=null;
      lastId=game.id;fitPending=true;adding=false;scale(1);el("surface").scrollLeft=el("surface").scrollTop=0;el("pick").value="sf"}
@@ -454,9 +481,11 @@ const Editor=(()=>{
    el("plus").hidden=el("minus").hidden=!image;
    el("ownMap").textContent=image?"Mainīt attēlu":"Mana karte";
    el("useOsm").setAttribute("aria-pressed",on);
-   el("ownMap").setAttribute("aria-pressed",!!image);
+   el("ownMap").setAttribute("aria-pressed",!!image&&!game.mapLink);
+   el("byLink").setAttribute("aria-pressed",!!image&&!!game.mapLink);
    el("noMap").setAttribute("aria-pressed",!game.map);
    el("mapHelp").textContent=game.map?"Atzīmē startu, tad klikšķini kartē katram KP. Velc punktu, lai to pārvietotu. Izvēlies KP, lai zem kartes pievienotu uzdevumu.":"Pievieno kontrolpunktus un izdrukā to QR kodus.";
+   if(game.mapLink)el("mapHelp").textContent+=" Kartes saite tiks kopīgota ar dalībniekiem.";
    el("kpTable").querySelectorAll('[data-f="id"]').forEach(a=>a.readOnly=!!game.autoNumbers);
    const cols=el("kpTable").querySelectorAll("th");
    cols[4].textContent=on?"Garums":"Kartē X";cols[5].textContent=on?"Platums":"Kartē Y";
@@ -496,5 +525,5 @@ const Editor=(()=>{
    const k=g.kp.find(p=>M.validCoord(p.x,p.y));
    return g.sf?[g.sf[1],g.sf[0],16]:k?[k.y,k.x,16]:g.mapView
  }
- return {render,validate,taskStep,view}
+ return {render,validate,taskStep,view,toggleRefs}
 })();

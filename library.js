@@ -37,10 +37,10 @@ const Vault=(()=>{
    const out=$("routeName");
    if(!out)return;
    checkRecovery();out.textContent=game.title;
-   $("routeMeta").textContent=mapName(game)+" · "+game.kp.length+" KP · "+game.id.slice(-5).toUpperCase()+" · v30";
+   $("routeMeta").textContent=mapName(game)+" · "+game.kp.length+" KP · "+game.id.slice(-5).toUpperCase()+" · v31";
    $("repeatRoute").hidden=!game.kp.length;
  }
- function mapName(g){return g.map==="osm"?"OpenStreetMap":g.map==="lof-map.jpg"?"Parauga karte":g.map?"Sava karte":"Bez kartes"}
+ function mapName(g){return g.mapLink?"Karte no saites":g.map==="osm"?"OpenStreetMap":g.map==="lof-map.jpg"?"Parauga karte":g.map?"Sava karte":"Bez kartes"}
  async function archive(){
    clearTimeout(timer);
    if(!$("tGame").classList.contains("hidden"))readGameForm();
@@ -70,13 +70,13 @@ const Vault=(()=>{
  }
  async function startOnMap(g){
    const next=freshGame();
-   next.map=g.map;if(g.map==="lof-map.jpg")next.customCourse=true;
+   next.map=g.map;if(g.mapLink)next.mapLink=structuredClone(g.mapLink);if(g.map==="lof-map.jpg")next.customCourse=true;
    next.geo=structuredClone(g.geo||[]);next.check=g.check||"qr";next.radius=g.radius||30;
    next.title=g.title+" · jauna distance";
    if(g.map==="osm")next.mapView=Editor.view(g);
    await activate(next);$("gTitle").select()
  }
- async function changeMap(map,source){
+ async function changeMap(map,source,link){
    if(game!==source)return;
    readGameForm();
    const used=game.kp.length||game.sf||game.finishPoint||game.facts?.length||game.tasks?.length||
@@ -84,9 +84,10 @@ const Vault=(()=>{
    if(used&&!confirm("Saglabāt šo distanci sadaļā “Manas distances” un sākt jaunu uz izvēlētās kartes? Jaunā distance būs bez punktiem un uzdevumiem."))return;
    if((used&&!await archive())||game!==source)return;
    const next=used?freshGame():structuredClone(game);
+   if(link)next.mapLink=link;else delete next.mapLink;
    next.map=map;next.geo=[];next.sf=null;next.finishPoint=null;delete next.mapView;
    next.check=map==="osm"?"gps":"qr";
-   await activate(next,1)
+   await activate(next,1);return true
  }
  async function recover(g,selected){
    if(!await archive())return;
@@ -182,11 +183,12 @@ const Vault=(()=>{
      function button(label,fn){
        const b=document.createElement("button");b.className="btn sec";b.textContent=label;b.onclick=fn;actions.append(b)
      }
-     if(g.id!==game.id)button("Atvērt",async()=>{
+     button("Atvērt",async()=>{
        if(!await archive())return;
        const saved=await op("routes","get",g.id);
-       if(saved)await activate(saved.data)
+       if(saved){await activate(saved.data,1);Wizard.show(1)}
      });
+     actions.lastElementChild.className="btn";
      if(g.map)button("Tukša distance uz šīs kartes",async()=>{if(await archive())await startOnMap(g.id===game.id?game:g)});
      button("Izveidot kopiju",async()=>{if(await archive())await activate(duplicate(g.id===game.id?game:g))});
      button("Lejupielādēt",()=>{

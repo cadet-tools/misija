@@ -465,7 +465,7 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
 <script src="assets.js"></script>
 <script src="jsqr.js"></script>
 <script src="qrcode.js"></script>
-<script src="common.js"></script>
+<script src="common.js"></script><script src="linked-map.js"></script>
 <script src="leaflet.js"></script><script src="osm.js"></script><script src="library.js"></script><script src="forest.js"></script>
 <script src="peer.min.js"></script>
 <script src="transfer.js"></script><script src="hosted.js"></script>
@@ -539,6 +539,12 @@ async function init(){
     try{
       const payload=await M.unpack(gm[1]);
       game=M.gameFromLink(payload,window.MISIJA_SAMPLE);
+      if(game.map==="linked"){
+        if(!M.validGame({...game,map:"lof-map.jpg"}))throw Error();
+        try{
+          if(!await LinkedMap.receive(game)){lobby("Kartes lejupielāde atcelta. Vari noskenēt kodu vēlreiz.");return}
+        }catch{lobby("Karte nav pieejama vai ir mainīta. Pārbaudi internetu un lūdz vadītājam pārbaudīt saiti vai iedot spēles failu.");return}
+      }
       if(!M.validGame(game))throw Error();
       game.phone=(payload.$d??payload.v)>=8?M.phone(game.phone):'';
       localStorage.setItem('misija_game',JSON.stringify(game));
@@ -1207,7 +1213,7 @@ async function offlineCheck(){
     try{const c=await caches.open(MISIJA_CACHE);for(const f of MISIJA_ASSETS)if(await c.match(f))n++}catch(e){}
     const ctl=!!navigator.serviceWorker.controller;
     if(n>=total&&ctl){
-      if(!game){setTimeout(poll,350);return}
+      if(!game||game.map==="linked"){setTimeout(poll,350);return}
       if(game.map==="osm"&&!Forest.ready){setLoad(.98,"GAIDA BEZSAISTES KARTI","Spēles faili saglabāti. Pārbaudi kartes statusu zemāk.","run");setTimeout(poll,1200);return}
       if(game.map==="lof-map.jpg"){
         try{
@@ -1225,7 +1231,7 @@ async function offlineCheck(){
       failedAt=failedAt||Date.now();
       setLoad(p,'NAV INTERNETA, IELĀDE NAV PABEIGTA',`Saglabāti ${n}/${total} faili. Pieslēdzies internetam un neaizver lapu.`,'bad');
     }else{
-      setLoad(p,n>=total?'PABEIDZ IELĀDI…':'IELĀDĒ DATUS DARBAM BEZ INTERNETA',`Saglabāti ${n}/${total} faili (kopā ~2,5 MB, karte lielākā). Neaizver lapu.`+(stuck>40?' Ja josla nekustas, pārlādē lapu.':''),'run');
+      setLoad(p,n>=total?'PABEIDZ IELĀDI…':'IELĀDĒ DATUS DARBAM BEZ INTERNETA',`Saglabāti ${n}/${total} faili. Neaizver lapu.`+(stuck>40?' Ja josla nekustas, pārlādē lapu.':''),'run');
     }
     setTimeout(poll,400);
   };
