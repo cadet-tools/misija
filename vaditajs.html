@@ -185,7 +185,10 @@ video{width:100%;max-width:480px;border-radius:14px;background:#000;aspect-ratio
     <div class="card">
       <h2 id="story">1. Ko dalībnieki atklās?</h2>
       <p>Šo sadaļu vari izlaist. Ja vēlies veidot stāstu, pievieno ziņu un atzīmē vienu vai vairākus kontrolpunktus. Pietiek apmeklēt vienu no tiem. Vienu un to pašu ziņu ieskaita tikai vienreiz.</p>
-      <div class="bar"><button type="button" class="btn sec" id="expedition">Ielikt stāsta paraugu</button><strong>“Pazudusī ekspedīcija”</strong></div>
+      <div class="bar"><button type="button" class="btn sec" id="expedition">Ielikt stāsta paraugu</button><strong>“Pazudusī ekspedīcija”</strong>
+        <button type="button" class="btn bad" id="removeStory">Noņemt stāstu</button>
+      </div>
+      <div id="storyStatus" class="small ok" role="status"></div>
       <p class="mut small">Paraugs aizpilda ievadu, četras ziņas un trīs noslēgumus. Ziņas tiek piesaistītas pirmajiem pieciem KP. Ja KP ir mazāk, spēle sadala ziņas starp tiem. Vari mainīt tekstus un atzīmēt citus KP.</p>
       <label>Ievads dalībniekiem pirms starta<textarea id="storyBrief" placeholder="Kāds ir komandas uzdevums?"></textarea></label>
       <p class="mut small">Šis ir tas pats teksts, ko vari rediģēt sadaļā “Iestatījumi” pie norādēm dalībniekiem.</p>
@@ -491,6 +494,23 @@ function storyLabels(){
   })
 }
 $('storyBrief').oninput=()=>$('gBrief').value=$('storyBrief').value;
+$('removeStory').onclick=()=>{
+  const status=$('storyStatus');
+  if(!$('gBrief').value.trim()&&!game.facts.length&&!game.kp.some(k=>k.f?.length)&&
+     !['eFull','ePart','eFail'].some(id=>$(id).value.trim())){
+    status.textContent='Šai distancei nav stāsta.';
+    return
+  }
+  if(!confirm('Noņemt šīs distances stāstu? Tiks dzēsts ievads (arī norādes sadaļā “Iestatījumi”), visas stāsta ziņas, to piesaiste KP un finiša teksti.\n\nKarte, kontrolpunkti, uzdevumi un jautājumi paliks.'))return;
+  readGameForm();
+  game.brief='';
+  game.facts=[];
+  game.end={full:'',part:'',fail:''};
+  for(const k of game.kp)if(k.f)k.f=[];
+  renderGameForm();
+  saveGameLS();
+  status.textContent='Stāsts noņemts. Visi KP un uzdevumi saglabāti. Pirms spēles izveido jaunu starta QR.'
+};
 $('expedition').onclick=()=>{
   readGameForm();
   const count=game.kp.length;
@@ -517,6 +537,7 @@ $('expedition').onclick=()=>{
   $('storyBrief').focus();
 };
 function renderStory(){
+  $('storyStatus').textContent='';
   $('storyBrief').value=$('gBrief').value;
   const n=game.facts.length,half=Math.ceil(n/2);
   $('factTable').innerHTML=game.facts.map((f,i)=>`<section class="storyRow">
