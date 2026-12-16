@@ -183,13 +183,18 @@ video{width:100%;max-width:480px;border-radius:14px;background:#000;aspect-ratio
       <p class="mut small" style="margin:4px 0 0">Ar GPS dalībnieks pie KP spiež “Esmu pie KP”. Telefons pārbauda, vai viņš ir rādiusā, un ieskaita KP. Dalībnieks neredz ne savu atrašanās vietu, ne attālumu līdz KP. Ieteicams 25–40 m, jo mežā telefona GPS kļūda bieži ir 10–20 m.</p>
     </div>
     <div class="card">
-      <h2 id="story">Spēles stāsts un atklājamās ziņas</h2>
-      <p class="mut small">Katru ziņu var atklāt vienā vai vairākos KP. Finišā dalībnieks redz kopsavilkumu ar atrastajām ziņām, un neatrastās ir aizklātas. Īsais ID tiek izmantots KP tabulā kolonnā “Ziņas”.</p>
-      <div style="overflow:auto"><table id="factTable"></table></div>
+      <h2 id="story">1. Ko dalībnieki atklās?</h2>
+      <p>Šo sadaļu vari izlaist. Ja vēlies veidot stāstu, pievieno ziņu un atzīmē vienu vai vairākus kontrolpunktus. Pietiek apmeklēt vienu no tiem. Vienu un to pašu ziņu ieskaita tikai vienreiz.</p>
+      <p class="mut small"><strong>Piemērs.</strong> Ziņu “Tikšanās vieta” ar tekstu “Tiekamies pie vecā tilta” var atrast KP-1 vai KP-2. Citā punktā var atklāt tikšanās laiku. Finišā neatrasto ziņu teksts būs aizklāts.</p>
+      <div id="factTable"></div>
       <div class="bar"><button class="btn sec" id="addFact">+ Pievienot ziņu</button></div>
-      <label>Iznākums: visas ziņas noskaidrotas</label><textarea id="eFull"></textarea>
-      <label>Iznākums: noskaidrota vismaz puse</label><textarea id="ePart"></textarea>
-      <label>Iznākums: mazāk nekā puse</label><textarea id="eFail"></textarea>
+      <div id="storyEnd" hidden>
+      <h2>2. Ko dalībnieks redzēs finišā?</h2>
+      <p>Spēle parādīs vienu noslēgumu pēc atrasto ziņu skaita. Vari ierakstīt savu tekstu vai atstāt lauku tukšu, lai rādītu tikai iznākuma virsrakstu.</p>
+      <label>Operācija izdevusies · <b id="fullCount"></b><textarea id="eFull" placeholder="Jūs savācāt visas norādes un laikus ieradāties uz tikšanos."></textarea></label>
+      <label id="partRow">Daļēji izdevusies · <b id="partCount"></b><textarea id="ePart" placeholder="Jūs atradāt daļu norāžu. Salīdziniet atradumus ar pārējām komandām."></textarea></label>
+      <label>Neizdevās · <b id="failCount"></b><textarea id="eFail" placeholder="Norāžu nepietika. Pārrunājiet, kurus punktus nākamreiz apmeklēsiet vispirms."></textarea></label>
+      </div>
     </div>
     <div class="card">
       <h2 id="points">Kontrolpunkti</h2>
@@ -473,16 +478,50 @@ $('printKp').onclick=()=>{
 };
 
 /* ---------- IESTATĪJUMI ---------- */
+function storyLabels(){
+  document.querySelectorAll('#kpTable .factNames').forEach((node,j)=>{
+    const ids=game.kp[j]?.f||[];
+    const missing=ids.some(id=>!game.facts.some(f=>f.id===id));
+    const input=node.previousElementSibling;
+    input.type=missing?'text':'hidden';
+    node.textContent=missing?'Noņem nezināmos ziņu ID.':ids.map(id=>game.facts.find(f=>f.id===id)?.t||id).join(', ')||'—'
+  })
+}
+function renderStory(){
+  const n=game.facts.length,half=Math.ceil(n/2);
+  $('factTable').innerHTML=game.facts.map((f,i)=>`<section class="storyRow">
+    <div class="storyLine"><strong>Ziņa ${i+1}</strong><button type="button" class="btn bad" onclick="delFact(${i})">Dzēst ziņu</button></div>
+    <label>Nosaukums<input data-fi="${i}" data-f="t" value="${M.esc(f.t)}" placeholder="Tikšanās vieta"></label>
+    <label>Ko dalībnieks uzzina?<textarea data-fi="${i}" data-f="x" placeholder="Tiekamies pie vecā tilta.">${M.esc(f.x)}</textarea></label>
+    <fieldset><legend>Kur var atklāt šo ziņu?</legend><div class="storyChoices">${game.kp.map((k,j)=>`<label><input type="checkbox" data-news="${i}" data-point="${j}" ${(k.f||[]).includes(f.id)?'checked':''}> KP-${M.esc(k.id)}</label>`).join('')}</div>
+    <small class="storyHint" ${game.kp.some(k=>(k.f||[]).includes(f.id))?'hidden':''}>Atzīmē vismaz vienu KP, lai ziņu varētu atrast distancē.</small></fieldset></section>`).join('');
+  $('storyEnd').hidden=!n;
+  $('partRow').hidden=n<2;
+  const count=(a,b)=>a===b?String(a):a+'–'+b;
+  $('fullCount').textContent=n+' no '+n;
+  $('partCount').textContent=count(half,n-1)+' no '+n;
+  $('failCount').textContent=count(0,half-1)+' no '+n;
+}
+$('factTable').onchange=e=>{
+  const box=e.target;
+  if(!box.hasAttribute("data-news"))return;
+  const id=game.facts[+box.dataset.news].id,j=+box.dataset.point,k=game.kp[j];
+  const ids=new Set(k.f||[]);
+  if(box.checked)ids.add(id);else ids.delete(id);
+  k.f=[...ids];
+  document.querySelector('#kpTable [data-i="'+j+'"][data-f="f"]').value=k.f.join(', ');
+  const row=box.closest('fieldset');
+  row.querySelector('small').hidden=!!row.querySelector('input:checked')
+};
 function renderGameForm(){
   game.facts=game.facts||[];game.end=game.end||{full:'',part:'',fail:''};
   $("course").value=game.course||"free";
   $('gTitle').value=game.title;$('gBrief').value=game.brief;$('gMin').value=game.min;$('gPen').value=game.pen;$('gDq').value=game.dq;$('gBonus').value=game.bonus||0;$('gPhone').value=game.phone||'';$('gCheck').value=game.check||'qr';$('gAbil').value=game.abil?'1':'0';$('gUses').value=game.uses||3;$('gRadius').value=game.radius||30;
   $('eFull').value=game.end.full||'';$('ePart').value=game.end.part||'';$('eFail').value=game.end.fail||'';
-  $('factTable').innerHTML='<tr><th style="width:110px">ID</th><th style="width:130px">Nosaukums</th><th>Ziņas teksts ziņojumā</th><th>Atrodama KP</th><th></th></tr>'+
-    game.facts.map((f,i)=>`<tr><td><input data-fi="${i}" data-f="id" value="${M.esc(f.id)}"></td><td><input data-fi="${i}" data-f="t" value="${M.esc(f.t)}"></td><td><textarea data-fi="${i}" data-f="x">${M.esc(f.x)}</textarea></td><td class="small">${game.kp.filter(k=>(k.f||[]).includes(f.id)).map(k=>k.id).join(', ')||'<span class="bad">nekur!</span>'}</td><td><button class="btn sec" style="padding:6px 10px" onclick="delFact(${i})">✕</button></td></tr>`).join('');
-  $('kpTable').innerHTML='<tr><th style="width:80px">KP</th><th style="width:80px">Punkti</th><th>Uzdevums vai ziņa pēc atzīmes</th><th style="width:150px">Ziņas (ID, ar komatu)</th><th style="width:80px">Kartē X</th><th style="width:80px">Kartē Y</th><th></th></tr>'+
-    game.kp.map((k,i)=>`<tr><td><input data-i="${i}" data-f="id" value="${M.esc(k.id)}"></td><td><input data-i="${i}" data-f="p" type="number" min="0" value="${k.p}"></td><td><textarea data-i="${i}" data-f="m">${M.esc(k.m)}</textarea></td><td><input data-i="${i}" data-f="f" value="${M.esc((k.f||[]).join(', '))}" placeholder="piem. laiks"></td><td><input data-i="${i}" data-f="x" type="number" value="${k.x??''}"></td><td><input data-i="${i}" data-f="y" type="number" value="${k.y??''}"></td><td><button class="btn sec" style="padding:6px 10px" onclick="delKp(${i})">✕</button></td></tr>`).join('');
-  Editor.render();Vault.status();
+  renderStory();
+  $('kpTable').innerHTML='<tr><th style="width:80px">KP</th><th style="width:80px">Punkti</th><th>Uzdevums vai ziņa pēc atzīmes</th><th style="width:150px">Ziņas · sk. “Uzdevumi”</th><th style="width:80px">Kartē X</th><th style="width:80px">Kartē Y</th><th></th></tr>'+
+    game.kp.map((k,i)=>`<tr><td><input data-i="${i}" data-f="id" value="${M.esc(k.id)}"></td><td><input data-i="${i}" data-f="p" type="number" min="0" value="${k.p}"></td><td><textarea data-i="${i}" data-f="m">${M.esc(k.m)}</textarea></td><td><input data-i="${i}" data-f="f" value="${M.esc((k.f||[]).join(', '))}" type="hidden"><span class="factNames"></span></td><td><input data-i="${i}" data-f="x" type="number" value="${k.x??''}"></td><td><input data-i="${i}" data-f="y" type="number" value="${k.y??''}"></td><td><button class="btn sec" style="padding:6px 10px" onclick="delKp(${i})">✕</button></td></tr>`).join('');
+  storyLabels();Editor.render();Vault.status();
   $("summary").textContent=game.min+" MIN  /  "+game.kp.length+" KP  /  "+M.maxPoints(game)+" P.";
 }
 function readGameForm(){
@@ -495,11 +534,22 @@ function readGameForm(){
   game.facts=game.facts.filter(f=>f.id);
   document.querySelectorAll('#kpTable [data-i]').forEach(el=>{const k=game.kp[+el.dataset.i];const f=el.dataset.f;
     k[f]=f==='p'?Math.max(0,+el.value||0):(f==='x'||f==='y')?(el.value===''?null:+el.value):f==='f'?el.value.split(/[,\s]+/).map(x=>x.trim()).filter(Boolean):el.value.trim()});
-  game.kp=game.kp.filter(k=>k.id);
+  game.kp=game.kp.filter(k=>k.id);storyLabels();
 }
 window.delKp=i=>{readGameForm();game.kp.splice(i,1);if(game.autoNumbers)game.kp.forEach((k,j)=>k.id=String(j+1));renderGameForm()};
-window.delFact=i=>{readGameForm();game.facts.splice(i,1);renderGameForm()};
-$('addFact').onclick=()=>{readGameForm();game.facts.push({id:'zina'+(game.facts.length+1),t:'',x:''});renderGameForm()};
+window.delFact=i=>{
+  readGameForm();
+  const [fact]=game.facts.splice(i,1);
+  game.kp.forEach(k=>{if(k.f)k.f=k.f.filter(id=>id!==fact.id)});
+  renderGameForm()
+};
+$('addFact').onclick=()=>{
+  readGameForm();
+  let n=1;while(game.facts.some(f=>f.id==='zina'+n))n++;
+  game.facts.push({id:'zina'+n,t:'',x:''});
+  renderGameForm();
+  $('factTable').lastElementChild.querySelector('input').focus()
+};
 $('addKp').onclick=()=>{readGameForm();let n=1;while(game.kp.some(k=>k.id===String(n)))n++;game.kp.push({id:String(n),p:1,m:"",f:[]});renderGameForm()};
 $('saveGame').onclick=()=>{
   if($("gPhone").value.trim()&&!M.phone($("gPhone").value)){$("saveMsg").className="small bad";$("saveMsg").textContent="Pārbaudi tālruņa numuru vai atstāj lauku tukšu.";return}

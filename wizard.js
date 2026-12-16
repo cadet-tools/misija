@@ -46,7 +46,7 @@ const Wizard=(()=>{
    $("backStep").hidden=!n;
    $("nextStep").textContent=["Izvēlēties karti →","Tālāk uz uzdevumiem →","Pārskatīt misiju →","Saglabāt un rādīt QR →"][n];
    if(n===1)Editor.render();
-   if(n===2)Editor.taskStep();
+   if(n===2){Editor.taskStep();renderStory()}
    if(n===3){
      $("review").textContent=game.title+" · "+(game.course==="order"?"Pavēles distance":"Rogainings")+" · "+game.min+" min · "+game.kp.length+" KP · "+M.maxPoints(game)+" p. · "+$("gCheck").selectedOptions[0].textContent;
      $("stepPrint").hidden=game.check==="gps";
