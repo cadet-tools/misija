@@ -159,7 +159,7 @@ video{width:100%;max-width:480px;border-radius:14px;background:#000;aspect-ratio
   <section id="tGame" class="hidden">
     <div class="card">
       <div class="topline"><h2>Misijas iestatījumi</h2></div><p class="mut small">Jauna distance sākas ar tukšu OpenStreetMap karti. Solī “Karte un KP” vari pievienot karti no publiskas saites vai izvēlēties spēli bez kartes.</p>
-      <details class="optional"><summary>Izmēģināt paraugu</summary><p>Atsevišķa distance ar 14 kontrolpunktiem un stāstu. Pašreizējā distance paliks sadaļā “Manas distances”.</p><button class="btn sec" id="sample">Ielādēt paraugu</button></details>
+      <details class="optional"><summary>Izmēģināt paraugu</summary><p>Izmēģini distanci ar 14 kontrolpunktiem un stāstu. Atvērsies rediģējama kopija. Oriģināls vienmēr būs pieejams sadaļā “Manas distances”.</p><button class="btn sec" id="sample">Atvērt parauga kopiju</button></details>
 
       <label>Distances veids<select id="course"><option value="free">Rogainings · brīva izvēle</option><option value="order">Pavēles distance · visi KP pēc kārtas</option></select></label>
       <label>Nosaukums</label><input id="gTitle">
@@ -519,7 +519,10 @@ $('newKey').onclick=async()=>{
   $('saveMsg').className='small ok';$('saveMsg').textContent='✓ Jauna misija izveidota. Izdrukā KP no jauna un izsūti jaunu starta saiti.';
 };
 
-$("sample").onclick=async()=>{if(await Vault.archive())await Vault.activate(freshGame(true))};
+$("sample").onclick=async()=>{if(!await Vault.archive())return;
+  const copy=freshGame(true);
+  copy.title+=" · kopija";
+  await Vault.activate(copy)};
 
 </script>
 <script src="library.js"></script><script src="align.js"></script><script src="editor.js"></script>

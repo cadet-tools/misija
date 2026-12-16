@@ -323,3 +323,5 @@ html.mapExpanded,html.mapExpanded body{overflow:hidden;overscroll-behavior:none}
 }
 .mapFrame #pointCompare{padding-right:60px;min-height:54px}
 #deskView #pointView{grid-template-columns:minmax(0,1fr)}
+#routeExample{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+#routeExample strong{color:var(--good);font-size:20px}

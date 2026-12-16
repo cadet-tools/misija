@@ -37,7 +37,7 @@ const Vault=(()=>{
    const out=$("routeName");
    if(!out)return;
    checkRecovery();out.textContent=game.title;
-   $("routeMeta").textContent=mapName(game)+" · "+game.kp.length+" KP · "+game.id.slice(-5).toUpperCase()+" · v41";
+   $("routeMeta").textContent=mapName(game)+" · "+game.kp.length+" KP · "+game.id.slice(-5).toUpperCase()+" · v42";
    $("repeatRoute").hidden=!game.kp.length;
  }
  function mapName(g){return g.mapLink?"Karte no saites":g.map==="osm"?"OpenStreetMap":g.map==="lof-map.jpg"?"Parauga karte":g.map?"Saglabāta karte":"Bez kartes"}
@@ -188,7 +188,7 @@ const Vault=(()=>{
      if(removed(g.id))continue;
      const item=document.createElement("article");
      const title=document.createElement("strong");
-     title.textContent=g.title+(g.id===game.id?" · aktīva":"");
+     title.textContent=g.title+(g.map==="lof-map.jpg"&&!g.customCourse&&g.title===window.MISIJA_SAMPLE.title?" · kopija":"")+(g.id===game.id?" · aktīva":"");
      const meta=document.createElement("div");meta.className="mut small";
      meta.textContent=[new Date(date).toLocaleString("lv"),mapName(g),g.kp.length+" KP",loadResults(g.id).length+" rezultāti",g.id.slice(-5).toUpperCase(),g.course==="order"?"Pavēles distance":"Rogainings"].join(" · ");
      const actions=document.createElement("div");actions.className="bar";
@@ -223,10 +223,16 @@ const Vault=(()=>{
    <div id="routeNotice" role="status" class="small"></div>
    <div id="routeCheck" hidden><p id="routeCheckText"></p><button class="btn sec" id="reviewPoints">Pārskatīt KP</button><div id="pointReview"></div></div>
    <details id="historyBox"><summary>Manas distances</summary>
+   <section id="routeExample" aria-label="Spēles paraugs">
+     <div><strong>Paraugs · ${M.esc(window.MISIJA_SAMPLE.title)}</strong>
+     <div class="mut small">${window.MISIJA_SAMPLE.kp.length} KP · Paraugs vienmēr būs pieejams. Izmēģini spēli savā kopijā.</div></div>
+     <button type="button" class="btn sec" id="openExample">Atvērt parauga kopiju</button>
+   </section>
    <p class="mut small">Saglabātas šīs ierīces pārlūkā. Kopija saglabā karti, piesaisti un punktus ar jauniem spēles kodiem. Pirms pārlūka datu dzēšanas lejupielādē rezerves kopiju.</p>
    <label class="btn sec" style="display:inline-block;cursor:pointer">Atvērt JSON kopiju<input type="file" id="restoreRoute" accept=".json,application/json" hidden></label>
    <div id="savedRoutes"></div></details>`);
 
+   $("openExample").onclick=()=>$("sample").click();
    $("reviewPoints").onclick=()=>{
      const review=$("pointReview");
      if(review.childElementCount){review.replaceChildren();return}
