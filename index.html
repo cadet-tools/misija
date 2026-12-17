@@ -157,7 +157,8 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
     <div class="panel corner">
       <div class="mono" style="color:var(--amber);font-size:12px;letter-spacing:2px">ORIENTĒŠANĀS SPĒLE</div>
       <img src="misija.svg" alt="" style="float:right;width:22%;margin:12px 0 0"><h1 class="st" style="font-size:clamp(54px,15vw,86px);line-height:1;margin:14px 0">MISIJA</h1>
-      <p style="font-size:19px;margin:0">Atrodi kontrolpunktus savā izvēlētā vai vadītāja noteiktā secībā. Sasniedz finišu laikā!</p>
+      <p style="clear:both;font-size:18px;margin:0"><strong style="color:var(--g)">Pavēles distancē</strong> apmeklē visus kontrolpunktus norādītajā secībā.</p>
+      <p style="font-size:18px;margin:6px 0 0"><strong style="color:var(--g)">Izvēles distancē</strong> pats izvēlies, kurus kontrolpunktus apmeklēt un kādā secībā.</p>
     </div>
     <a class="btn hidden" id="resume" href="#resume" style="text-decoration:none">Turpināt spēli</a>
     <button class="btn cta" id="join">SKENĒT STARTA QR</button>
@@ -168,6 +169,7 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
     <a href="vaditajs.html" class="btn" style="text-decoration:none">VADĪT SPĒLI →</a>
     <details class="panel"><summary>Kā spēlēt?</summary>
       <p>Vadītājs sagatavo distanci un parāda starta kodu. Dalībnieks izvēlas segvārdu vai komandas nosaukumu un sagaida bezsaistes datu ielādi.</p>
+      <p>Distances veidu nosaka vadītājs. Pavēles distancē pirms finiša jāatzīmējas visos kontrolpunktos pēc kārtas. Izvēles distancē (rogainingā) plāno maršrutu tā, lai savāktu pēc iespējas vairāk punktu. Abos gadījumos sasniedz finišu laikā!</p>
       <p>Distancē atzīmējies kontrolpunktos ar QR vai GPS atbilstoši spēles noteikumiem. Finišā parādi savu rezultāta QR vadītājam.</p>
       <p>Jaunu distanci vadītājs veido OpenStreetMap kartē. Vadītājs var arī pievienot karti no publiskas saites vai izveidot distanci ar QR kodiem bez kartes. Ja spēlē ar karti, pirms došanās trasē atver to telefonā un pārbaudi, vai tā pieejama bezsaistē.</p>
       <a href="#demo" style="color:var(--g)">Apskatīt paraugspēli →</a>
@@ -602,7 +604,7 @@ function render(){
     $('briefFacts').classList.toggle('hidden',!facts.length);
     $('briefChips').innerHTML=facts.map(f=>`<span class="chip">${M.esc(f.t)}</span>`).join('');
     const mode=M.checkMode(game);
-    $('briefRules').textContent=(game.course==="order"?"Pavēles distance · apmeklē visus KP norādītajā secībā. ":"Rogainings · apmeklē KP brīvā secībā. ")+`Sods: −${game.pen} p. par katru nokavēto minūti`+(game.dq>0?` · kavējot vairāk nekā ${game.dq} min, rezultāts netiek ieskaitīts`:'')+
+    $('briefRules').textContent=(game.course==="order"?"Pavēles distance · apmeklē visus KP norādītajā secībā. ":"Izvēles distance (rogainings) · izvēlies KP un to apmeklēšanas secību. ")+`Sods: −${game.pen} p. par katru nokavēto minūti`+(game.dq>0?` · kavējot vairāk nekā ${game.dq} min, rezultāts netiek ieskaitīts`:'')+
       (mode==='gps'?' · KP atzīmē ar GPS: pie KP spied “Esmu pie KP”':mode==='both'?' · KP atzīmē ar GPS (“Esmu pie KP”) vai noskenējot QR kodu':' · KP atzīmē, noskenējot QR kodu')+
       (facts.length&&game.bonus?` · visas ziņas: +${game.bonus} p. bonuss`:'')+(abilOn()?` · katram operatoram ir īpašība, ko var izmantot ${usesMax()} reizes`:'')+'.';
     $('startBtn').textContent=abilOn()?'TĀLĀK: OPERATORS':'SĀKT MISIJU';
